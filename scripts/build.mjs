@@ -25,7 +25,7 @@ let posts = [
   ...loadOwnPosts(join(content, 'my-posts')).map((p) => ({ ...p, path: `/news/${p.slug}/` })),
   ...loadFolder(join(content, 'legacy')).map((p) => ({ ...p, path: `/${preview ? p.id : p.legacySlug}/` })),
 ].filter((p) => Date.parse(p.date) <= now.getTime() + 6e5 && sectionName[p.section])
-  .sort((a, b) => b.date.localeCompare(a.date)).slice(0, preview ? 22 : c.maxArticlePages);
+  .sort((a, b) => b.date.localeCompare(a.date)).slice(0, preview ? 36 : c.maxArticlePages);
 
 const stamp = (d) => {
   const f = (o) => new Intl.DateTimeFormat('ml-IN', { ...o, timeZone: 'Asia/Kolkata', numberingSystem: 'latn' }).format(new Date(d));
@@ -110,10 +110,10 @@ const piece = (p, { h = 3, photo = true, room = 330, cls = '', first = false } =
 };
 const print = (p, n) => ({ t: p.title, s: clip(words(p), n), l: label(p), i: picture(p)?.src });
 const [a1, a2, a3, a4, a5, ...inner] = lead;
-const spare = [...inner, ...blocks.flatMap((b) => b.list)];
+const spare = [...inner, ...blocks.flatMap((b) => b.list)].sort((a, b) => !picture(a) - !picture(b));
 const proof = { day: gregorian(now), era: `കൊല്ലവർഷം ${kollavarsham(now).text}`, one: [a1, a2, a3, a4, a5].filter(Boolean).map((p) => print(p, 420)), two: spare.slice(0, 8).map((p) => print(p, 560)), three: spare.slice(8, 16).map((p) => print(p, 560)) };
 const home = lead.length ? `<section class="desk" aria-label="മേശപ്പുറത്തെ പത്രം"><div class="pin"><picture><source media="(max-aspect-ratio: 95/100)" srcset="/table/tall/still.jpg"><img src="/table/wide/still.jpg" alt="മരമേശയിൽ ആവി പറക്കുന്ന ചായയും ഇന്നത്തെ സൗത്ത് എക്സ്പ്രസ്സ് പത്രവും" fetchpriority="high"></picture><canvas aria-hidden="true"></canvas>
-${worldTick()}<p class="tools"><button type="button" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9z"/><path class="on" d="M16 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>കിളിനാദം കേൾക്കാം</span></button></p>
+${worldTick()}
 <a class="cue" href="#main"><span>പത്രം തുറക്കാൻ താഴേക്ക് നീക്കുക</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
 <main id="main" class="broad"><header class="plate"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p><h1><img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347"></h1>
 <nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
@@ -122,6 +122,7 @@ ${blocks.map(({ s, list }) => `<section class="sec" id="${s.id}" aria-labelledby
 ${headlines.length ? `<section class="sec" id="others" aria-labelledby="el"><h2 id="el">മറ്റു മാധ്യമങ്ങളിൽ<a href="/headlines/">എല്ലാം കാണാം</a></h2><div class="else"><ul>${headlines.slice(0, 24).map(headline).join('')}</ul>${gdelt}</div></section>` : ''}
 <section class="sec mydist" aria-labelledby="md"><h2 id="md">നിങ്ങളുടെ ജില്ല</h2><div class="dl">${c.districts.map((d) => `<a href="/districts/${d.id}/" data-d="${d.id}">${d.name}</a>`).join('')}</div></section>
 <div class="imprint"><p><b>${esc(c.name)}</b> ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a> ${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join(' ')}</p></div></main>
+<p class="tools"><button type="button" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9z"/><path class="on" d="M16 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>കിളിനാദം കേൾക്കാം</span></button></p>
 <script type="application/json" id="print">${JSON.stringify(proof).replace(/</g, '\\u003c')}</script>`
   : '<main id="main"><h1>വാർത്തകൾ ഉടൻ എത്തും</h1></main>';
 save('/', layout({ path: '/', active: '', bare: true, body: home, jsonld: { '@context': 'https://schema.org', '@type': 'NewsMediaOrganization', name: c.nameEn, alternateName: c.name, url: c.url, email: c.email, sameAs: [c.whatsapp, c.instagram] } }));

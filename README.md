@@ -32,9 +32,9 @@ To remove a story, delete its file in `content/posts/`. The next update takes it
 Each one links to its sources and says AI helped. A story is thrown away if it has a number the source does not have, is not in Malayalam, or, for headline briefs, is not reported by two different sites. Mistakes can still get through.
 
 ## The newspaper on the table
-The front page is a 3D scene: scrolling moves a hand that takes the tea away and a hand that opens the paper. `static/table/wide` (computers) and `static/table/tall` (phones) hold the 100 rendered pictures of the movement, each with a mask that shows where bare paper is visible. `static/paper.js` prints today's stories onto the moving pages, so the pictures never need rendering again. Steam and leaf shadows are drawn live. People who ask their device for less motion get the newspaper directly.
+The front page is a 3D scene: scrolling moves a hand that takes the tea away and a hand that opens the paper. `static/table/wide` (computers) and `static/table/tall` (phones) hold the 100 rendered pictures of the movement, ten to a file (`cam.json` has each length), each with a mask that shows where bare paper is visible. `static/paper.js` prints today's stories onto the moving pages, so the pictures never need rendering again. Steam and leaf shadows are drawn live. People who ask their device for less motion get the newspaper directly.
 
-`tools/3d` holds the scene. To render it again: `pip install bpy==5.3.1`, unpack the npm packages `ara3d-data@1.4.0` and `@pmndrs/assets@1.7.0`, set the paths at the top of `lib.py` and `mhp.py`, then run `run.py` and `pack.py`.
+`tools/3d` holds the scene. To render it again: `pip install bpy==5.3.1`, unpack the npm packages `ara3d-data@1.4.0` and `@pmndrs/assets@1.7.0`, set the paths at the top of `lib.py` and `mhp.py`, then run `run.py`, `pack.py` and `bundle.py`.
 
 ## Credits
 - Hands: MakeHuman data (CC0), from `ara3d-data`. Sky light: `@pmndrs/assets` (CC0).

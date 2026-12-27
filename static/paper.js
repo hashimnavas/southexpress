@@ -165,22 +165,31 @@ function engine(canvas, cams, pages, tall) {
 // ---------- birds, and the rustle of the page
 const sound = (() => {
   const b = document.querySelector('.sound'); if (!b) return { rustle() {} };
-  const birds = new Audio(`${root}table/birds.m4a`); birds.loop = true; birds.preload = 'none'; birds.volume = 0;
-  let ctx, air, on = false, fade;
+  let ctx, air, birds, on = false, busy = false;
   const keep = { get: () => { try { return localStorage.getItem('sound'); } catch { return null; } }, set: (v) => { try { localStorage.setItem('sound', v); } catch { /* not saved */ } } };
-  const to = (v) => { clearInterval(fade); fade = setInterval(() => { const n = birds.volume + Math.sign(v - birds.volume) * 0.015; birds.volume = clamp(Math.abs(n - v) < 0.02 ? v : n); if (birds.volume === v) { clearInterval(fade); if (!v) birds.pause(); } }, 40); };
   const show = () => { b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'ശബ്ദം നിർത്തുക' : 'കിളിനാദം കേൾക്കാം'; };
+  const loop = (buffer, to) => { const n = ctx.createBufferSource(); n.buffer = buffer; n.loop = true; n.connect(to); n.start(); };
   async function start() {
-    try { await birds.play(); } catch { return; }
-    on = true; to(0.42); show();
-    if (!ctx) { ctx = new AudioContext(); const d = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), a = d.getChannelData(0); let c = 0; for (let i = 0; i < a.length; i++) { if (Math.random() < 0.0009) c = 1; c *= 0.9965; a[i] = (Math.random() * 2 - 1) * (0.18 + c); } const n = ctx.createBufferSource(); n.buffer = d; n.loop = true; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3400; f.Q.value = 0.6; air = ctx.createGain(); air.gain.value = 0; n.connect(f).connect(air).connect(ctx.destination); n.start(); }
-    ctx.resume();
+    if (busy) return; busy = true; on = true; show();
+    try {
+      ctx ??= new AudioContext(); ctx.resume();
+      if (!birds) {
+        const file = await fetch(`${root}table/birds.mp3`); if (!file.ok) throw new Error(file.status);
+        const song = await ctx.decodeAudioData(await file.arrayBuffer());
+        birds = ctx.createGain(); birds.gain.value = 0; birds.connect(ctx.destination); loop(song, birds);
+        const d = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), a = d.getChannelData(0); let c = 0;
+        for (let i = 0; i < a.length; i++) { if (Math.random() < 0.0009) c = 1; c *= 0.9965; a[i] = (Math.random() * 2 - 1) * (0.18 + c); }
+        const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3400; f.Q.value = 0.6; air = ctx.createGain(); air.gain.value = 0; loop(d, f); f.connect(air).connect(ctx.destination);
+      }
+      if (on) birds.gain.setTargetAtTime(0.7, ctx.currentTime, 1.2);
+    } catch { on = false; show(); }
+    busy = false;
   }
-  const stop = () => { on = false; to(0); show(); };
+  const stop = () => { on = false; birds?.gain.setTargetAtTime(0, ctx.currentTime, 0.3); air?.gain.setTargetAtTime(0, ctx.currentTime, 0.05); show(); };
   b.addEventListener('click', (e) => { e.stopPropagation(); if (on) { stop(); keep.set('off'); } else { start(); keep.set('on'); } });
   // Browsers allow sound only after a tap or key press, so the birds begin with the first one.
-  if (keep.get() !== 'off') { const first = (e) => { if (e.target.closest?.('.sound,a')) return; for (const t of ['pointerup', 'keydown']) removeEventListener(t, first); if (!on) start(); }; for (const t of ['pointerup', 'keydown']) addEventListener(t, first); }
-  document.addEventListener('visibilitychange', () => { if (on) document.hidden ? birds.pause() : birds.play().catch(() => {}); });
+  if (keep.get() !== 'off') { const first = (e) => { if (e.target.closest?.('.sound,a:not(.cue)')) return; for (const t of ['pointerup', 'keydown']) removeEventListener(t, first); if (!on) start(); }; for (const t of ['pointerup', 'keydown']) addEventListener(t, first); }
+  document.addEventListener('visibilitychange', () => { if (ctx && on) document.hidden ? ctx.suspend() : ctx.resume(); });
   return { rustle: (v) => { if (air && on) air.gain.setTargetAtTime(Math.min(0.16, v), ctx.currentTime, 0.05); } };
 })();
 
@@ -190,9 +199,10 @@ async function begin() {
   const tall = innerWidth / innerHeight < 0.95, dir = `${root}table/${tall ? 'tall' : 'wide'}/`;
   const [cams, pages] = await Promise.all([fetch(`${dir}cam.json`).then((r) => r.json()), print(tall ? 1100 : Math.min(devicePixelRatio, 2) > 1.2 ? 1500 : 1100)]);
   const N = cams.length, e = engine(canvas, cams, pages, tall); if (!e) return false;
-  const files = new Array(N), ready = new Map(); let want = 0, at = -1, pos = 0, last = 0, run = true;
-  const name = (i) => `${dir}${String(i).padStart(3, '0')}.webp`;
-  const get = (i) => files[i] ??= fetch(name(i)).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => { files[i].ok = true; return b; }).catch(() => { files[i] = undefined; });
+  const files = new Array(N), miss = [], ready = new Map(); let want = 0, at = -1, pos = 0, last = 0, run = true;
+  // Ten pictures come in each file.
+  const packs = [], pack = (g) => packs[g] ??= fetch(`${dir}p${g}.webp`).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); });
+  const get = (i) => files[i] ??= pack(Math.floor(i / 10)).then((b) => { let from = 0; for (let k = i - i % 10; k < i; k++) from += cams[k].n; return b.slice(from, from + cams[i].n, 'image/webp'); }).catch(() => { packs[Math.floor(i / 10)] = undefined; miss[i] = (miss[i] || 0) + 1; if (miss[i] < 3) files[i] = undefined; });
   const open = async (i) => { if (ready.has(i)) return; ready.set(i, null); const b = await get(i); if (!b) return ready.delete(i); const m = await createImageBitmap(b); if (Math.abs(i - want) > 9) { m.close(); ready.delete(i); } else ready.set(i, m); };
   const tidy = () => { for (const [i, m] of ready) if (m && Math.abs(i - want) > 9) { m.close(); ready.delete(i); } };
   const go = () => clamp(scrollY / Math.max(1, stage.offsetHeight - innerHeight));
@@ -201,8 +211,22 @@ async function begin() {
   e.size(); e.load(want, still); at = want; e.draw(0, { steam: 1, shade: 1 }); stage.classList.add('live');
   addEventListener('resize', () => e.size());
   new IntersectionObserver(([x]) => { const was = run; run = x.isIntersecting; if (run && !was) requestAnimationFrame(tick); }).observe(stage.querySelector('.pin'));
+  // The arrow plays the whole movement by itself; any touch or wheel takes over.
+  cue.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    const from = scrollY, to = stage.offsetHeight - innerHeight, long = 9000 * (1 - from / to), t0 = performance.now(); let off = false;
+    for (const t of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(t, () => { off = true; }, { once: true, passive: true });
+    const play = (now) => { const k = clamp((now - t0) / long); if (off) return; scrollTo({ top: from + (to - from) * (k * 0.7 + ss(k) * 0.3), behavior: 'instant' }); if (k < 1) requestAnimationFrame(play); };
+    requestAnimationFrame(play);
+  });
+  const reveal = () => {
+    broad.style.opacity = ss((pos - 0.955) / 0.045);
+    broad.style.pointerEvents = pos > 0.97 ? '' : 'none';
+    cue.style.opacity = 1 - ss(pos / 0.06);
+    document.body.classList.toggle('reading', pos > 0.9);
+  };
   function tick(now) {
-    if (!run) { sound.rustle(0); return; }
+    if (!run) { sound.rustle(0); pos = go(); reveal(); return; }
     const goal = go(), dt = Math.min(50, now - last || 16); last = now;
     const step = (goal - pos) * (1 - Math.exp(-dt / 110)); pos += Math.abs(goal - pos) < 0.0004 ? goal - pos : step;
     want = Math.round(pos * (N - 1));
@@ -214,7 +238,7 @@ async function begin() {
     const p = cams[at].p, fast = Math.abs(step) * 1000 / dt;
     sound.rustle(p > 0.01 && p < 0.99 ? fast * 0.35 : 0);
     e.draw(now / 1000, { steam: 1 - ss((pos - 0.24) / 0.12), shade: 1 - 0.75 * ss((pos - 0.8) / 0.2) });
-    broad.style.opacity = ss((pos - 0.955) / 0.045); broad.style.pointerEvents = pos > 0.97 ? '' : 'none'; cue.style.opacity = 1 - ss(pos / 0.06);
+    reveal();
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);

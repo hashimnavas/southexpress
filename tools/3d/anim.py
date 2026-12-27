@@ -1,7 +1,7 @@
 from scene import *
 class Show:
     def __init__(s,samples,w,h,portrait=False):
-        s.sc=reset(samples,w,h);s.portrait=portrait;s.TEA=np.array([-.092,-.100,0.]) if portrait else np.array([-.150,-.050,0.])
+        s.sc=reset(samples,w,h);s.portrait=portrait;s.TEA=np.array([.022,-.308,0.]) if portrait else np.array([-.150,-.050,0.])
         world('park',.85,2.2);s.sc.view_settings.exposure=.32;s.sun=sun((math.radians(46),math.radians(-30),math.radians(12)),3.0,math.radians(3.2),(1,.87,.70))
         s.wood=wood_mat();s.pm=paper_mat();s.sk=skin();s.cl=cloth()
         mesh('table',[(-2,-2,0),(2,-2,0),(2,2,0),(-2,2,0)],[(0,1,2,3)],s.wood)
@@ -21,7 +21,7 @@ class Show:
     def view(s,u):
         k=seg(u,.70,1.0);a=s.sc.render.resolution_x/s.sc.render.resolution_y
         if s.portrait:
-            loc0,look0,l0=np.array([.118,-.46,.90]),np.array([.118,-.012,0]),0
+            loc0,look0,l0=np.array([.135,-.56,.90]),np.array([.135,-.085,0]),0
             wide=.60;endw=.352;end=np.array([W_/2,.06])
         else:
             loc0,look0,l0=np.array([.045,-.52,.74]),np.array([.045,-.012,0]),0
@@ -29,21 +29,24 @@ class Show:
         lens=35. if not s.portrait else 64.
         f=lens/36*1.0;D=endw*f
         loc1=np.array([end[0],end[1]-.0005,D]);look1=np.array([end[0],end[1],0])
-        s.cam.data.lens=lens;loc=mix(loc0,loc1,k);look=mix(look0,look1,k);s.cam.location=loc
+        s.cam.data.lens=lens;loc=mix(loc0,loc1,k);look=mix(look0,look1,k)
+        if s.portrait:
+            q=seg(u,.50,.66)*(1-k);loc=loc+np.array([-.115,-.02,.24])*q;look=look+np.array([-.115,.03,0])*q
+        s.cam.location=loc
         d=unit(look-loc);x=np.array([1.,0,0]);x=unit(x-d*(x@d));yu=np.cross(x,d);M=np.eye(4);M[:3,0]=x;M[:3,1]=yu;M[:3,2]=-d;M[:3,3]=loc
         s.cam.matrix_world=Matrix(M.tolist());s.M=M;s.f=2*f;s.a=a;return M
     def left(s,u):
         """Left hand: reach, wrap round the glass, lift it away."""
         gk=seg(u,.155,.215);inn=seg(u,.03,.165);up=seg(u,.225,.33);out=seg(u,.27,.47)
-        Y=unit(np.array([.50,.86,-.02]));Z=np.array([-.86,.50,.10]);M=frame('L',Y,Z)
-        P=blend(OPEN,GRIP,gk);elbow_w=np.array([-.42,-.62,.10])
-        tea=s.TEA+np.array([-.50*out,-.22*out,.115*up+.03*out]);tilt=.10*up
+        pt=s.portrait;Y=unit(np.array([.10,.99,-.02] if pt else [.50,.86,-.02]));Z=np.array([-.99,.10,.10] if pt else [-.86,.50,.10]);M=frame('L',Y,Z)
+        P=blend({**OPEN,'11':(30,-34,28),'12':(-8,),'13':(16,)},GRIP,gk);elbow_w=np.array([-.42,-.62,.10])
+        tea=s.TEA+np.array([-.16*out,-.46*out,.115*up+.03*out] if pt else [-.50*out,-.22*out,.115*up+.03*out]);tilt=.10*up
         c=np.array([.012,.082,-.046]) # where the glass axis sits in the hand
         at=s.TEA+(tea-s.TEA)+np.array([0,0,.050])
-        away=(1-inn);at=at+np.array([-.34,-.42,.10])*away+np.array([-.028,-.02,0])*(1-gk)*inn
+        away=(1-inn);at=at+np.array([-.07,-.50,.10] if pt else [-.34,-.42,.10])*away+np.array([-.028,-.02,0])*(1-gk)*inn
         if up>0: M=rot((0,1,0),-tilt)@M
         w=at-M@c
-        s.place(s.L,s.lo,s.ls,M,w,P,np.array([-.36,-.62,.06])+np.array([-.36*away-.42*out,-.36*away-.1*out,0]))
+        s.place(s.L,s.lo,s.ls,M,w,P,(s.TEA+np.array([-.10,-.62,.06])+np.array([-.05*away-.14*out,-.50*away-.46*out,0])) if pt else np.array([-.36,-.62,.06])+np.array([-.36*away-.42*out,-.36*away-.1*out,0]))
         s.tea.location=tea;s.tea.rotation_euler=(0,-tilt,0);vis=u<.5
         for o in (s.lo,s.ls.o,*s.tea.children): o.hide_render=not vis
     def right(s,u):
@@ -51,12 +54,12 @@ class Show:
         p=seg(u,.485,.775)*1.0;V,th=sheet(p);setv(s.cover,V.reshape(-1,3))
         j=int(.20*NT);e=V[j,NS];a=th[j,NS]/np.pi
         inn=seg(u,.30,.455);gk=seg(u,.435,.485);rel=seg(u,.765,.82);out=seg(u,.79,.95)
-        Y=mix([-.62,.62,-.52],[-.62,.80,-.12],ss(a*1.6));back=math.radians(mix(112,176,a))
+        pt=s.portrait;Y=mix([-.40,.78,-.50],[-.45,.88,-.12],ss(a*1.6)) if pt else mix([-.62,.62,-.52],[-.62,.80,-.12],ss(a*1.6));back=math.radians(mix(112,176,a))
         Z=np.array([math.sin(back),0,-math.cos(back)]);M=frame('R',Y,Z)
         P=blend(blend(REACH,PINCH,gk),REACH,rel);s.R.pose({**P,'elbow':(0,-1,0)});c=(s.R.tip(1)+s.R.tip(2))/2
-        at=e+np.array([.004,0,.002])+np.array([.34,-.40,.13])*(1-inn)+np.array([.02,-.01,.035])*(1-gk)*inn+np.array([.02,-.02,.05])*rel+np.array([.62,-.55,.10])*out
+        at=e+np.array([.004,0,.002])+(np.array([.10,-.50,.13]) if pt else np.array([.34,-.40,.13]))*(1-inn)+np.array([.02,-.01,.035])*(1-gk)*inn+np.array([.02,-.02,.05])*rel+(np.array([.25,-.70,.10]) if pt else np.array([.62,-.55,.10]))*out
         w=at-M@c;w[2]=max(w[2],.036)
-        s.place(s.R,s.ro,s.rs,M,w,P,mix([.50,-.60,.16],[.36,-.70,.22],a)+np.array([.3,-.4,0])*(1-inn)+np.array([.5,-.4,0])*out)
+        s.place(s.R,s.ro,s.rs,M,w,P,(mix([.36,-.78,.16],[.20,-.80,.22],a)+np.array([.06,-.5,0])*(1-inn) if pt else mix([.50,-.60,.16],[.36,-.70,.22],a)+np.array([.3,-.4,0])*(1-inn))+np.array([.5,-.4,0])*out)
         vis=.29<u<.97
         for o in (s.ro,s.rs.o): o.hide_render=not vis
         s.p=p

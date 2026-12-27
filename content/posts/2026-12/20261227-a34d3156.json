@@ -27,5 +27,15 @@
    "url": "https://www.bbc.com/news/articles/c50mmvep8xwzo",
    "title": "Scores injured as Pro-Netanyahu protesters clash with Israeli police"
   }
- ]
+ ],
+ "photo": {
+  "src": "/photos/a4cac5600ddd.jpg",
+  "w": 1280,
+  "h": 720,
+  "title": "Habima Square protest against judicial reform.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Habima_Square_protest_against_judicial_reform.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "Yuval Talya Nehemia"
+ }
 }

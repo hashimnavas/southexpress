@@ -1,4 +1,38 @@
 {
+ "kerala": [
+  {
+   "src": "/photos/8cbaa0130251.jpg",
+   "w": 1280,
+   "h": 960,
+   "title": "Kerala backwater scene.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Kerala_backwater_scene.jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "credit": "https://www.flickr.com/photos/thursdaynext/"
+  },
+  {
+   "src": "/photos/d2d5cf139662.jpg",
+   "w": 1280,
+   "h": 853,
+   "title": "Kerala backwaters, Houseboats, India.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Kerala_backwaters,_Houseboats,_India.jpg",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+   "credit": "Vyacheslav Argenberg"
+  }
+ ],
+ "districts": [
+  {
+   "src": "/photos/c90dcadc4e4c.jpg",
+   "w": 1280,
+   "h": 720,
+   "title": "The Rivers of Wayanad.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Rivers_of_Wayanad.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Akshay Nair"
+  }
+ ],
  "gulf": [
   {
    "src": "/photos/3a9596564bb5.jpg",
@@ -9,6 +43,16 @@
    "license": "CC0",
    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
    "credit": "Robert Bock"
+  },
+  {
+   "src": "/photos/2ea776952b3a.jpg",
+   "w": 1280,
+   "h": 844,
+   "title": "Doha Skyline 02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Doha_Skyline_02.jpg",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+   "credit": "Zairon"
   }
  ],
  "india": [
