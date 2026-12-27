@@ -5,6 +5,7 @@ import { esc, paragraphs, safeUrl, similarity, unsupportedNumbers } from '../scr
 import { checkBrief, cleanTitle, parseGkg, toBrief } from '../scripts/lib/headlines.mjs';
 import { check, createWriter } from '../scripts/lib/writer.mjs';
 import { loadConfig, parseOwnPost } from '../scripts/lib/store.mjs';
+import { choose, thumbOf } from '../scripts/lib/photos.mjs';
 import { kollavarsham } from '../static/calendar.js';
 const config = loadConfig();
 const good = { skip: false, title: 'അബുദാബിയിൽ പാഡൽ ടൂർണമെന്റ് 2027ൽ', summary: 'സീസണിലെ ആദ്യ ടൂർണമെന്റ് അബുദാബിയിൽ നടക്കും.', body: ['പ്രീമിയർ പാഡൽ സീസണിലെ ആദ്യ ടൂർണമെന്റിന് അബുദാബി വേദിയാകുമെന്ന് അബുദാബി മീഡിയ ഓഫീസ് അറിയിച്ചു.', 'പുതുതായി ഉൾപ്പെടുത്തിയ മൂന്ന് വേദികളിൽ ഒന്നാണിത്. മത്സരങ്ങൾ വൈകുന്നേരങ്ങളിൽ നടക്കും.'], section: 'sports', district: 'none', importance: 2 };
@@ -80,3 +81,11 @@ test('reads headlines and leaves out blocked ones', () => {
   assert.deepEqual([out[0].at, out[0].places], ['2026-12-27T06:15:00.000Z', ['IN']]);
   assert.equal(cleanTitle('Heavy Snowfall in Kashmir | കശ്മീരിൽ വീണ്ടും ഹിമപാതം; ഗതാഗതം സ്തംഭിച്ചു'), 'കശ്മീരിൽ വീണ്ടും ഹിമപാതം; ഗതാഗതം സ്തംഭിച്ചു');
 });
+
+const pageOf = (title, license, extra = {}) => ({ title: `File:${title}`, index: 1, imageinfo: [{ width: 3000, height: 2000, mime: 'image/jpeg', url: `https://upload.wikimedia.org/wikipedia/commons/a/ab/${title.replace(/ /g, '_')}`, descriptionurl: 'https://commons.wikimedia.org/wiki/X', extmetadata: { LicenseShortName: { value: license }, Artist: { value: '<a href="x">Asha</a>' } }, ...extra }] });
+test('takes only freely licensed photos that match every word', () => {
+  const list = [pageOf('Marine Drive Kochi.jpg', 'CC BY-SA 4.0'), pageOf('Kochi harbour.jpg', 'CC BY-NC 2.0'), pageOf('Kochi beach.jpg', 'Fair use'), pageOf('Marine Drive Mumbai.jpg', 'CC0'), pageOf('Map of Kochi.jpg', 'CC0'), pageOf('Kochi small.jpg', 'CC0', { width: 600, height: 400 })];
+  assert.deepEqual(choose(list, 'Marine Drive Kochi').map((p) => [p.title, p.credit]), [['Marine Drive Kochi.jpg', 'Asha']]);
+  assert.deepEqual(choose(list, 'Kochi').map((p) => p.title), ['Marine Drive Kochi.jpg']);
+});
+test('asks for the ready-made copy of a photo', () => assert.equal(thumbOf('https://upload.wikimedia.org/wikipedia/commons/a/ab/K_1.jpg?utm=1'), 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/K_1.jpg/1280px-K_1.jpg'));

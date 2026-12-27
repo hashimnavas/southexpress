@@ -1,0 +1,26 @@
+{
+ "gulf": [
+  {
+   "src": "/photos/3a9596564bb5.jpg",
+   "w": 1280,
+   "h": 853,
+   "title": "Dubai skyline unsplash.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Dubai_skyline_unsplash.jpg",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "credit": "Robert Bock"
+  }
+ ],
+ "india": [
+  {
+   "src": "/photos/8f225a4be7fa.jpg",
+   "w": 1280,
+   "h": 782,
+   "title": "India Gate at night .JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:India_Gate_at_night_.JPG",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "credit": "Yash stealth"
+  }
+ ]
+}

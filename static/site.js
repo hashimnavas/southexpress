@@ -48,3 +48,25 @@ if ($('#results')) {
   $('form[role=search]').addEventListener('submit', (e) => { e.preventDefault(); search($('#q').value); if (root === '/') history.replaceState(null, '', `?q=${encodeURIComponent($('#q').value)}`); });
 }
 $('.sections [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+
+// Tickers move at a steady speed whatever their length, and can be stopped.
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+for (const t of document.querySelectorAll('.tick')) {
+  const row = t.querySelector('ul');
+  if (calm || !row.children.length) continue;
+  const copy = row.cloneNode(true);
+  copy.setAttribute('aria-hidden', 'true'); copy.inert = true;
+  row.after(copy);
+  const pace = () => t.style.setProperty('--d', `${Math.max(20, row.scrollWidth / (t.classList.contains('slow') ? 42 : 72))}s`);
+  document.fonts.ready.then(pace); pace();
+  t.classList.add('run');
+  t.querySelector('button')?.addEventListener('click', (e) => { const off = t.classList.toggle('stop'); e.currentTarget.setAttribute('aria-pressed', off); });
+}
+
+// A photo travels from the card into its story.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href]');
+  const im = a && (a.closest('.card,.piece')?.querySelector('img'));
+  if (im && !document.querySelector('.hero img') ) im.style.viewTransitionName = 'photo';
+});
+

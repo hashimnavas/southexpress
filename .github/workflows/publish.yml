@@ -10,6 +10,8 @@ on:
         default: false
   push:
     branches: [main]
+env:
+  SITE_UA: SouthExpressBot/1.0 (+https://southexpressnews.com)
 permissions:
   contents: write
 concurrency:

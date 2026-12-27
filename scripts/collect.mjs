@@ -5,6 +5,7 @@ import { get, parsePage, readSource } from './lib/feeds.mjs';
 import { similarity } from './lib/text.mjs';
 import { BRIEF_RULES, briefPrompt, briefSchema, checkBrief, dedupe, readHeadlines, toBrief } from './lib/headlines.mjs';
 import { createWriter, QuotaError } from './lib/writer.mjs';
+import { findPhoto } from './lib/photos.mjs';
 import { loadConfig, loadFolder, readJson, ROOT, writeJson } from './lib/store.mjs';
 
 const dry = process.argv.includes('--dry');
@@ -47,6 +48,8 @@ while (queues.some((q) => q.length)) for (const q of queues) if (q.length) queue
 const writer = key && createWriter({ key, models: settings.models, config, wait });
 if (!key && !dry) console.log('GEMINI_API_KEY is not set, so no stories were written.');
 let written = 0, asked = 0;
+const usedPhotos = new Set(recent.map((p) => p.photo?.title).filter(Boolean));
+const photoFor = async (q) => { try { return (typeof q === 'string' && await findPhoto(q, usedPhotos)) || undefined; } catch (e) { console.log(`  no photo: ${e.message}`); } };
 const titles = recent.map((p) => p.title);
 const used = new Set();
 
@@ -81,7 +84,7 @@ try {
       const date = new Date(now).toISOString();
       const id = hash(urls[0]);
       const slug = `${date.slice(0, 10).replaceAll('-', '')}-${id.slice(0, 8)}`;
-      writeJson(join(ROOT, 'content/posts', date.slice(0, 7), `${slug}.json`), { id, slug, ai: true, brief: true, title, summary, body: [summary], section: b.section, district: b.district !== 'none' ? b.district : undefined, importance: Math.min(5, Math.max(1, Number(b.importance) || 2)), date, links });
+      writeJson(join(ROOT, 'content/posts', date.slice(0, 7), `${slug}.json`), { id, slug, ai: true, brief: true, title, summary, body: [summary], section: b.section, district: b.district !== 'none' ? b.district : undefined, importance: Math.min(5, Math.max(1, Number(b.importance) || 2)), date, links, photo: await photoFor(b.photo) });
       for (const u of urls) state.seen[hash(u)] = { at: date, done: true, tries: 1 };
       titles.push(title);
       written++;
@@ -124,7 +127,7 @@ for (const item of queue) {
   writeJson(join(ROOT, 'content/posts', date.slice(0, 7), `${slug}.json`), {
     id, slug, ai: true, title: story.title, summary: story.summary, body: story.body,
     section: item.district && story.section === 'kerala' ? 'districts' : story.section, district: item.district || district,
-    importance: Math.min(5, Math.max(1, Number(story.importance) || 2)), date, source: { name: item.sourceName, url: item.url }, sourceTitle: item.title,
+    importance: Math.min(5, Math.max(1, Number(story.importance) || 2)), date, source: { name: item.sourceName, url: item.url }, sourceTitle: item.title, photo: await photoFor(story.photo),
   });
   known.push(item.title);
   mark(true);

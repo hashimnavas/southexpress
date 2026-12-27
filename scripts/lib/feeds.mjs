@@ -1,6 +1,6 @@
 import { decode, paragraphs, plain, safeUrl } from './text.mjs';
 
-const UA = 'Mozilla/5.0 (compatible; SouthExpressBot/1.0; +https://southexpressnews.com)';
+const UA = process.env.SITE_UA || 'NewsSiteBuilder/1.0';
 
 export async function get(url, { timeout = 25000 } = {}) {
   const r = await fetch(url, { headers: { 'user-agent': UA, accept: '*/*' }, signal: AbortSignal.timeout(timeout) });

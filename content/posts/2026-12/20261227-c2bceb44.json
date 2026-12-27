@@ -32,5 +32,15 @@
    "url": "https://www.bbc.com/news/articles/cw5yy4l24873o",
    "title": "Hezbollah's top military commander targeted in air strike, Israel says"
   }
- ]
+ ],
+ "photo": {
+  "src": "/photos/36b5f7b80977.jpg",
+  "w": 1280,
+  "h": 960,
+  "title": "Beirut skyline.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Beirut_skyline.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "Laura C Ellis"
+ }
 }

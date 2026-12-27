@@ -87,6 +87,7 @@ Rules:
 - title: at most 75 characters, no clickbait, no full stop. text: 1 or 2 sentences, at most 260 characters.
 - ids: the numbers of every headline about that same event, from at least two different sites.
 - section: the best fit. Use "districts" only for local Kerala news, and then set district; otherwise district is "none".
+- photo: 2 to 4 English words to find a file photo: the place, building or object central to the story, or the well-known public figure it is about. For crime, accidents or deaths of private people, name only the place. Never name a victim, an accused person or a private person.
 - importance: 5 for news most Malayalis must know today, 1 for minor news.
 - Prefer Kerala, then India, the Gulf, sport, cinema and major world news. Cover a mix of sections. Return at most the number of briefs asked for, and fewer when fewer events qualify.
 - Do not name people accused of crimes, victims, or private individuals. Leave out suicides, sexual offences, crimes involving children, gossip, opinion pieces, horoscopes and rumours.
@@ -96,8 +97,8 @@ Rules:
 export function briefSchema(config) {
   return { type: 'ARRAY', items: { type: 'OBJECT', properties: {
     title: { type: 'STRING' }, text: { type: 'STRING' }, ids: { type: 'ARRAY', items: { type: 'INTEGER' } },
-    section: { type: 'STRING', enum: config.sections.map((s) => s.id) }, district: { type: 'STRING', enum: ['none', ...config.districts.map((d) => d.id)] }, importance: { type: 'INTEGER' },
-  }, required: ['title', 'text', 'ids', 'section', 'district', 'importance'] } };
+    section: { type: 'STRING', enum: config.sections.map((s) => s.id) }, district: { type: 'STRING', enum: ['none', ...config.districts.map((d) => d.id)] }, importance: { type: 'INTEGER' }, photo: { type: 'STRING' },
+  }, required: ['title', 'text', 'ids', 'section', 'district', 'importance', 'photo'] } };
 }
 
 export function checkBrief(b, list, config) {
