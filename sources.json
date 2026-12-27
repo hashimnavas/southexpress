@@ -1,0 +1,213 @@
+{
+  "maxPerRun": 14,
+  "maxAgeHours": 72,
+  "models": [
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite"
+  ],
+  "secondsBetweenRequests": 8,
+  "sources": [
+    {
+      "id": "prd",
+      "name": "PRD Live, കേരള സർക്കാർ",
+      "type": "rss",
+      "url": "https://prdlive.kerala.gov.in/feed",
+      "section": "kerala",
+      "why": "Kerala government press releases"
+    },
+    {
+      "id": "prd-districts",
+      "name": "PRD Live, കേരള സർക്കാർ",
+      "type": "wp",
+      "url": "https://prdlive.kerala.gov.in/wp-json/wp/v2/posts?per_page=30&categories=150,151,152,153,162,163,161,160,159,158,157,156,155,154",
+      "section": "districts",
+      "why": "Kerala government district news",
+      "categoryDistricts": {
+        "150": "thiruvananthapuram",
+        "151": "kollam",
+        "152": "pathanamthitta",
+        "153": "alappuzha",
+        "162": "kottayam",
+        "163": "idukki",
+        "161": "ernakulam",
+        "160": "thrissur",
+        "159": "palakkad",
+        "158": "malappuram",
+        "157": "kozhikode",
+        "156": "wayanad",
+        "155": "kannur",
+        "154": "kasaragod"
+      }
+    },
+    {
+      "id": "pib",
+      "name": "Press Information Bureau",
+      "type": "rss",
+      "url": "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3&reg=3&lang=1",
+      "section": "india",
+      "page": {
+        "start": "innner-page-main-about-us-content-right-part",
+        "date": "pib"
+      },
+      "why": "Government of India; free to reproduce with acknowledgement"
+    },
+    {
+      "id": "admo-gov",
+      "name": "Abu Dhabi Media Office",
+      "type": "rss",
+      "url": "https://www.mediaoffice.abudhabi/en/government-affairs/rss/",
+      "section": "gulf",
+      "page": {
+        "start": "article-body"
+      },
+      "why": "Official feed offered to aggregators and publishers"
+    },
+    {
+      "id": "admo-community",
+      "name": "Abu Dhabi Media Office",
+      "type": "rss",
+      "url": "https://www.mediaoffice.abudhabi/en/community/rss/",
+      "section": "gulf",
+      "page": {
+        "start": "article-body"
+      },
+      "why": "Same"
+    },
+    {
+      "id": "admo-transport",
+      "name": "Abu Dhabi Media Office",
+      "type": "rss",
+      "url": "https://www.mediaoffice.abudhabi/en/transport/rss/",
+      "section": "gulf",
+      "page": {
+        "start": "article-body"
+      },
+      "why": "Same"
+    },
+    {
+      "id": "admo-sport",
+      "name": "Abu Dhabi Media Office",
+      "type": "rss",
+      "url": "https://www.mediaoffice.abudhabi/en/sport/rss/",
+      "section": "sports",
+      "page": {
+        "start": "article-body"
+      },
+      "why": "Same"
+    },
+    {
+      "id": "gv",
+      "name": "Global Voices",
+      "type": "rss",
+      "url": "https://globalvoices.org/feed/",
+      "section": "world",
+      "why": "Creative Commons Attribution 3.0"
+    },
+    {
+      "id": "gv-film",
+      "name": "Global Voices",
+      "type": "rss",
+      "url": "https://globalvoices.org/-/topics/film/feed/",
+      "section": "cinema",
+      "why": "Creative Commons Attribution 3.0"
+    },
+    {
+      "id": "gv-sport",
+      "name": "Global Voices",
+      "type": "rss",
+      "url": "https://globalvoices.org/-/topics/sport/feed/",
+      "section": "sports",
+      "why": "Creative Commons Attribution 3.0"
+    }
+  ],
+  "headlines": {
+    "hours": 2.5,
+    "keep": 120,
+    "maxBriefs": 12,
+    "firstRunHours": 6,
+    "sites": {
+      "malayalam": [
+        "mathrubhumi.com",
+        "manoramanews.com",
+        "manoramaonline.com",
+        "sirajlive.com",
+        "janayugomonline.com",
+        "suprabhaatham.com",
+        "asianetnews.com",
+        "madhyamam.com",
+        "deshabhimani.com",
+        "keralakaumudi.com",
+        "twentyfournews.com",
+        "reporterlive.com",
+        "mediaoneonline.com",
+        "deepika.com",
+        "mangalam.com",
+        "marunadanmalayalee.com"
+      ],
+      "india": [
+        "thehindu.com",
+        "hindustantimes.com",
+        "indianexpress.com",
+        "newindianexpress.com",
+        "ndtv.com",
+        "livemint.com",
+        "moneycontrol.com",
+        "deccanherald.com",
+        "deccanchronicle.com",
+        "indiatimes.com",
+        "telegraphindia.com",
+        "tribuneindia.com",
+        "theprint.in",
+        "thewire.in",
+        "scroll.in",
+        "business-standard.com",
+        "prokerala.com",
+        "thenewsminute.com",
+        "onmanorama.com",
+        "indiatoday.in",
+        "news18.com"
+      ],
+      "gulf": [
+        "gulfnews.com",
+        "khaleejtimes.com",
+        "thenationalnews.com",
+        "arabnews.com",
+        "saudigazette.com.sa",
+        "timesofoman.com",
+        "omanobserver.om",
+        "gulf-times.com",
+        "thepeninsulaqatar.com",
+        "arabtimesonline.com",
+        "kuwaittimes.com",
+        "gdnonline.com",
+        "timeskuwait.com"
+      ],
+      "world": [
+        "reuters.com",
+        "bbc.co.uk",
+        "bbc.com",
+        "theguardian.com",
+        "aljazeera.com",
+        "apnews.com",
+        "france24.com",
+        "dw.com",
+        "cbsnews.com",
+        "cnn.com"
+      ],
+      "sport": [
+        "espncricinfo.com",
+        "espn.com",
+        "sportskeeda.com",
+        "skysports.com",
+        "cricbuzz.com",
+        "sportstar.thehindu.com"
+      ]
+    },
+    "block": "sex|porn|nude|rape|molest|swapping|horoscope|astrolog|suicide|liveblog|crossword|സെക്സ|നഗ്ന|പീഡന|ബലാത്സം|ലൈംഗിക|ആത്മഹത്യ|ജീവനൊടുക്ക|ജാതകം|രാശിഫല|ദിവസഫല|കഷ്ണങ്ങളാക്കി|തലയറു|മരിച്ച നിലയി|beheaded|dismember|paparazzi"
+  },
+  "notUsed": {
+    "onmanorama.com": "RSS terms forbid commercial use",
+    "newsonair.gov.in": "Copyright policy allows personal, non-commercial use only"
+  }
+}

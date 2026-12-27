@@ -1,0 +1,82 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parsePage, parseRss, parseWp } from '../scripts/lib/feeds.mjs';
+import { esc, paragraphs, safeUrl, similarity, unsupportedNumbers } from '../scripts/lib/text.mjs';
+import { checkBrief, cleanTitle, parseGkg, toBrief } from '../scripts/lib/headlines.mjs';
+import { check, createWriter } from '../scripts/lib/writer.mjs';
+import { loadConfig, parseOwnPost } from '../scripts/lib/store.mjs';
+import { kollavarsham } from '../static/calendar.js';
+const config = loadConfig();
+const good = { skip: false, title: 'അബുദാബിയിൽ പാഡൽ ടൂർണമെന്റ് 2027ൽ', summary: 'സീസണിലെ ആദ്യ ടൂർണമെന്റ് അബുദാബിയിൽ നടക്കും.', body: ['പ്രീമിയർ പാഡൽ സീസണിലെ ആദ്യ ടൂർണമെന്റിന് അബുദാബി വേദിയാകുമെന്ന് അബുദാബി മീഡിയ ഓഫീസ് അറിയിച്ചു.', 'പുതുതായി ഉൾപ്പെടുത്തിയ മൂന്ന് വേദികളിൽ ഒന്നാണിത്. മത്സരങ്ങൾ വൈകുന്നേരങ്ങളിൽ നടക്കും.'], section: 'sports', district: 'none', importance: 2 };
+const item = { title: 'Abu Dhabi to host 2027 opener', text: 'The 2027 season opens there.', section: 'sports', sourceName: 'ADMO' };
+const reply = (story, status = 200) => ({ ok: status === 200, status, json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(story) }] } }] }) });
+
+test('reads an RSS item with CDATA and entities', () => {
+  const [i] = parseRss('<rss><item><title>A &amp; B</title><link>https://x.in/1</link><pubDate>Tue, 15 Dec 2026 12:01:50 +0000</pubDate><description>short</description><content:encoded><![CDATA[<p>One</p><script>bad()</script><p>Two</p>]]></content:encoded></item></rss>');
+  assert.deepEqual(i, { title: 'A & B', url: 'https://x.in/1', date: '2026-12-15T12:01:50.000Z', text: 'One\nTwo' });
+});
+test('drops items with unsafe links', () => assert.equal(parseRss('<item><title>x</title><link>javascript:alert(1)</link></item>').length, 0));
+test('maps WordPress categories to districts', () => {
+  const [p] = parseWp(JSON.stringify([{ title: { rendered: 'T' }, link: 'https://x.in/2', date_gmt: '2026-12-15T12:00:00', content: { rendered: '<p>b</p>' }, categories: [155] }]), { categoryDistricts: { 155: 'kannur' } });
+  assert.equal(p.district, 'kannur');
+});
+test('reads text and date from a PIB page', () => {
+  const r = parsePage(`<div class="innner-page-main-about-us-content-right-part"><p>${'Text '.repeat(20)}</p>Posted On: 26 DEC 2026 9:48PM by PIB Delhi</div><footer>${'no '.repeat(30)}</footer>`, { start: 'innner-page-main-about-us-content-right-part', date: 'pib' });
+  assert.equal(r.date, '2026-12-26T16:18:00.000Z');
+  assert.ok(r.text.startsWith('Text') && !r.text.includes('no no'));
+});
+test('numbers must come from the source', () => {
+  assert.deepEqual(unsupportedNumbers('1,000 കോടി, 75 ശതമാനം', 'Rs 1000 crore'), ['75']);
+  assert.deepEqual(unsupportedNumbers('2355', '२३५५'), []);
+});
+test('rejects stories that are not Malayalam or invent numbers', () => {
+  assert.equal(check(good, 'season 2027', config), null);
+  assert.match(check(good, 'no year', config), /numbers/);
+  assert.equal(check({ ...good, title: 'English headline here', summary: 'x', body: ['English text '.repeat(20)] }, '', config), 'not Malayalam');
+});
+test('moves to the next model when the free limit is reached', async () => {
+  const asked = [];
+  const { write } = createWriter({ key: 'k', models: ['a', 'b'], config, wait: async () => {}, fetcher: async (u) => { asked.push(u.split('/').pop()); return u.includes('/a:') ? reply(null, 429) : reply(good); } });
+  assert.equal((await write(item)).title, good.title);
+  assert.deepEqual(asked, ['a:generateContent', 'b:generateContent']);
+});
+test('retries once, then rejects', async () => {
+  let n = 0;
+  const { write } = createWriter({ key: 'k', models: ['a'], config, wait: async () => {}, fetcher: async () => { n++; return reply({ ...good, summary: '99 പേർ' }); } });
+  assert.match((await write(item)).rejected, /99/);
+  assert.equal(n, 2);
+});
+test('escapes HTML and refuses script links', () => {
+  assert.equal(esc('<img onerror="x">'), '&lt;img onerror=&quot;x&quot;&gt;');
+  assert.equal(safeUrl('javascript:alert(1)'), null);
+  assert.deepEqual(paragraphs('<p>a<br>b</p>'), ['a', 'b']);
+});
+test('spots the same story twice', () => {
+  assert.ok(similarity('തലസ്ഥാന വികസനത്തിന് പ്രധാന പരിഗണന: മുഖ്യമന്ത്രി', 'തലസ്ഥാന വികസനത്തിന് പ്രധാന പരിഗണനയെന്ന് മുഖ്യമന്ത്രി') > 0.55);
+  assert.ok(similarity('കാർഷിക യന്ത്രങ്ങളുടെ സർവീസ് ക്യാമ്പ്', 'തീർഥാടകരോട് മോശം പെരുമാറ്റം ഉണ്ടാകരുത്') < 0.2);
+});
+test('Kollavarsham', () => {
+  for (const [d, t] of [['2024-04-14', '1199 മേടം 1'], ['2024-08-17', '1200 ചിങ്ങം 1'], ['2025-08-17', '1201 ചിങ്ങം 1']]) assert.equal(kollavarsham(new Date(`${d}T06:00:00Z`)).text, t);
+});
+test('reads a hand-written story', () => {
+  const p = parseOwnPost('x', '---\ntitle: T: one\ndate: 2026-12-27 09:30\nsection: kerala\n---\nA\n\nB\n');
+  assert.equal(p.title, 'T: one'); assert.equal(p.date, '2026-12-27T04:00:00.000Z'); assert.deepEqual(p.body, ['A', 'B']);
+});
+
+const list = [{ site: 'a.com', url: 'https://a.com/1', title: 'J&K snow: 10 dead, nine missing' }, { site: 'b.com', url: 'https://b.com/1', title: 'Kashmir snowfall toll reaches 10' }, { site: 'a.com', url: 'https://a.com/2', title: 'Kashmir airport shut' }];
+const brief = { title: 'കശ്മീരിൽ കനത്ത മഞ്ഞുവീഴ്ച; മരണം 10', text: 'ജമ്മു കശ്മീരിലെ മഞ്ഞുവീഴ്ചയിൽ മരിച്ചവരുടെ എണ്ണം 10 ആയി. ഏതാനും പേരെ കാണാതായിട്ടുണ്ട്.', ids: [1, 2], section: 'india', district: 'none', importance: 5 };
+test('a brief needs two different sites and only their numbers', () => {
+  assert.equal(checkBrief(brief, list, config), null);
+  assert.equal(checkBrief({ ...brief, ids: [1, 3] }, list, config), 'fewer than two sites');
+  assert.equal(checkBrief({ ...brief, ids: [1, 99] }, list, config), 'fewer than two sites');
+  assert.match(checkBrief({ ...brief, text: brief.text + ' 25 വിമാനങ്ങൾ റദ്ദാക്കി.' }, list, config), /25/);
+  assert.deepEqual(toBrief(brief, list).links.map((l) => l.name), ['a.com', 'b.com']);
+});
+test('reads headlines and leaves out blocked ones', () => {
+  const row = (site, title) => { const c = Array(27).fill(''); c[1] = '20261227061500'; c[3] = site; c[4] = `https://${site}/x`; c[9] = '1#Kerala, India#IN#IN17#1#1#x'; c[26] = `<PAGE_TITLE>${title}</PAGE_TITLE>`; return c.join('\t'); };
+  const out = parseGkg([row('a.com', 'Heavy snowfall strands hundreds in Kashmir | A News'), row('a.com', 'Rape case: accused in custody today'), row('z.com', 'A long enough headline from another site')].join('\n'), new Set(['a.com']), /rape/i);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].title, 'Heavy snowfall strands hundreds in Kashmir');
+  assert.deepEqual([out[0].at, out[0].places], ['2026-12-27T06:15:00.000Z', ['IN']]);
+  assert.equal(cleanTitle('Heavy Snowfall in Kashmir | കശ്മീരിൽ വീണ്ടും ഹിമപാതം; ഗതാഗതം സ്തംഭിച്ചു'), 'കശ്മീരിൽ വീണ്ടും ഹിമപാതം; ഗതാഗതം സ്തംഭിച്ചു');
+});

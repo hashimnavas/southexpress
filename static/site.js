@@ -1,0 +1,50 @@
+import { gregorian, hijri, kollavarsham } from './calendar.js';
+const $ = (s) => document.querySelector(s);
+const root = document.documentElement.dataset.root || '/';
+const now = new Date();
+const make = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+
+try { $('#dates').replaceChildren(gregorian(now), make('span', `കൊല്ലവർഷം ${kollavarsham(now).text}`), make('span', `ഹിജ്റ ${hijri(now)}`)); } catch { /* the built date stays */ }
+
+const ago = (d) => {
+  const m = Math.round((now - new Date(d)) / 6e4);
+  if (m < 1) return 'ഇപ്പോൾ';
+  if (m < 60) return `${m} മിനിറ്റ് മുമ്പ്`;
+  if (m < 1440) return `${Math.round(m / 60)} മണിക്കൂർ മുമ്പ്`;
+  return null;
+};
+for (const t of document.querySelectorAll('time')) { const a = ago(t.dateTime); if (a) { t.title = t.textContent; t.textContent = a; } }
+
+// The reader's district is remembered in this browser only.
+const store = { get: () => { try { return localStorage.getItem('district'); } catch { return null; } }, set: (v) => { try { localStorage.setItem('district', v); } catch { /* not saved */ } } };
+const mine = document.querySelector(`.mydist [data-d="${CSS.escape(store.get() || '-')}"]`);
+if (mine) { mine.classList.add('mine'); mine.parentElement.prepend(mine); }
+$('.mydist')?.addEventListener('click', (e) => { const a = e.target.closest('[data-d]'); if (a) store.set(a.dataset.d); });
+
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'ലിങ്ക് പകർത്തി'; } catch { b.textContent = b.dataset.copy; }
+});
+
+// Search. Old and new ways of typing chillu letters count as the same.
+const CHILLU = { 'ൺ': 'ണ്', 'ൻ': 'ന്', 'ർ': 'ര്', 'ൽ': 'ല്', 'ൾ': 'ള്', 'ൿ': 'ക്' };
+const fold = (s) => s.normalize('NFC').replace(/[ൺൻർൽൾൿ]/g, (x) => CHILLU[x]).replace(/[\u200b-\u200d]/g, '').replace(/ൗ/g, 'ൌ').toLowerCase();
+let index;
+async function search(q) {
+  const box = $('#results'), found = $('#found');
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  if (!words.length) return;
+  $('#q').value = q;
+  try { index ??= await (await fetch(`${root}search.json`)).json(); } catch { found.textContent = 'തിരച്ചിൽ ഇപ്പോൾ ലഭ്യമല്ല. പേജ് വീണ്ടും തുറന്ന് നോക്കൂ.'; return; }
+  const hits = index.filter(([t, , l]) => { const f = fold(`${t} ${l}`); return words.every((w) => f.includes(w)); });
+  found.textContent = hits.length ? `“${q}”: ${hits.length} വാർത്തകൾ` : `“${q}” കണ്ടെത്തിയില്ല. മറ്റൊരു വാക്ക് നോക്കൂ.`;
+  box.replaceChildren(...hits.slice(0, 60).map(([t, u, l, d]) => {
+    const art = make('article', ''); art.className = 'card';
+    const div = make('div', ''), h = make('h2', ''), a = make('a', t), m = make('p', `${l}  ${ago(d) || new Date(d).toLocaleDateString('ml-IN-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })}`);
+    a.href = root === '/' ? u : root + u; m.className = 'meta'; h.append(a); div.append(h, m); art.append(div); return art;
+  }));
+}
+if ($('#results')) {
+  search(new URLSearchParams(location.search).get('q') || '');
+  $('form[role=search]').addEventListener('submit', (e) => { e.preventDefault(); search($('#q').value); if (root === '/') history.replaceState(null, '', `?q=${encodeURIComponent($('#q').value)}`); });
+}
+$('.sections [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });

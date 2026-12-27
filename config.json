@@ -1,0 +1,40 @@
+{
+  "name": "സൗത്ത് എക്സ്പ്രസ്സ്",
+  "nameEn": "South Express News",
+  "url": "https://southexpressnews.com",
+  "description": "കേരളം, ജില്ലകൾ, ഇന്ത്യ, ഗൾഫ്, കായികം, സിനിമ: ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം മലയാളം വാർത്തകൾ.",
+  "email": "southexpressnews@gmail.com",
+  "whatsapp": "https://whatsapp.com/channel/0029VbBYyx56mYPVlYuIrF1J",
+  "instagram": "https://www.instagram.com/southexpressnews",
+  "maxArticlePages": 15000,
+  "perPage": 30,
+  "sections": [
+    { "id": "kerala", "name": "കേരളം" },
+    { "id": "districts", "name": "ജില്ലകൾ" },
+    { "id": "india", "name": "ഇന്ത്യ" },
+    { "id": "gulf", "name": "ഗൾഫ്" },
+    { "id": "world", "name": "ലോകം" },
+    { "id": "sports", "name": "കായികം" },
+    { "id": "cinema", "name": "സിനിമ" },
+    { "id": "education", "name": "വിദ്യാഭ്യാസം" },
+    { "id": "jobs", "name": "തൊഴിൽ" },
+    { "id": "health", "name": "ആരോഗ്യം" },
+    { "id": "culture", "name": "സംസ്കാരം" }
+  ],
+  "districts": [
+    { "id": "thiruvananthapuram", "name": "തിരുവനന്തപുരം" },
+    { "id": "kollam", "name": "കൊല്ലം" },
+    { "id": "pathanamthitta", "name": "പത്തനംതിട്ട" },
+    { "id": "alappuzha", "name": "ആലപ്പുഴ" },
+    { "id": "kottayam", "name": "കോട്ടയം" },
+    { "id": "idukki", "name": "ഇടുക്കി" },
+    { "id": "ernakulam", "name": "എറണാകുളം" },
+    { "id": "thrissur", "name": "തൃശ്ശൂർ" },
+    { "id": "palakkad", "name": "പാലക്കാട്" },
+    { "id": "malappuram", "name": "മലപ്പുറം" },
+    { "id": "kozhikode", "name": "കോഴിക്കോട്" },
+    { "id": "wayanad", "name": "വയനാട്" },
+    { "id": "kannur", "name": "കണ്ണൂർ" },
+    { "id": "kasaragod", "name": "കാസർകോട്" }
+  ]
+}

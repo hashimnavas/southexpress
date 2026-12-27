@@ -1,0 +1,137 @@
+// Reads the feeds, has Gemini write short Malayalam stories, and saves them in content/posts.
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+import { get, parsePage, readSource } from './lib/feeds.mjs';
+import { similarity } from './lib/text.mjs';
+import { BRIEF_RULES, briefPrompt, briefSchema, checkBrief, dedupe, readHeadlines, toBrief } from './lib/headlines.mjs';
+import { createWriter, QuotaError } from './lib/writer.mjs';
+import { loadConfig, loadFolder, readJson, ROOT, writeJson } from './lib/store.mjs';
+
+const dry = process.argv.includes('--dry');
+const config = loadConfig();
+const settings = readJson(join(ROOT, 'sources.json'));
+const key = process.env.GEMINI_API_KEY;
+const statePath = join(ROOT, 'content/state.json');
+const state = readJson(statePath, { seen: {} });
+const now = Date.now();
+const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 10);
+
+let last = 0;
+const wait = async () => {
+  const pause = last + settings.secondsBetweenRequests * 1000 - Date.now();
+  if (pause > 0) await new Promise((r) => setTimeout(r, pause));
+  last = Date.now();
+};
+
+const recent = loadFolder(join(ROOT, 'content/posts')).filter((p) => now - Date.parse(p.date) < 5 * 864e5);
+const known = recent.map((p) => p.sourceTitle).filter(Boolean);
+
+const queues = [];
+let working = 0;
+for (const source of settings.sources) {
+  try {
+    const items = await readSource(source);
+    working++;
+    const fresh = items.filter((i) => !(state.seen[hash(i.url)]?.done) && (!i.date || now - Date.parse(i.date) < settings.maxAgeHours * 3600e3));
+    console.log(`${source.id}: ${items.length} items, ${fresh.length} new`);
+    queues.push(fresh.map((i) => ({ ...i, source, section: source.section, sourceName: source.name })));
+  } catch (e) {
+    console.log(`${source.id}: not reachable (${e.cause?.code || e.message})`);
+  }
+}
+
+// One from each source in turn, so no single source fills the run.
+const queue = [];
+while (queues.some((q) => q.length)) for (const q of queues) if (q.length) queue.push(q.shift());
+
+const writer = key && createWriter({ key, models: settings.models, config, wait });
+if (!key && !dry) console.log('GEMINI_API_KEY is not set, so no stories were written.');
+let written = 0, asked = 0;
+const titles = recent.map((p) => p.title);
+const used = new Set();
+
+// Headlines first: they carry the day's biggest news and cost one request.
+const headlinesPath = join(ROOT, 'content/headlines.json');
+try {
+  const h = settings.headlines;
+  const before = readJson(headlinesPath, { items: [] }).items;
+  const { files, items } = await readHeadlines({ ...h, hours: before.length ? h.hours : h.firstRunHours }, now);
+  if (!files) throw new Error('no files');
+  working++;
+  const malayalam = items.filter((i) => i.ml);
+  const keep = dedupe([...malayalam, ...before].filter((i, n, all) => now - Date.parse(i.at) < 2 * 864e5 && all.findIndex((x) => x.url === i.url) === n), h.keep).map(({ title, url, site, at }) => ({ title, url, site, at }));
+  console.log(`headlines: ${items.length} from ${files} files, ${malayalam.length} in Malayalam, ${keep.length} kept`);
+  if (!dry) writeJson(headlinesPath, { at: new Date(now).toISOString(), items: keep });
+
+  // Kerala first, then the Gulf, sport, India and the world, within what one request holds well.
+  const gulf = new Set(h.sites.gulf), sport = new Set(h.sites.sport), world = new Set(h.sites.world);
+  const isKerala = (i) => i.ml || /kerala|keralam|kochi|thiruvananthapuram|kozhikode|malayal|sabarimala/i.test(i.title);
+  const pick = [...items.filter(isKerala).slice(0, 120), ...items.filter((i) => gulf.has(i.site)).slice(0, 60), ...items.filter((i) => sport.has(i.site)).slice(0, 40), ...items.filter((i) => world.has(i.site)).slice(0, 90), ...items.filter((i) => i.places.includes('IN')).slice(0, 190)]
+    .filter((i, n, all) => all.indexOf(i) === n && !state.seen[hash(i.url)]);
+  console.log(`headlines for briefs: ${pick.length}`);
+  if (dry) for (const i of pick.slice(0, 8)) console.log(`  [dry] ${i.site}: ${i.title}`);
+  if (writer && pick.length > 1) {
+    const { answer, rejected } = await writer.request({ rules: BRIEF_RULES, shape: briefSchema(config), prompt: briefPrompt(pick, recent.sort((a, b) => b.date.localeCompare(a.date)).map((p) => p.title), h.maxBriefs) }, (a) => (Array.isArray(a) ? null : 'not a list'));
+    if (rejected) console.log(`  briefs rejected: ${rejected}`);
+    for (const b of (answer || []).slice(0, h.maxBriefs)) {
+      const problem = checkBrief(b, pick, config);
+      if (problem) { console.log(`  brief dropped: ${problem}`); continue; }
+      const { title, summary, links, urls } = toBrief(b, pick);
+      if (titles.some((t) => similarity(t, title) > 0.5)) continue;
+      const date = new Date(now).toISOString();
+      const id = hash(urls[0]);
+      const slug = `${date.slice(0, 10).replaceAll('-', '')}-${id.slice(0, 8)}`;
+      writeJson(join(ROOT, 'content/posts', date.slice(0, 7), `${slug}.json`), { id, slug, ai: true, brief: true, title, summary, body: [summary], section: b.section, district: b.district !== 'none' ? b.district : undefined, importance: Math.min(5, Math.max(1, Number(b.importance) || 2)), date, links });
+      for (const u of urls) state.seen[hash(u)] = { at: date, done: true, tries: 1 };
+      titles.push(title);
+      written++;
+    }
+  }
+} catch (e) { console.log(`headlines: ${e instanceof QuotaError ? 'the free Gemini limit is used up for now' : e.message}`); }
+
+
+for (const item of queue) {
+  if ((!writer && !dry) || asked >= settings.maxPerRun) break;
+  const id = hash(item.url);
+  if (used.has(id)) continue;
+  used.add(id);
+  const mark = (done) => { state.seen[id] = { at: new Date(now).toISOString(), done, tries: (state.seen[id]?.tries || 0) + 1 }; if (state.seen[id].tries >= 3) state.seen[id].done = true; };
+  if (known.some((t) => similarity(t, item.title) > 0.55)) { mark(true); continue; }
+  if (item.source.page) {
+    try {
+      const page = parsePage(await get(item.url), item.source.page);
+      if (page.text.length > item.text.length) item.text = page.text;
+      item.date ||= page.date;
+    } catch (e) { console.log(`  page not read: ${item.url} (${e.message})`); mark(false); continue; }
+  }
+  if (item.date && now - Date.parse(item.date) > settings.maxAgeHours * 3600e3) { mark(true); continue; }
+  if (item.text.length < 250) { mark(true); continue; }
+  asked++;
+  if (dry) { console.log(`  [dry] ${item.source.id} ${item.date} ${item.text.length} chars: ${item.title}`); continue; }
+  let story;
+  try { story = await writer.write(item); } catch (e) {
+    console.log(`Stopped writing: ${e instanceof QuotaError ? 'the free Gemini limit is used up for now' : e.message}`);
+    if (!(e instanceof QuotaError)) process.exitCode = 1;
+    break;
+  }
+  if (story.skip) { mark(true); continue; }
+  if (story.rejected) { console.log(`  rejected: ${item.title} (${story.rejected})`); mark(false); continue; }
+  // Some feeds give a day with no time; a story is never dated in the future.
+  const midnight = item.date && /T(00:00|20:00|18:30):00/.test(item.date);
+  const date = !item.date || midnight || Date.parse(item.date) > now ? new Date(now).toISOString() : item.date;
+  const slug = `${date.slice(0, 10).replaceAll('-', '')}-${id.slice(0, 8)}`;
+  const district = story.district !== 'none' ? story.district : undefined;
+  writeJson(join(ROOT, 'content/posts', date.slice(0, 7), `${slug}.json`), {
+    id, slug, ai: true, title: story.title, summary: story.summary, body: story.body,
+    section: item.district && story.section === 'kerala' ? 'districts' : story.section, district: item.district || district,
+    importance: Math.min(5, Math.max(1, Number(story.importance) || 2)), date, source: { name: item.sourceName, url: item.url }, sourceTitle: item.title,
+  });
+  known.push(item.title);
+  mark(true);
+  written++;
+}
+
+for (const [k, v] of Object.entries(state.seen)) if (now - Date.parse(v.at) > 45 * 864e5) delete state.seen[k];
+if (!dry) writeJson(statePath, state);
+console.log(`Done. ${working} of ${settings.sources.length + 1} sources reachable, ${written} stories written.`);
+if (!working) process.exitCode = 1;
