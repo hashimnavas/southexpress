@@ -90,7 +90,7 @@ try {
       written++;
     }
   }
-} catch (e) { console.log(`headlines: ${e instanceof QuotaError ? 'the free Gemini limit is used up for now' : e.message}`); }
+} catch (e) { console.log(`headlines: ${e instanceof QuotaError ? 'Gemini is busy or its free limit is used up; the next run tries again' : e.message}`); }
 
 
 for (const item of queue) {
@@ -113,7 +113,7 @@ for (const item of queue) {
   if (dry) { console.log(`  [dry] ${item.source.id} ${item.date} ${item.text.length} chars: ${item.title}`); continue; }
   let story;
   try { story = await writer.write(item); } catch (e) {
-    console.log(`Stopped writing: ${e instanceof QuotaError ? 'the free Gemini limit is used up for now' : e.message}`);
+    console.log(`Stopped writing: ${e instanceof QuotaError ? 'Gemini is busy or its free limit is used up; the next run tries again' : e.message}`);
     if (!(e instanceof QuotaError)) process.exitCode = 1;
     break;
   }
