@@ -57,6 +57,8 @@ function pic(g, i, x, y, w, h) {
 function story(g, s, x, y, w, size, { h = 0, cols = 1, body = 6, img, room = 1390 } = {}) {
   if (y > room - size * 2) return y;
   y = text(g, s.l, x, y, w, '700 17px Anek', 25, { color: RED, max: 1 });
+  // one long word must still fit its column
+  g.font = head(size); size = Math.floor(size * Math.min(1, w / Math.max(...s.t.split(/\s+/).map((k) => g.measureText(k).width))));
   y = text(g, s.t, x, y, w, head(size), size * 1.27, { max: 4 }) + 8;
   if (h && y + h < room) y = pic(g, img, x, y, w, h) + 6;
   const gap = 22, cw = (w - gap * (cols - 1)) / cols; g.font = serif(19);
