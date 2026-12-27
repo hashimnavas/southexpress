@@ -5,7 +5,7 @@ import { esc, mixedScript, paragraphs, safeUrl, similarity, tidy, unsupportedNum
 import { checkBrief, cleanTitle, parseGkg, toBrief } from '../scripts/lib/headlines.mjs';
 import { check, createWriter } from '../scripts/lib/writer.mjs';
 import { loadConfig, parseOwnPost } from '../scripts/lib/store.mjs';
-import { choose, thumbOf } from '../scripts/lib/photos.mjs';
+import { choose, stockFor, thumbOf } from '../scripts/lib/photos.mjs';
 import { kollavarsham } from '../static/calendar.js';
 const config = loadConfig();
 const good = { skip: false, title: 'അബുദാബിയിൽ പാഡൽ ടൂർണമെന്റ് 2027ൽ', summary: 'സീസണിലെ ആദ്യ ടൂർണമെന്റ് അബുദാബിയിൽ നടക്കും.', body: ['പ്രീമിയർ പാഡൽ സീസണിലെ ആദ്യ ടൂർണമെന്റിന് അബുദാബി വേദിയാകുമെന്ന് അബുദാബി മീഡിയ ഓഫീസ് അറിയിച്ചു.', 'പുതുതായി ഉൾപ്പെടുത്തിയ മൂന്ന് വേദികളിൽ ഒന്നാണിത്. മത്സരങ്ങൾ വൈകുന്നേരങ്ങളിൽ നടക്കും.'], section: 'sports', district: 'none', importance: 2 };
@@ -102,4 +102,9 @@ test('a stadium named after a person is not a photo of them', () => {
   const list = [file('Asha Menon Stadium view.jpg', 1), file('Asha Menon 2016.jpg', 2)];
   assert.deepEqual(choose(list, 'asha menon').map((p) => p.title), ['Asha Menon 2016.jpg']);
   assert.equal(choose(list, 'asha menon stadium').length, 1);
+});
+test('a photo of one city is not put on a story about another', () => {
+  const stock = { gulf: [{ src: 'dubai', only: ['ദുബായ്'] }] };
+  assert.equal(stockFor({ id: 'a', section: 'gulf', title: 'ഒമാനിൽ വോട്ടെടുപ്പ്' }, stock), null);
+  assert.equal(stockFor({ id: 'a', section: 'gulf', title: 'ദുബായ് മെട്രോ' }, stock).src, 'dubai');
 });

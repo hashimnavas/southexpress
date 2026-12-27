@@ -89,3 +89,10 @@ export async function findPhoto(query, avoid = new Set()) {
   avoid.add(p.title);
   return save(p);
 }
+
+// A picked photo for the story's district or section. One that shows a named place is only for stories that name it.
+export function stockFor(p, stock) {
+  const about = `${p.title} ${p.summary || ''}`;
+  const set = (stock[p.district] || stock[p.section] || []).filter((x) => !x.only || x.only.some((w) => about.includes(w)));
+  return set.length ? set[[...p.id].reduce((n, x) => n + x.charCodeAt(0), 0) % set.length] : null;
+}

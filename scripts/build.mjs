@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync, readdirSync } fro
 import { dirname, join } from 'node:path';
 import { clip, esc, safeUrl, similarity } from './lib/text.mjs';
 import { loadConfig, loadFolder, loadOwnPosts, readJson, ROOT } from './lib/store.mjs';
+import { stockFor } from './lib/photos.mjs';
 import fixedPages from './lib/pages.mjs';
 import { gregorian, hijri, kollavarsham } from '../static/calendar.js';
 
@@ -83,8 +84,7 @@ const stock = readJson(join(content, 'stock-photos.json'), {});
 const picture = (p) => {
   if (p.image) return { src: p.image, w: p.imageWidth, h: p.imageHeight, own: true };
   if (p.photo && safeUrl(p.photo.page)) return p.photo;
-  const set = stock[p.district] || stock[p.section] || [];
-  return set.length ? set[[...p.id].reduce((n, x) => n + x.charCodeAt(0), 0) % set.length] : null;
+  return stockFor(p, stock);
 };
 const img = (p, lazy = true) => { const i = picture(p); return i ? `<img src="${esc(i.src)}" alt=""${i.w ? ` width="${i.w}" height="${i.h}"` : ''}${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : '<span class="nophoto"></span>'; };
 const credit = (i) => `${i.title ? `${esc(clip(i.title.replace(/\.jpe?g$/i, '').trim(), 60))}. ` : ''}<a href="${esc(i.page)}" rel="noopener">${esc(i.credit)}</a>, ${i.licenseUrl ? `<a href="${esc(i.licenseUrl)}" rel="noopener license">${esc(i.license)}</a>` : esc(i.license)}`;
