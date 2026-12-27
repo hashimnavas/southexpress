@@ -1,0 +1,36 @@
+{
+ "id": "1499db0107",
+ "slug": "20261227-1499db01",
+ "ai": true,
+ "brief": true,
+ "title": "കിഴക്കൻ ഏഷ്യൻ രാജ്യങ്ങളിൽ എഐ ഉപയോഗിച്ച് വൻ സൈബറാക്രമണം",
+ "summary": "ദക്ഷിണ കൊറിയയിലും ചൈനയിലുമുള്ള പ്രമുഖ കമ്പനികൾക്കും കസ്റ്റംസ് സംവിധാനങ്ങൾക്കും നേരെ നിർമ്മിത ബുദ്ധി ഉപയോഗിച്ച് ശക്തമായ സൈബറാക്രമണം നടന്നു. ദക്ഷിണ കൊറിയയിൽ ലക്ഷക്കണക്കിന് യാത്രക്കാരുടെ വിവരങ്ങൾ ചോർന്നപ്പോൾ ചൈനയിൽ കോടികളുടെ സാമ്പത്തിക നഷ്ടമുണ്ടായി.",
+ "body": [
+  "ദക്ഷിണ കൊറിയയിലും ചൈനയിലുമുള്ള പ്രമുഖ കമ്പനികൾക്കും കസ്റ്റംസ് സംവിധാനങ്ങൾക്കും നേരെ നിർമ്മിത ബുദ്ധി ഉപയോഗിച്ച് ശക്തമായ സൈബറാക്രമണം നടന്നു. ദക്ഷിണ കൊറിയയിൽ ലക്ഷക്കണക്കിന് യാത്രക്കാരുടെ വിവരങ്ങൾ ചോർന്നപ്പോൾ ചൈനയിൽ കോടികളുടെ സാമ്പത്തിക നഷ്ടമുണ്ടായി."
+ ],
+ "section": "world",
+ "importance": 3,
+ "date": "2026-12-27T15:50:31.883Z",
+ "links": [
+  {
+   "name": "mathrubhumi.com",
+   "url": "https://www.mathrubhumi.com/technology/news/south-korea-ai-cyber-attack-customs-data-breach-y97m5jo3",
+   "title": "കസ്റ്റംസ് സംവിധാനത്തിൽ നുഴഞ്ഞുകയറ്റം; ദക്ഷിണ കൊറിയയിൽ എഐ ഉപയോഗിച്ച് 8.6 ലക്ഷം യാത്രക്കാരുടെ ഡാറ്റ ചോർത്തി"
+  },
+  {
+   "name": "prokerala.com",
+   "url": "https://www.prokerala.com/news/articles/a1854207.html",
+   "title": "South Korea, China hit by series of cyberattacks during Christmas holidays"
+  }
+ ],
+ "photo": {
+  "src": "/photos/bb2dab5991e7.jpg",
+  "w": 1280,
+  "h": 960,
+  "title": "Air Force Academy Cyber Team at West Point.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Air_Force_Academy_Cyber_Team_at_West_Point.jpg",
+  "license": "Public domain",
+  "licenseUrl": null,
+  "credit": "Captain Justin Raynor"
+ }
+}
