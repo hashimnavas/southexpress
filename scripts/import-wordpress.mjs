@@ -3,9 +3,9 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { get } from './lib/feeds.mjs';
 import { clip, paragraphs, plain, safeUrl } from './lib/text.mjs';
-import { loadConfig, ROOT, writeJson } from './lib/store.mjs';
+import { ROOT, writeJson } from './lib/store.mjs';
 
-const site = process.env.OLD_SITE || loadConfig().url;
+const site = process.env.OLD_SITE || 'https://southexpressnews.com';
 const SECTION = { 3: 'kerala', 5: 'districts', 6: 'kerala', 7: 'education', 8: 'jobs', 9: 'kerala', 10: 'health', 11: 'culture', 12: 'kerala' };
 const LOGO = `${site}/wp-content/uploads/2026/06/cropped-CRROP.png`;
 

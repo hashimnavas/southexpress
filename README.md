@@ -41,3 +41,6 @@ The front page is a 3D scene: scrolling moves a hand that takes the tea away and
 - Birdsong: kvgarlic, freesound.org/s/156826 (CC0), from the Blanket app.
 - News photos: Wikimedia Commons, free licences only. Each one keeps its photographer and licence beside it and is labelled as a file photo. Real events are never pictured with generated images.
 - Fonts: Anek and Noto Serif Malayalam (OFL).
+
+## Moving from the test address
+While the site lives at new.southexpressnews.com, `config.json` has `"testing": true`, which keeps it out of search engines. When the main domain moves here, set `url` to `https://southexpressnews.com` and remove `testing`.
