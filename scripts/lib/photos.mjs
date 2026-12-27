@@ -76,11 +76,15 @@ export async function photosByTitle(titles) {
   return out;
 }
 
+// The name of a whole state or country alone finds a photo of anything at all there.
+const WIDE = new Set('kerala keralam india indian jammu kashmir and karnataka tamil nadu uttar pradesh bihar uae oman saudi arabia qatar kuwait bahrain gulf bangladesh pakistan china israel iran lebanon snow snowfall'.split(' '));
+export const tooWide = (query) => query.toLowerCase().split(/[^a-z]+/).filter(Boolean).every((w) => WIDE.has(w));
+
 // "avoid" holds photos already used lately, so neighbours do not share one.
 export async function findPhoto(query, avoid = new Set()) {
   const cache = readJson(CACHE, {});
   const key = query.trim().toLowerCase();
-  if (!key) return null;
+  if (!key || tooWide(key)) return null;
   if (!cache[key]) {
     cache[key] = choose(await api({ generator: 'search', gsrnamespace: '6', gsrlimit: '20', gsrsearch: `${key} filetype:bitmap` }), key).slice(0, 4).map(slim);
     writeJson(CACHE, cache);
