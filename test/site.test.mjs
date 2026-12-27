@@ -118,3 +118,8 @@ test('gives a busy model one more chance, then stops', async () => {
   await assert.rejects(write(item));
   assert.deepEqual(asked, ['a', 'b', 'a', 'b']);
 });
+test('a match only in the description of a photo is not enough', () => {
+  const p = pageOf('Village gate.jpg', 'CC0');
+  p.imageinfo[0].extmetadata.ImageDescription = { value: 'Children in Uttar Pradesh' };
+  assert.deepEqual(choose([p], 'uttar pradesh'), []);
+});
