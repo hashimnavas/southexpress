@@ -1,4 +1,5 @@
 // The front page as a real newspaper on a table. Scrolling moves a left hand that takes the tea away and a right hand that opens the paper.
+// Nothing here moves unless the reader scrolls, so it also runs for people who ask for less motion; for them the steam and shadows stand still.
 // The pictures are rendered in 3D beforehand; today's stories are printed onto the moving pages here.
 const stage = document.querySelector('.desk');
 const news = JSON.parse(document.querySelector('#print')?.textContent || 'null');
@@ -239,7 +240,7 @@ async function begin() {
     tidy();
     const p = cams[at].p, fast = Math.abs(step) * 1000 / dt;
     sound.rustle(p > 0.01 && p < 0.99 ? fast * 0.35 : 0);
-    e.draw(now / 1000, { steam: 1 - ss((pos - 0.24) / 0.12), shade: 1 - 0.75 * ss((pos - 0.8) / 0.2) });
+    e.draw(calm ? 0 : now / 1000, { steam: 1 - ss((pos - 0.24) / 0.12), shade: 1 - 0.75 * ss((pos - 0.8) / 0.2) });
     reveal();
     requestAnimationFrame(tick);
   }
@@ -250,4 +251,15 @@ async function begin() {
   for (let i = 0; i < 5; i++) pull();
   return true;
 }
-if (stage && news && !calm) begin().then((ok) => { if (!ok) throw new Error('flat'); }).catch(() => document.documentElement.classList.add('flat'));
+// A phone on a weak signal gets three tries before the plain page is shown. Open /?why to see what stopped it.
+async function open3() {
+  for (let n = 1; ; n++) {
+    try { if (await begin()) return; throw new Error('no WebGL 2 or no pictures'); } catch (e) {
+      if (n < 3 && !stage.classList.contains('live')) { await new Promise((ok) => setTimeout(ok, 1500 * n)); continue; }
+      document.documentElement.classList.add('flat');
+      if (location.search === '?why') document.querySelector('.broad').prepend(`${e.name}: ${e.message} | ${navigator.userAgent}`);
+      return;
+    }
+  }
+}
+if (stage && news) open3();
