@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { decode, plain, safeUrl, similarity, unsupportedNumbers } from './text.mjs';
+import { decode, mixedScript, plain, safeUrl, similarity, tidy, unsupportedNumbers } from './text.mjs';
 
 const run = promisify(execFile);
 const BASE = 'https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/';
@@ -109,6 +109,7 @@ export function checkBrief(b, list, config) {
   if (b.title.length < 10 || b.title.length > 130 || b.text.length < 30 || b.text.length > 600) return 'length';
   if (count(all) < (all.match(/\p{L}/gu) || []).length * 0.6) return 'not Malayalam';
   if (!config.sections.some((s) => s.id === b.section)) return 'unknown section';
+  if (mixedScript(all)) return 'letters from another script inside the Malayalam';
   const odd = unsupportedNumbers(all, from.map((h) => h.title).join(' '));
   if (odd.length) return `numbers not in the headlines: ${odd.join(', ')}`;
   if (from.some((h) => similarity(h.title, b.title) > 0.7)) return 'copies a headline';
@@ -121,5 +122,5 @@ export const toBrief = (b, list) => {
   const from = [...new Set(b.ids)].map((i) => list[i - 1]).filter(Boolean);
   const links = []; const seen = new Set();
   for (const h of from) if (!seen.has(h.site)) { seen.add(h.site); links.push({ name: h.site, url: h.url, title: h.title }); }
-  return { title: plain(b.title).replace(/\.$/, ''), summary: plain(b.text), links: links.slice(0, 6), urls: from.map((h) => h.url) };
+  return { title: tidy(b.title).replace(/\.$/, ''), summary: tidy(b.text), links: links.slice(0, 6), urls: from.map((h) => h.url) };
 };

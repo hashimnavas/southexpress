@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parsePage, parseRss, parseWp } from '../scripts/lib/feeds.mjs';
-import { esc, paragraphs, safeUrl, similarity, unsupportedNumbers } from '../scripts/lib/text.mjs';
+import { esc, mixedScript, paragraphs, safeUrl, similarity, tidy, unsupportedNumbers } from '../scripts/lib/text.mjs';
 import { checkBrief, cleanTitle, parseGkg, toBrief } from '../scripts/lib/headlines.mjs';
 import { check, createWriter } from '../scripts/lib/writer.mjs';
 import { loadConfig, parseOwnPost } from '../scripts/lib/store.mjs';
@@ -89,3 +89,17 @@ test('takes only freely licensed photos that match every word', () => {
   assert.deepEqual(choose(list, 'Kochi').map((p) => p.title), ['Marine Drive Kochi.jpg']);
 });
 test('asks for the ready-made copy of a photo', () => assert.equal(thumbOf('https://upload.wikimedia.org/wikipedia/commons/a/ab/K_1.jpg?utm=1'), 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/K_1.jpg/1280px-K_1.jpg'));
+
+test('repairs doubled vowel signs and refuses letters from another script', () => {
+  assert.equal(tidy('ഒത്തുുകളി'), 'ഒത്തുകളി');
+  assert.equal(mixedScript('പദ്ധ\u0ba4ി'), true);
+  assert.equal(mixedScript('പദ്ധതി 2027 AI'), false);
+  assert.match(check({ ...good, title: `${good.title} \u0ba4` }, 'Abu Dhabi 2027', config), /another script/);
+});
+
+test('a stadium named after a person is not a photo of them', () => {
+  const file = (title, index) => ({ title: `File:${title}`, index, imageinfo: [{ width: 2000, height: 1200, mime: 'image/jpeg', url: `https://upload.wikimedia.org/wikipedia/commons/a/ab/${title}`, extmetadata: { LicenseShortName: { value: 'CC BY-SA 4.0' } } }] });
+  const list = [file('Asha Menon Stadium view.jpg', 1), file('Asha Menon 2016.jpg', 2)];
+  assert.deepEqual(choose(list, 'asha menon').map((p) => p.title), ['Asha Menon 2016.jpg']);
+  assert.equal(choose(list, 'asha menon stadium').length, 1);
+});

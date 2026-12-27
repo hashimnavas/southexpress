@@ -18,13 +18,17 @@ export function thumbOf(url) {
   return u.replace('/wikipedia/commons/', '/wikipedia/commons/thumb/') + `/1280px-${u.split('/').pop()}`;
 }
 
+// A place named after a person is not a photo of that person.
+const PLACE = '(stadium|airport|road|street|bridge|station|statue|university|college|hospital|park|museum)';
+const namedAfter = (title, words) => words.length > 1 && new RegExp(`${words.join('[^\\p{L}\\p{N}]+')}[^\\p{L}\\p{N}]+${PLACE}`, 'iu').test(title);
+
 export function choose(pages, query) {
   const words = query === null ? null : query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !['the', 'and', 'for'].includes(w));
   return pages.map((p) => {
     const i = p.imageinfo?.[0], m = i?.extmetadata || {};
     const v = (k) => plain(String(m[k]?.value ?? ''));
     return i && { title: p.title.replace(/^File:/, ''), rank: p.index, w: i.width, h: i.height, mime: i.mime, thumb: thumbOf(i.url), tw: i.thumbwidth, th: i.thumbheight, page: i.descriptionurl, license: v('LicenseShortName'), licenseUrl: safeUrl(v('LicenseUrl')), credit: v('Artist').slice(0, 80) || 'Wikimedia Commons', about: `${p.title} ${v('ImageDescription')} ${v('Categories')}`.toLowerCase() };
-  }).filter((x) => x && x.mime === 'image/jpeg' && x.w > 1280 && x.w / x.h > 1.2 && x.w / x.h < 2.6 && FREE.test(x.license) && !/\b(nc|nd)\b/i.test(x.license) && !NOT_PHOTO.test(x.title) && (words === null || (words.length > 0 && words.every((w) => x.about.includes(w)))))
+  }).filter((x) => x && x.mime === 'image/jpeg' && x.w > 1280 && x.w / x.h > 1.2 && x.w / x.h < 2.6 && FREE.test(x.license) && !/\b(nc|nd)\b/i.test(x.license) && !NOT_PHOTO.test(x.title) && (words === null || (words.length > 0 && words.every((w) => x.about.includes(w)) && !namedAfter(x.title, words))))
     .sort((a, b) => a.rank - b.rank);
 }
 

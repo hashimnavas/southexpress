@@ -63,3 +63,9 @@ export function unsupportedNumbers(summary, source) {
   const known = new Set(numbersIn(source));
   return [...new Set(numbersIn(summary))].filter((n) => !known.has(n));
 }
+
+// Tidies the model's Malayalam: a vowel sign typed twice is one sign.
+export const tidy = (s) => plain(s).replace(/([\u0d3e-\u0d4c])\1+/g, '$1');
+
+// True when letters from another script are mixed in, such as Tamil inside a Malayalam word.
+export const mixedScript = (s) => /[^\P{L}\p{Script=Malayalam}\p{Script=Latin}]/u.test(s);

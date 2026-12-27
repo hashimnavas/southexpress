@@ -1,4 +1,4 @@
-import { plain, unsupportedNumbers } from './text.mjs';
+import { mixedScript, tidy, unsupportedNumbers } from './text.mjs';
 
 const API = 'https://generativelanguage.googleapis.com/v1beta/models/';
 export class QuotaError extends Error {}
@@ -48,6 +48,7 @@ export function check(story, source, config) {
   const letters = all.match(/\p{L}/gu) || [];
   const malayalam = all.match(/[\u0d00-\u0d7f]/g) || [];
   if (malayalam.length < letters.length * 0.6) return 'not Malayalam';
+  if (mixedScript(all)) return 'letters from another script inside the Malayalam';
   if (!config.sections.some((s) => s.id === story.section)) return 'unknown section';
   const odd = unsupportedNumbers(all, source);
   if (odd.length) return `numbers not in the source: ${odd.join(', ')}`;
@@ -106,7 +107,7 @@ export function createWriter({ key, models, config, wait, fetcher = fetch }) {
     const { answer: story, rejected } = await request({ rules: RULES, prompt, shape: schema(config) }, (a) => check(a, source, config));
     if (rejected) return { rejected };
     if (story.skip) return { skip: true };
-    return { ...story, title: plain(story.title).replace(/[.。]$/, ''), summary: plain(story.summary), body: story.body.map(plain).filter(Boolean) };
+    return { ...story, title: tidy(story.title).replace(/[.。]$/, ''), summary: tidy(story.summary), body: story.body.map(tidy).filter(Boolean) };
   }
   return { write, request };
 }
