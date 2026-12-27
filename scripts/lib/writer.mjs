@@ -55,7 +55,7 @@ export function check(story, source, config) {
   return null;
 }
 
-async function ask(model, key, { rules, prompt, shape }, fetcher) {
+async function ask(model, key, { rules, prompt, shape, think }, fetcher) {
   const r = await fetcher(`${API}${model}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
@@ -63,7 +63,7 @@ async function ask(model, key, { rules, prompt, shape }, fetcher) {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: rules }] },
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: 'application/json', responseSchema: shape, temperature: 0.3 },
+      generationConfig: { responseMimeType: 'application/json', responseSchema: shape, temperature: 0.3, ...(think && { thinkingConfig: { thinkingLevel: think } }) },
     }),
   });
   if (r.status === 429) throw new QuotaError(model);
@@ -76,21 +76,24 @@ async function ask(model, key, { rules, prompt, shape }, fetcher) {
 // Tries each model in turn, so a used-up or retired model does not stop the news.
 export function createWriter({ key, models, config, wait, fetcher = fetch }) {
   const usable = [...models];
+  const busy = new Set();
 
   // Asks up to twice. "judge" returns null when the answer is good, or the reason it is not.
-  async function request({ rules, prompt, shape }, judge) {
+  async function request({ rules, prompt, shape, think }, judge) {
     let note = '';
     for (let tries = 0; tries < 2 && usable.length;) {
       try {
         await wait();
-        const answer = await ask(usable[0], key, { rules, shape, prompt: note ? `Your last draft was rejected (${note}). Fix it.\n\n${prompt}` : prompt }, fetcher);
+        const answer = await ask(usable[0], key, { rules, shape, think, prompt: note ? `Your last draft was rejected (${note}). Fix it.\n\n${prompt}` : prompt }, fetcher);
         note = judge(answer);
         if (!note) return { answer };
       } catch (e) {
         const slow = e.name === 'TimeoutError' || e.name === 'AbortError';
         if (e instanceof QuotaError || slow || e.status === 404 || e.status >= 500) {
           console.log(`  ${usable[0]}: ${e instanceof QuotaError ? 'free limit reached' : slow ? 'no answer in time' : e.message}, trying the next model`);
-          usable.shift();
+          // A busy model gets one more chance after the others; a used-up or retired one does not.
+          const model = usable.shift();
+          if ((slow || e.status >= 500) && !busy.has(model)) { busy.add(model); usable.push(model); }
           continue;
         }
         if ([400, 401, 403].includes(e.status)) throw new Error(`${e.message}. Check GEMINI_API_KEY.`);

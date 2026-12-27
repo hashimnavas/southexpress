@@ -112,3 +112,9 @@ test('moves to the next model when one does not answer in time', async () => {
   const { write } = createWriter({ key: 'k', models: ['a', 'b'], config, wait: async () => {}, fetcher: async (u) => { if (u.includes('/a:')) throw new DOMException('late', 'TimeoutError'); return reply(good); } });
   assert.equal((await write(item)).title, good.title);
 });
+test('gives a busy model one more chance, then stops', async () => {
+  const asked = [];
+  const { write } = createWriter({ key: 'k', models: ['a', 'b'], config, wait: async () => {}, fetcher: async (u) => { asked.push(u.split('/').pop()[0]); return reply(null, 503); } });
+  await assert.rejects(write(item));
+  assert.deepEqual(asked, ['a', 'b', 'a', 'b']);
+});

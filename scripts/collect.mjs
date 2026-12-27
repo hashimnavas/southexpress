@@ -69,12 +69,12 @@ try {
   // Kerala first, then the Gulf, sport, India and the world, within what one request holds well.
   const gulf = new Set(h.sites.gulf), sport = new Set(h.sites.sport), world = new Set(h.sites.world);
   const isKerala = (i) => i.ml || /kerala|keralam|kochi|thiruvananthapuram|kozhikode|malayal|sabarimala/i.test(i.title);
-  const pick = [...items.filter(isKerala).slice(0, 120), ...items.filter((i) => gulf.has(i.site)).slice(0, 60), ...items.filter((i) => sport.has(i.site)).slice(0, 40), ...items.filter((i) => world.has(i.site)).slice(0, 90), ...items.filter((i) => i.places.includes('IN')).slice(0, 190)]
+  const pick = [...items.filter(isKerala).slice(0, 80), ...items.filter((i) => gulf.has(i.site)).slice(0, 40), ...items.filter((i) => sport.has(i.site)).slice(0, 25), ...items.filter((i) => world.has(i.site)).slice(0, 45), ...items.filter((i) => i.places.includes('IN')).slice(0, 110)]
     .filter((i, n, all) => all.indexOf(i) === n && !state.seen[hash(i.url)]);
   console.log(`headlines for briefs: ${pick.length}`);
   if (dry) for (const i of pick.slice(0, 8)) console.log(`  [dry] ${i.site}: ${i.title}`);
   if (writer && pick.length > 1) {
-    const { answer, rejected } = await writer.request({ rules: BRIEF_RULES, shape: briefSchema(config), prompt: briefPrompt(pick, recent.sort((a, b) => b.date.localeCompare(a.date)).map((p) => p.title), h.maxBriefs) }, (a) => (Array.isArray(a) ? null : 'not a list'));
+    const { answer, rejected } = await writer.request({ rules: BRIEF_RULES, think: 'low', shape: briefSchema(config), prompt: briefPrompt(pick, recent.sort((a, b) => b.date.localeCompare(a.date)).map((p) => p.title), h.maxBriefs) }, (a) => (Array.isArray(a) ? null : 'not a list'));
     if (rejected) console.log(`  briefs rejected: ${rejected}`);
     for (const b of (answer || []).slice(0, h.maxBriefs)) {
       const problem = checkBrief(b, pick, config);
