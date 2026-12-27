@@ -87,12 +87,14 @@ export function createWriter({ key, models, config, wait, fetcher = fetch }) {
         note = judge(answer);
         if (!note) return { answer };
       } catch (e) {
-        if (e instanceof QuotaError || e.status === 404 || e.status === 503) {
-          console.log(`  ${usable[0]}: ${e instanceof QuotaError ? 'free limit reached' : e.message}, trying the next model`);
+        const slow = e.name === 'TimeoutError' || e.name === 'AbortError';
+        if (e instanceof QuotaError || slow || e.status === 404 || e.status >= 500) {
+          console.log(`  ${usable[0]}: ${e instanceof QuotaError ? 'free limit reached' : slow ? 'no answer in time' : e.message}, trying the next model`);
           usable.shift();
           continue;
         }
         if ([400, 401, 403].includes(e.status)) throw new Error(`${e.message}. Check GEMINI_API_KEY.`);
+        console.log(`  ${usable[0]}: ${e.name}: ${e.message.slice(0, 120)}`);
         note = 'unreadable answer';
       }
       tries++;

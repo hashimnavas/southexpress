@@ -108,3 +108,7 @@ test('a photo of one city is not put on a story about another', () => {
   assert.equal(stockFor({ id: 'a', section: 'gulf', title: 'ഒമാനിൽ വോട്ടെടുപ്പ്' }, stock), null);
   assert.equal(stockFor({ id: 'a', section: 'gulf', title: 'ദുബായ് മെട്രോ' }, stock).src, 'dubai');
 });
+test('moves to the next model when one does not answer in time', async () => {
+  const { write } = createWriter({ key: 'k', models: ['a', 'b'], config, wait: async () => {}, fetcher: async (u) => { if (u.includes('/a:')) throw new DOMException('late', 'TimeoutError'); return reply(good); } });
+  assert.equal((await write(item)).title, good.title);
+});
