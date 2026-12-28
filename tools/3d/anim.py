@@ -2,10 +2,9 @@ from scene import *
 from drinks import *
 from tables import TABLES
 from skinlib import real_skin,Hair,under_uv
-BIG=1.38 # the glass is a little larger than life, so it reads well on a phone
 class Show:
     def __init__(s,samples,w,h,portrait=False,table='wood',drink='chai',more=()):
-        s.sc=reset(samples,w,h);s.portrait=portrait;s.TEA=np.array([.026,-.335,0.]) if portrait else np.array([-.150,-.050,0.])
+        s.sc=reset(samples,w,h);s.portrait=portrait;s.TEA=np.array([.022,-.308,0.]) if portrait else np.array([-.150,-.050,0.])
         world('park',.85,2.2);s.sc.view_settings.exposure=.32;s.sun=sun((math.radians(46),math.radians(-30),math.radians(12)),3.0,math.radians(3.2),(1,.87,.70))
         s.wood=TABLES[table][0]();s.pm=paper_mat();s.cl=cloth()
         mesh('table',[(-2,-2,0),(2,-2,0),(2,2,0),(-2,2,0)],[(0,1,2,3)],s.wood)
@@ -16,7 +15,7 @@ class Show:
             zz=z+(wave(xx,yy)+.0014+.0016*np.exp(-((yy/H_)/.022)**2)) 
             mesh(f'p{i}',np.stack([xx,yy,zz],-1).reshape(-1,3),grid_faces(NT,NS),s.pm)
         s.cover=mesh('cover',sheet(0)[0].reshape(-1,3),grid_faces(NT,NS),s.pm)
-        s.tea=bpy.data.objects.new('cup',None);s.sc.collection.objects.link(s.tea);s.tea.scale=(BIG,)*3;s.cups={}
+        s.tea=bpy.data.objects.new('cup',None);s.sc.collection.objects.link(s.tea);s.cups={}
         for k in (drink,*more): g=drink_glass(k);g.parent=s.tea;s.cups[k]=[o for o in g.children_recursive]
         s.pour(drink);TABLES[table][1](portrait);s.L=Arm('L');s.R=Arm('R');sL,sR=real_skin(s.L,'L',3),real_skin(s.R,'R',5)
         for h in (s.L,s.R):
@@ -31,7 +30,7 @@ class Show:
     def box(s,pad=10):
         'The part of the picture that the glass and its shadow touch, in pixels: x, y, w, h. None when it is out of view.'
         if not s.cupvis: return None
-        bpy.context.view_layer.update();d=np.array(s.sun.matrix_world.to_3x3()@Vector((0,0,-1)));T_=np.array(s.tea.matrix_world);P=[]
+        d=np.array(s.sun.matrix_world.to_3x3()@Vector((0,0,-1)));bpy.context.view_layer.update();T_=np.array(s.tea.matrix_world);P=[]
         for z in (0,.047,.094):
             for a in np.linspace(0,2*np.pi,16,endpoint=False):
                 q=(T_@np.array([.036*np.cos(a),.036*np.sin(a),z,1]))[:3];P.append(q);P.append(q+d*max(0,(q[2]-.002)/-d[2]))
@@ -89,19 +88,13 @@ class Show:
     def place(s,arm,o,sl,hr,M,w,P,elbow):
         d=unit(elbow-w);loc=M.T@d;v=arm.pose({**P,'elbow':loc});v=v@M.T+w;setv(o,v);hr.set(v,M@unit(np.array([0,1.,0]))*1.0);sl.set(w,d,np.array([0,0,1.]))
     def at(s,u): s.left(u);s.right(u);s.view(u)
-    def bare(s,u,glass):
-        "The scene with no hands: the page turns by itself, and the glass stands still or is not there."
-        s.at(u if u>.4 else 0);s.view(u)
-        for o in (s.lo,s.ls.o,s.lh.o,s.ro,s.rs.o,s.rh.o): o.hide_render=True
-        s.tea.location=s.TEA;s.tea.rotation_euler=(0,0,0);s.cupvis=glass;s.pour(s.now)
-    def mask(s,path,white=None):
-        white=white or (lambda o,m:m==s.pm)
+    def mask(s,path):
         if not hasattr(s,'bw'):
             s.bw=[]
             for c in (0,1):
                 m=bpy.data.materials.new('m%d'%c);m.use_nodes=True;t=m.node_tree;t.nodes.clear();e=t.nodes.new('ShaderNodeEmission');e.inputs[0].default_value=(c,c,c,1);o=t.nodes.new('ShaderNodeOutputMaterial');t.links.new(e.outputs[0],o.inputs[0]);s.bw.append(m)
         obs=[o for o in s.sc.objects if o.type=='MESH' and o.material_slots];keep=[(o,o.material_slots[0].material) for o in obs];c=s.sc.cycles;r=s.sc.render;v=s.sc.view_settings;old=(c.samples,c.use_denoising,r.resolution_percentage,v.view_transform,v.look,v.exposure)
-        for o,m in keep: o.material_slots[0].material=s.bw[int(bool(white(o,m)))]
+        for o,m in keep: o.material_slots[0].material=s.bw[int(m==s.pm)]
         c.samples=12;c.use_denoising=False;r.resolution_percentage=50;v.look='None';v.view_transform='Raw';v.exposure=0;s.go(path)
         for o,m in keep: o.material_slots[0].material=m
         c.samples,c.use_denoising,r.resolution_percentage,v.view_transform,v.look,v.exposure=old

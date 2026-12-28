@@ -1,7 +1,7 @@
 from scene import *
 from mathutils import noise as MN
 TOP=.077
-ri=lambda z:np.interp(z,[.0082,.0105,.014,.080],[.0225,.0268,.0278,.0322])
+ri=lambda z:np.interp(z,[.0082,.014,.045,.080],[.0236,.0255,.0280,.0307])
 def shadow_through(t,p,col):
     lp=node(t,'ShaderNodeLightPath');mm=node(t,'ShaderNodeMath',{0:lp.outputs['Is Shadow Ray'],1:lp.outputs['Is Diffuse Ray']},operation='MAXIMUM');tr=t.nodes.new('ShaderNodeBsdfTransparent');tr.inputs[0].default_value=(*col,1);mx=t.nodes.new('ShaderNodeMixShader')
     t.links.new(mm.outputs[0],mx.inputs[0]);t.links.new(p.outputs[0],mx.inputs[1]);t.links.new(tr.outputs[0],mx.inputs[2]);t.links.new(mx.outputs[0],t.nodes['Material Output'].inputs[0])
@@ -73,6 +73,17 @@ def top_layer(liq,cream,cover,seed=1,top=TOP,n=2000,count=60000,sizes=(.00006,.0
     for j in range(nr):
         for i in range(na): F.append((j*na+i,j*na+(i+1)%na,(j+1)*na+(i+1)%na,(j+1)*na+i))
     return mesh('surface',V,F,m)
+def froth(col,deep,n=1500,sizes=(.00042,.0062),power=2.9,seed=8,top=TOP+.0010,squash=.42):
+    """Open bubbles of every size on a head of foam: dark glossy domes with a pale edge, the large ones first and none over another."""
+    m,t,p=mat('dome',Roughness=.05);p.inputs['Coat Weight'].default_value=1;p.inputs['Coat Roughness'].default_value=.02;g=node(t,'ShaderNodeNewGeometry');ob=node(t,'ShaderNodeSeparateXYZ',{0:g.outputs['Normal']});r=node(t,'ShaderNodeValToRGB',{0:ob.outputs[2]});e=r.color_ramp.elements
+    e[0].position=.50;e[0].color=(*[min(1,c*1.15) for c in col],1);e[1].position=.80;e[1].color=(*deep,1);e.new(1).color=(*[c*1.5 for c in deep],1);t.links.new(r.outputs[0],p.inputs['Base Color'])
+    rng=np.random.default_rng(seed);bm=mesh_ico();P=[];lo,hi=sizes;R=ri(TOP)
+    S=np.sort(np.concatenate([[.0066,.0054,.0048,.0044,.0041,.0038,.0036,.0033,.0031,.0029,.0027,.0026,.0024,.0023,.0022,.0021,.0020,.0019],lo*(.0019/lo)**(rng.random(n)**power)]))[::-1]
+    for b in S:
+        for _ in range(200 if b>.0017 else 6):
+            q=R*np.sqrt(rng.random());a=rng.normal(.4,1.5) if b>.0017 else rng.random()*6.2832;x,y=q*np.cos(a),q*np.sin(a)
+            if q+b<R-.0004 and np.hypot(x+.006,y-.008)>.0036+b and all((w[0]-x)**2+(w[1]-y)**2>(1.06*(w[2]+b))**2 for w in P): P.append((x,y,b));break
+    k=len(bm[0]);return mesh('froth',np.concatenate([bm[0]*b*np.array([1,1,squash])+np.array([x,y,top-b*.04]) for x,y,b in P]),np.concatenate([bm[1]+k*i for i in range(len(P))]),m)
 def ring(w=.0024,frac=.8,spots=()):
     def f(rng):
         if rng.random()<frac: r=ri(TOP)-.0003-abs(rng.normal(0,w));a=rng.random()*6.2832;return r*np.cos(a),r*np.sin(a)
@@ -114,15 +125,15 @@ def lemon(x,y,a,R=.0215,tilt=(0,0),z=TOP):
     h=.0016;o=lathe('lemon',[(.0001,-h),(R*.6,-h),(R*.97,-h),(R,-h*.6),(R,h*.6),(R*.97,h),(R*.6,h),(.0001,h)],m,120);put(o,(x,y,z),(*tilt,a));return o
 def drink_glass(kind):
     e=bpy.data.objects.new('tea',None);bpy.context.scene.collection.objects.link(e);old=set(bpy.data.objects)
-    out=[(0.0001,.0012),(.020,.0010),(.0262,.0002),(.0285,.0014),(.0293,.004),(.0300,.014),(.0340,.080),(.0346,.0905),(.0344,.0921),(.0336,.0925)];inn=[(.0329,.0918),(.0326,.0900),(.0321,.080),(.0277,.014),(.0267,.0105),(.0224,.0082),(.012,.0078),(.0001,.0078)] # a plain tumbler with a thick base
-    lathe('glass',out+inn,glass_mat(),120)
+    out=[(0.0001,0),(.020,0),(.0255,.0008),(.0268,.004),(.0275,.012),(.0300,.045),(.0328,.080),(.0336,.0905),(.0334,.0921),(.0326,.0924)];inn=[(.0316,.0918),(.0310,.0900),(.0306,.080),(.0279,.045),(.0254,.014),(.0235,.0095),(.018,.0082),(.0001,.0080)]
+    lathe('glass',out+inn,glass_mat(),120,1,(.006,.062))
     wall=lambda hi,k=1.: (lambda r,a,n: k*ss((r-hi-.10*n)/.10))
-    if kind=='chai': # strong milk tea with a full head of fine foam, open bubbles in the middle and cream at the wall
-        c=(.25,.092,.030);body('l',milky((.42,.222,.108)));top_layer(c,(.56,.295,.125),lambda r,a,n: np.clip(.86+.10*n+.25*ss((r-.7)/.2),.45,1),count=90000,sizes=(.00006,.00042),power=2.4,rise=.0011,holes=190,bumpy=.5)
+    if kind=='chai': # strong milk tea under a head of foam with open bubbles of every size
+        c=(.27,.115,.046);body('l',milky((.36,.172,.068)));top_layer(c,(.62,.345,.150),lambda r,a,n: np.clip(.92+.08*n,.6,1)*np.clip((np.hypot(r*np.cos(a)*.0306+.006,r*np.sin(a)*.0306-.008)-.0024)/.0012,.0,1),count=90000,sizes=(.00006,.00042),power=2.2,rise=.0011,bumpy=.5);froth((.62,.345,.150),(.052,.019,.0085))
     if kind=='coffee':
-        c=(.13,.055,.020);body('l',milky((.085,.035,.014),.3));top_layer(c,(.62,.355,.155),lambda r,a,n: np.clip(.80+.10*n+.25*ss((r-.85)/.1)-.5*ss((-n-1.1)/.6),0,1),seed=5,rise=.0016,count=90000,sizes=(.00005,.00034),power=2.4,holes=60,bumpy=.4)
+        body('l',milky((.085,.035,.014),.3));foam((.45,.235,.100),lambda r,a,n: 1-.55*ss((.16*n+.52-abs(r-.42-.1*np.sin(a*2+n*2)))/.12-3.1)-.0,seed=5,thick=.0021);bubbles(lambda g:(lambda r,a:(r*np.cos(a),r*np.sin(a)))(ri(TOP)*np.sqrt(g.random()),g.random()*6.283) if g.random()<.35 else ring(.0016,1.)(g),2600,bubble_mat((.50,.28,.13)),(.00016,.0012),7,TOP+.0010)
     if kind=='milk':
-        c=(.82,.79,.71);body('l',milky(c,.6));top_layer(c,(.90,.87,.80),lambda r,a,n: np.clip(ss((r-.86-.05*n)/.1)+.5*ss((n-1.1)/.7),0,1),seed=9,sizes=(.00006,.0006),power=2.6,bumpy=.5)
+        body('l',milky((.80,.77,.69),.6));foam((.86,.83,.75),lambda r,a,n: ss((r-.86-.12*n)/.07),seed=9);bubbles(ring(.0013,.9,((.007,.009,.0016),(-.012,-.004,.0011))),2600,bubble_mat((.86,.84,.78)),(.00016,.0010),11)
     if kind=='black': body('l',clear((.55,.14,.02),30.,(.30,.050,.008),.12),.0004);bubbles(ring(.0006,1.),90,bubble_mat((.55,.25,.08)),(.0002,.0008),3)
     if kind=='lemon':
         body('l',clear((.90,.50,.10),22.,(.80,.33,.040),.17),.0004);lemon(-.004,.003,.5,.0205,(.06,-.05),TOP+.0004);bubbles(ring(.0006,1.),60,bubble_mat((.8,.6,.3)),(.0002,.0008),3)

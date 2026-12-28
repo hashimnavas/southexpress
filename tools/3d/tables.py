@@ -62,71 +62,31 @@ def crust(name,cols,scale=1.):
     m,t,p,v=setup(name,.45);a=N(t,v,60*scale,7,.66,.6);b=N(t,v,420*scale,5,.7);c=ramp(t,a,*cols);c=mx(t,.55,c,ramp(t,b,(.3,(.62,.55,.48)),(.65,(1.12,1.1,1.05))),'MULTIPLY');t.links.new(c,p.inputs['Base Color']);rough(t,p,a,.55,.26);p.inputs['Subsurface Weight'].default_value=.18;p.inputs['Subsurface Radius'].default_value=(1,.5,.2);p.inputs['Subsurface Scale'].default_value=.002;p.inputs['Coat Weight'].default_value=.25;p.inputs['Coat Roughness'].default_value=.2;bump(t,p,(a,.5,.0016),(b,.6,.0006));return m
 def ball(nu=220,nv=110):
     u=np.linspace(0,2*np.pi,nu,endpoint=False);v=np.linspace(0,np.pi,nv);uu,vv=np.meshgrid(u,v);P=np.stack([np.sin(vv)*np.cos(uu),np.sin(vv)*np.sin(uu),np.cos(vv)],-1).reshape(-1,3);F=[(j*nu+i,(j+1)*nu+i,(j+1)*nu+(i+1)%nu,j*nu+(i+1)%nu) for j in range(nv-1) for i in range(nu)];return P,F
-def fritter(seed,m,L=.112,W=.040,T_=.024):
-    """Pazham pori: a thick slice of ripe banana in soft batter that puffed, folded and browned unevenly."""
-    P,F=ball(280,140);s=seed*3.7;V=np.sign(P)*np.abs(P)**np.array([.66,.78,.86])*np.array([L/2,W/2,T_/2]);out=[];col=[]
+def fritter(seed,m,L=.118,W=.036,T_=.017):
+    """Pazham pori: a long slice of ripe banana in puffed golden batter."""
+    P,F=ball();s=seed*3.7;V=np.sign(P)*np.abs(P)**np.array([.72,.8,.8])*np.array([L/2,W/2,T_/2]);out=[]
     for q,n in zip(V,P):
-        a=MN.fractal(Vector(q*38)+Vector((s,0,0)),1.,2.,3);c=MN.noise(Vector((q[0]*26+s,q[1]*75,q[2]*40)));fold=max(0,1-abs(c)/.11);blis=max(0,MN.noise(Vector(q*260)+Vector((0,s,0)))-.18);end=abs(q[0])/(L/2)
-        w=1-.20*(q[0]/(L/2))*(1 if seed%2 else -1)+.05*np.sin(q[0]*90+s);b=.07*(q[0]/(L/2))**2*W*2.2;h=a*.0042-fold*.0016+blis*.0022;skirt=.0030*max(0,1-abs(q[2]+.004)/.0035)*max(0,.4+MN.noise(Vector((q[0]*70+s,q[1]*70,0))))
-        o=q*np.array([1,w,1])+n*(h+skirt*np.array([1,1,0]));out.append((o[0],o[1]+b,o[2]));col.append(np.clip(.46+a*.62+.18*max(0,n[2])*(1-end)-.30*fold+blis*.5+.22*MN.noise(Vector(q*22)+Vector((9,s,0))),0,1))
-    o=mesh('pori',out,F,m);l=o.data.attributes.new('g','FLOAT','POINT');l.data.foreach_set('value',np.array(col,np.float32));return o
-def crumpled(x,y,z,w,h,a,seed,col=(.80,.79,.76)):
-    """A sheet of thin white paper, creased, lying in the plate."""
-    m,t,p=mat('tissue',Base_Color=(*col,1),Roughness=.75);p.inputs['Subsurface Weight'].default_value=.15;p.inputs['Subsurface Scale'].default_value=.001;V=[];n=90
-    for i in range(n+1):
-        for j in range(n+1):
-            u,v=(i/n-.5)*w,(j/n-.5)*h;d,_=MN.voronoi(Vector((u*26+seed,v*26,seed)));r=np.hypot(u,v);V.append((u+.002*MN.noise(Vector((v*60,seed,0))),v+.002*MN.noise(Vector((u*60,seed,3))),z+.0045*min(.6,d[1]-d[0])+.0030*(1+MN.noise(Vector((u*22,v*22,seed))))+.012*ss((r-.050)/.045)))
-    o=mesh('tissue',V,[(i*(n+1)+j,(i+1)*(n+1)+j,(i+1)*(n+1)+j+1,i*(n+1)+j+1) for i in range(n) for j in range(n)],m);put(o,(x,y,0),(0,0,a));return o
+        k=MN.fractal(Vector(q*70)+Vector((s,0,0)),1.,2.,4)*.0026+max(0,MN.noise(Vector(q*230)+Vector((0,s,0))))*.0015;b=.09*(q[0]/(L/2))**2*W*2.2;w=1-.24*(q[0]/(L/2))*(1 if seed%2 else -1);frill=.0022*max(0,1-abs(q[2])/.0035)*(1+MN.noise(Vector((q[0]*110+s,q[1]*110,0))));o=q*np.array([1,w,1])+n*(k+frill*np.array([1,1,0]));out.append((o[0],o[1]+b,o[2]))
+    return mesh('pori',out,F,m)
 def pori(portrait):
-    x,y=spot(portrait);steel_plate(x,y,.092);crumpled(x+.004,y-.002,.0026,.150,.122,.35,3);crumpled(x-.006,y+.003,.0040,.128,.112,-.42,8,(.86,.85,.82))
-    m,t,p,v=setup('batter',.4);at=node(t,'ShaderNodeAttribute',attribute_name='g').outputs['Fac'];a=N(t,v,75,7,.68,.5);b=N(t,v,520,5,.7);d=N(t,v,210,4,.65)
-    c=ramp(t,at,(.02,(.66,.50,.090)),(.34,(.70,.47,.085)),(.52,(.66,.31,.050)),(.70,(.42,.125,.020)),(.95,(.16,.038,.010)));c=mx(t,.55,c,ramp(t,a,(.34,(1.1,1.08,1.0)),(.66,(.72,.50,.36))),'MULTIPLY');c=mx(t,.8,c,ramp(t,d,(.68,(1,1,1)),(.78,(.45,.22,.13))),'MULTIPLY')
-    t.links.new(c,p.inputs['Base Color']);p.inputs['Subsurface Weight'].default_value=.3;p.inputs['Subsurface Radius'].default_value=(1,.6,.2);p.inputs['Subsurface Scale'].default_value=.004;p.inputs['Coat Weight'].default_value=.45;p.inputs['Coat Roughness'].default_value=.14;rough(t,p,a,.42,.28);bump(t,p,(a,.35,.0012),(b,.55,.0005))
-    for i,(dx,dy,z,rz,rx,ry) in enumerate(((-.004,-.037,.0185,.10,.05,0),(.004,.004,.0185,-.05,-.04,0),(-.003,.044,.0185,.06,.04,0),(.006,-.012,.0390,.62,.06,.04))): put(fritter(i+1,m),(x+dx,y+dy,z),(rx,ry,rz+.25))
-def patty(seed,R=.0225,T_=.0165):
-    """Parippuvada: coarsely ground lentils pressed into a round and fried to a gritty orange-brown crust. Returns places on top for whole lentils too."""
-    P,F=ball(320,160);s=seed*5.1;V=np.sign(P)*np.abs(P)**np.array([.94,.94,.82])*np.array([R,R,T_/2]);out=[];col=[]
+    x,y=spot(portrait);steel_plate(x,y,.086);m=crust('batter',((.30,(.27,.085,.014)),(.47,(.50,.215,.035)),(.68,(.66,.36,.075))))
+    for i,(dx,dy,z,rz,rx,ry) in enumerate(((-.006,-.031,.0115,.10,.05,0),(.004,.006,.0115,-.06,-.04,0),(-.004,.040,.0115,.05,.04,0),(.008,-.008,.0265,.72,.05,.03))): put(fritter(i+1,m),(x+dx,y+dy,z),(rx,ry,rz+.25))
+def patty(seed,R=.0285,T_=.0165):
+    """Parippuvada: split lentils pressed into a disc and fried hard, with curry leaf and red chilli."""
+    P,F=ball(260,130);rng=np.random.default_rng(seed);s=seed*5.1;V=np.sign(P)*np.abs(P)**np.array([.85,.85,.75])*np.array([R,R,T_/2]);out=[];col=[]
     for q,n in zip(V,P):
-        a=MN.voronoi(Vector(q*620)+Vector((s,s,0)))[0][0];b=MN.voronoi(Vector(q*1100)+Vector((0,s,s)))[0][0];lump=MN.fractal(Vector(q*110)+Vector((s,0,0)),1.,2.,3);crack=MN.noise(Vector(q*230)+Vector((0,0,s)))
-        h=.00085*(1-min(1,a/.55)**2)+.00040*(1-min(1,b/.55)**2)+lump*.0013-.0011*max(0,-crack-.25)
-        rag=1+.05*MN.noise(Vector((n[0]*1.7+s,n[1]*1.7,0)))+.02*MN.noise(Vector((n[0]*6+s,n[1]*6,0)));out.append(q*np.array([rag,rag,1])+n*h);col.append(np.clip(.5+lump*.55+(.35-a)*.35-.5*max(0,-crack-.2)-.55*(1-abs(n[2]))**2.2,0,1))
+        d,_=MN.voronoi(Vector(q*250)+Vector((s,s,0)));g=min(1,d[0]/.55);k=MN.fractal(Vector(q*75)+Vector((s,0,0)),1.,2.,4)*.0030;h=.0021*(1-g*g)*1.;rag=1+.09*MN.noise(Vector((n[0]*2.2+s,n[1]*2.2,0)));o=q*np.array([rag,rag,1])+n*(k+h);out.append(o);col.append(1-g)
     return out,F,col
-def dark_plate(x,y,R=.092):
-    m,t,p=mat('plate',Base_Color=(.012,.012,.014,1),Roughness=.34);p.inputs['Coat Weight'].default_value=.25;p.inputs['Coat Roughness'].default_value=.25
-    o=lathe('plate',[(.0001,.0022),(R*.60,.0022),(R*.72,.0032),(R*.86,.0085),(R*.965,.0165),(R*.99,.0178),(R,.0172),(R*.985,.0155),(R*.88,.0070),(R*.74,.0008),(R*.58,.0002),(.0001,.0002)],m,160);put(o,(x,y,.0004));return o
 def vada(portrait):
-    x,y=spot(portrait);dark_plate(x,y)
-    m,t,p,v=setup('vada',.55);at=node(t,'ShaderNodeAttribute',attribute_name='g').outputs['Fac'];a=N(t,v,70,5,.7);b=N(t,v,900,4,.75);d=N(t,v,330,3,.6)
-    c=ramp(t,at,(.02,(.105,.022,.005)),(.36,(.40,.125,.018)),(.68,(.60,.255,.038)),(.98,(.74,.40,.075)));c=mx(t,.7,c,ramp(t,a,(.32,(.66,.50,.38)),(.62,(1.14,1.08,1.0))),'MULTIPLY');c=mx(t,1.,c,ramp(t,d,(.24,(.20,.09,.07)),(.34,(1,1,1))),'MULTIPLY')
-    t.links.new(c,p.inputs['Base Color']);p.inputs['Subsurface Weight'].default_value=.12;p.inputs['Subsurface Scale'].default_value=.0015;rough(t,p,a,.62,.34);p.inputs['Coat Weight'].default_value=.18;bump(t,p,(b,.75,.0007))
-    dm,_,dp=mat('dal',Base_Color=(.80,.43,.055,1),Roughness=.36);dp.inputs['Subsurface Weight'].default_value=.4;dp.inputs['Subsurface Scale'].default_value=.0015;dp.inputs['Coat Weight'].default_value=.3
-    gm=leaf_mat((.030,.095,.012),(.085,.19,.035),8.,.32);km=leaf_mat((.018,.040,.010),(.03,.06,.015),6.,.4);rm,_,_=mat('chilli',Base_Color=(.20,.020,.018,1),Roughness=.35);rng=np.random.default_rng(8)
-    from mathutils.bvhtree import BVHTree
-    spots=[(-.040,-.030,.0108,.04,.03),(.008,-.047,.0108,-.03,.05),(.049,-.018,.0108,.05,-.03),(.042,.031,.0108,-.05,-.04),(-.004,.047,.0108,.03,.04),(-.046,.018,.0108,.02,-.05),(.001,.000,.0108,0,0),(-.021,-.010,.0235,.12,-.10),(.022,.014,.0240,-.10,.13),(-.012,.026,.0250,-.16,-.05)]
-    for i,(dx,dy,z,rx,ry) in enumerate(spots):
-        V,F,g=patty(i+1);sc=rng.uniform(.93,1.06);V=np.array(V)*sc;tree=BVHTree.FromPolygons([Vector(q) for q in V],[tuple(f) for f in F]);e=bpy.data.objects.new('vada',None);bpy.context.scene.collection.objects.link(e)
-        o=mesh('vada',V,F,m);l=o.data.attributes.new('g','FLOAT','POINT');l.data.foreach_set('value',np.array(g,np.float32));o.parent=e
-        for k in range(26):
-            r=.0205*sc*np.sqrt(rng.random());q=rng.random()*6.283;hit=tree.ray_cast(Vector((r*np.cos(q),r*np.sin(q),.05)),Vector((0,0,-1)))
-            if hit[0] is None: continue
-            at_,nn=np.array(hit[0]),hit[1];spin=(rng.normal(0,.25),rng.normal(0,.25),rng.random()*6.28)
-            if k<9: b=mesh_ico();w=rng.uniform(.0016,.0023);u=mesh('dal',b[0]*np.array([w,w*.9,w*.62])+0,b[1],dm,sub=1);put(u,at_-np.array(nn)*w*.12,spin)
-            elif k<18: u=leaf(rng.uniform(.003,.006),rng.uniform(.0014,.0024),km,.5,seed=k);put(u,at_+np.array([0,0,.0001]),spin)
-            else: u=leaf(rng.uniform(.003,.006),.0014,rm,.7,seed=k);put(u,at_+np.array([0,0,.0001]),spin)
-            u.parent=e
-        put(e,(x+dx*.98,y+dy*.98,z),(rx,ry,i*1.3))
-    # a sprig of curry leaves across the front
-    sx,sy,sa=x-.062,y-.052,.62;tw,_,_=mat('twig',Base_Color=(.13,.17,.04,1),Roughness=.5)
-    for k in range(5):
-        f=k/4;u,w=sx+.085*f*np.cos(sa),sy+.085*f*np.sin(sa);z=.026+.012*np.sin(f*2.2)
-        for sd in ((-1,1) if k<4 else (0,)): L=.026*(1-.25*abs(f-.45));put(leaf(L,L*.44,gm,.35,.10,k,.25),(u,w,z),(sd*.18,-.10,sa+sd*.95+rng.normal(0,.1)))
-    n=9;V=[];F=[]
-    for i in range(n):
-        f=i/(n-1)*1.06-.06;c_=np.array([sx+.085*f*np.cos(sa),sy+.085*f*np.sin(sa),.0255+.012*np.sin(max(0,f)*2.2)])
-        for h in range(6): q=h/6*6.283;V.append(c_+.0008*(np.cos(q)*np.array([-np.sin(sa),np.cos(sa),0])+np.sin(q)*np.array([0,0,1])))
-    for i in range(n-1):
-        for h in range(6): F.append((i*6+h,i*6+(h+1)%6,(i+1)*6+(h+1)%6,(i+1)*6+h))
-    mesh('twig',V,F,tw)
+    x,y=spot(portrait);steel_plate(x,y,.086);banana_leaf(x,y,.066,.5)
+    m,t,p,v=setup('vada',.5);at=node(t,'ShaderNodeAttribute',attribute_name='g').outputs['Fac'];a=N(t,v,90,7,.7);b=N(t,v,500,4,.7);c=ramp(t,at,(.05,(.085,.026,.007)),(.4,(.27,.105,.022)),(.95,(.56,.30,.065)));c=mx(t,.75,c,ramp(t,a,(.3,(.42,.30,.22)),(.62,(1.12,1.08,1.0))),'MULTIPLY');t.links.new(c,p.inputs['Base Color']);rough(t,p,a,.6,.3);p.inputs['Coat Weight'].default_value=.2;bump(t,p,(b,.6,.0006))
+    gm=leaf_mat((.035,.085,.014),(.08,.15,.035),8.,.35);rm,_,_=mat('chilli',Base_Color=(.36,.018,.008,1),Roughness=.25);rng=np.random.default_rng(8)
+    for i,(dx,dy,z,rx,ry) in enumerate(((-.033,-.018,.0125,.03,.02),(.030,-.024,.0125,-.04,.02),(.001,.034,.0125,.02,-.05),(.002,-.002,.0270,.10,.06))):
+        V,F,g=patty(i+1);o=mesh('vada',V,F,m);l=o.data.attributes.new('g','FLOAT','POINT');l.data.foreach_set('value',np.array(g,np.float32));put(o,(x+dx,y+dy,z),(rx,ry,i*1.3))
+        for k in range(5):
+            r=.021*np.sqrt(rng.random());b_=rng.random()*6.28;zz=z+.0165/2*(1-.25*(r/.0285)**2)+.0016
+            if k<3: put(leaf(.011,.0045,gm,.6,seed=k),(x+dx+r*np.cos(b_),y+dy+r*np.sin(b_),zz),(rng.normal(0,.25),rng.normal(0,.2),rng.random()*6.28))
+            else: put(lathe('ch',[(.0009,-.0006),(.0021,-.0005),(.0023,0),(.0021,.0005),(.0009,.0006)],rm,24),(x+dx+r*np.cos(b_),y+dy+r*np.sin(b_),zz+.0004),(rng.normal(0,.5),rng.normal(0,.5),0))
 def marigold(R,m,seed):
     rng=np.random.default_rng(seed);V=[];F=[];k=0;n=150
     for i in range(n):
