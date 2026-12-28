@@ -1,0 +1,37 @@
+{
+ "id": "4df45f85fd",
+ "slug": "20261228-4df45f85",
+ "ai": true,
+ "brief": true,
+ "title": "കാസർകോട്ട് പ്രകമ്പനം അനുഭവപ്പെട്ടു",
+ "summary": "കാസർകോട് ജില്ലയുടെ വിവിധ ഭാഗങ്ങളിൽ പ്രകമ്പനം അനുഭവപ്പെട്ടതായി റിപ്പോർട്ട്. സംഭവത്തിൽ മറ്റ് നാശനഷ്ടങ്ങളൊന്നും റിപ്പോർട്ട് ചെയ്തിട്ടില്ല.",
+ "body": [
+  "കാസർകോട് ജില്ലയുടെ വിവിധ ഭാഗങ്ങളിൽ പ്രകമ്പനം അനുഭവപ്പെട്ടതായി റിപ്പോർട്ട്. സംഭവത്തിൽ മറ്റ് നാശനഷ്ടങ്ങളൊന്നും റിപ്പോർട്ട് ചെയ്തിട്ടില്ല."
+ ],
+ "section": "districts",
+ "district": "kasaragod",
+ "importance": 3,
+ "date": "2026-12-28T07:47:10.499Z",
+ "links": [
+  {
+   "name": "thehindu.com",
+   "url": "https://www.thehindu.com/news/national/kerala/tremors-reported-in-southern-parts-of-keralamss-kasaragod-no-damage/article71864211.ece",
+   "title": "Tremors reported in southern parts of Keralam's Kasaragod; no damage"
+  },
+  {
+   "name": "sirajlive.com",
+   "url": "https://www.sirajlive.com/mild-tremors-felt-across-kasaragod-district-authorities-checking-cause.html",
+   "title": "കാസര്‍കോട് ജില്ലയുടെ വിവിധ ഭാഗങ്ങളില്‍ പ്രകമ്പനം"
+  }
+ ],
+ "photo": {
+  "src": "/photos/f3b12296984c.jpg",
+  "w": 1280,
+  "h": 960,
+  "title": "Kasaragod town view.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Kasaragod_town_view.JPG",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "credit": "ARUNKUMAR P.R"
+ }
+}
