@@ -31,7 +31,7 @@ def steady(f,dx,dy):
 def cut(f,s,tea,i=0):
     'The table is grey, so colour alone tells skin from table, shadow and milk. tea: the glass held tea, which is closer to skin.'
     g=cv2.bilateralFilter(f.astype(np.uint8),7,30,5).astype(np.float32);B,G,R=g[...,0],g[...,1],g[...,2];sat=(R-B)/(R+14);dark=g.mean(-1)/(s.mean(-1)+4)
-    a=np.clip((sat-.26)/.16,0,1)*np.clip(((R+6)/(G+6)-1.20-.75*np.clip(1-g.mean(-1)/140,0,1))/.12,0,1);a=np.maximum(a,np.clip((DARK-dark)/.05,0,1)*(CUP==0)) # the darkest gaps belong to the hand
+    a=np.clip((sat-.15)/.12,0,1)*np.clip(((R+6)/(G+6)-1.09-.75*np.clip(1-g.mean(-1)/140,0,1))/.12,0,1);a=np.maximum(a,np.clip((DARK-dark)/.05,0,1)*(CUP==0)) # the darkest gaps belong to the hand
     if EDGE: a=np.where(CUP>0,thumb(i),a)
     elif tea: a=np.where(cv2.dilate(CUP,np.ones((25,25)))>0,np.clip(((cv2.GaussianBlur(R/(G+6),(0,0),1.2)-1)/1.2-3*cv2.GaussianBlur((G-B)/(R+10),(0,0),1.2)+.2)/.14,0,1)*np.clip((sat-.2)/.1,0,1),a)
     m=(a>.5).astype(np.uint8);m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((5,5))),cv2.MORPH_CLOSE,np.ones((7,7)));n,l,st,_=cv2.connectedComponentsWithStats(m);keep=np.zeros_like(m)
