@@ -90,6 +90,7 @@ Rules:
 - section: the best fit. Use "districts" only for local Kerala news, and then set district; otherwise district is "none".
 - photo: 1 to 3 English words that would be in a photo's file name: the public figure the story is about, or a city, building or landmark central to it, by its common name. No words for events, such as attack, protest or police. For crime, accidents or deaths of private people, name only the place. Never name a victim, an accused person or a private person.
 - importance: 5 for news most Malayalis must know today, 1 for minor news.
+- The front page always needs a story from each of these: world, kerala, the district thiruvananthapuram, india and gulf. When the headlines allow it, include at least one for each. For an event that takes place in Thiruvananthapuram, use section "districts" and district "thiruvananthapuram".
 - Prefer Kerala, then India, the Gulf, sport, cinema and major world news. Cover a mix of sections. Return at most the number of briefs asked for, and fewer when fewer events qualify.
 - Do not name people accused of crimes, victims, or private individuals. Leave out suicides, sexual offences, crimes involving children, gossip, opinion pieces, horoscopes and rumours.
 - Do not repeat anything in the list of stories already published.

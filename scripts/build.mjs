@@ -107,10 +107,21 @@ const card = (p, { h = 3, sum = true } = {}) => `<article class="card"><a class=
 const shown = new Set();
 const fresh = (list, n) => { const out = []; for (const p of list) { if (out.length === n) break; if (shown.has(p.id) || [...out].some((o) => similarity(o.title, p.title) > 0.5)) continue; out.push(p); } out.forEach((p) => shown.add(p.id)); return out; };
 const ranked = posts.slice(0, 80).sort((a, b) => (Date.parse(b.date) + b.importance * 5 * 36e5) - (Date.parse(a.date) + a.importance * 5 * 36e5));
-const lead = fresh(ranked, 8);
+// The front page keeps one order: World leads, Kerala beside it, then Thiruvananthapuram, India and the Gulf below.
+// Each place takes its best story of the last three days, or else its newest one.
+const recent = (p) => now - Date.parse(p.date) < 3 * 864e5;
+const best = (list) => { const l = ranked.filter((p) => recent(p) && list(p)); return l.length ? l : posts.filter(list); };
+const from = (...ids) => (p) => ids.includes(p.section);
+const world = best(from('world'));
 // The top place needs a photo: if the first story has none, the next one that is about as important and has one goes up.
-const top = lead.findIndex((p) => picture(p) && p.importance >= lead[0].importance - 1);
-if (top > 0) lead.unshift(...lead.splice(top, 1));
+const top = world.findIndex((p) => picture(p) && p.importance >= world[0].importance - 1);
+if (top > 0) world.unshift(...world.splice(top, 1));
+const capital = ranked.filter((p) => recent(p) && p.district === 'thiruvananthapuram');
+const taken = capital.length ? capital.slice(0, 1) : [];
+// With no fresh story from the capital, another Kerala district stands in.
+const places = [world, best((p) => p.section === 'kerala' && !p.district), [...taken, ...best(from('districts')), ...best(from('kerala'))], best(from('india')), best(from('gulf'))];
+const lead = places.flatMap((list) => { const one = fresh(list, 1); return one.length ? one : fresh(ranked, 1); });
+lead.push(...fresh(ranked, 3));
 const heads = readJson(join(content, 'headlines.json'), null);
 const headlines = heads ? heads.items.filter((h) => safeUrl(h.url) && now - Date.parse(h.at) < 2 * 864e5) : [];
 const headline = (h) => `<li><a href="${esc(h.url)}" rel="noopener nofollow">${esc(h.title)}</a> <span>${esc(h.site)}, ${time(h.at)}</span></li>`;

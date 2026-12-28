@@ -71,7 +71,8 @@ try {
   // Kerala first, then the Gulf, sport, India and the world, within what one request holds well.
   const gulf = new Set(h.sites.gulf), sport = new Set(h.sites.sport), world = new Set(h.sites.world);
   const isKerala = (i) => i.ml || /kerala|keralam|kochi|thiruvananthapuram|kozhikode|malayal|sabarimala/i.test(i.title);
-  const pick = [...items.filter(isKerala).slice(0, 80), ...items.filter((i) => gulf.has(i.site)).slice(0, 40), ...items.filter((i) => sport.has(i.site)).slice(0, 25), ...items.filter((i) => world.has(i.site)).slice(0, 45), ...items.filter((i) => i.places.includes('IN')).slice(0, 110)]
+  const isCapital = (i) => /തിരുവനന്തപുര|thiruvananthapuram|trivandrum/i.test(i.title);
+  const pick = [...items.filter(isCapital).slice(0, 30), ...items.filter(isKerala).slice(0, 80), ...items.filter((i) => gulf.has(i.site)).slice(0, 40), ...items.filter((i) => sport.has(i.site)).slice(0, 25), ...items.filter((i) => world.has(i.site)).slice(0, 45), ...items.filter((i) => i.places.includes('IN')).slice(0, 110)]
     .filter((i, n, all) => all.indexOf(i) === n && !state.seen[hash(i.url)]);
   console.log(`headlines for briefs: ${pick.length}`);
   if (dry) for (const i of pick.slice(0, 8)) console.log(`  [dry] ${i.site}: ${i.title}`);
