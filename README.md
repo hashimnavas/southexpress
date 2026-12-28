@@ -10,7 +10,7 @@ A Malayalam news site built as plain files. No server, no database, no packages 
 | `npm run import` | Copies posts from the old WordPress site |
 | `npm test` | Checks the code |
 
-GitHub runs `.github/workflows/publish.yml` about every two hours: test, collect, build, save, put online. When the free 20,000 files are nearly used up, the oldest AI stories leave the site by themselves; imported and hand-written stories always stay (`maxFiles` in `config.json`).
+GitHub runs `.github/workflows/publish.yml` about every two hours: test, collect, build, save, put online. When the free 20,000 files are nearly used up, the oldest stories leave the site by themselves; hand-written ones always stay (`maxFiles` in `config.json`).
 
 ## Secrets
 In the GitHub repository, open Settings, Secrets and variables, Actions, and add:

@@ -129,8 +129,8 @@ test('a state or country name alone is too wide to find a photo', () => {
   assert.equal(tooWide('Jammu and Kashmir'), true);
   assert.equal(tooWide('Sabarimala Kerala'), false);
 });
-test('a full site drops its oldest AI stories and keeps all others', () => {
-  const posts = [{ id: 1, ai: true, i: '/photos/a' }, { id: 2, ai: true, i: '/photos/a' }, { id: 3, ai: true, i: '/photos/b' }, { id: 4, ai: true }, { id: 5, i: '/legacy/x' }];
+test('a full site drops its oldest stories and keeps hand-written ones', () => {
+  const posts = [{ id: 1, i: '/photos/a' }, { id: 2, i: '/photos/a' }, { id: 3, i: '/photos/b' }, { id: 4 }, { id: 5, own: true, i: '/legacy/x' }];
   assert.deepEqual(keepWithin(posts, 4, (p) => p.i).map((p) => p.id), [1, 2, 5]);
   assert.equal(keepWithin(posts, 100, (p) => p.i).length, 5);
 });

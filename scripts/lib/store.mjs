@@ -29,15 +29,15 @@ export function loadOwnPosts(dir) {
   });
 }
 
-// Newest AI stories fill the room that is left after every other story. A photo shared by stories counts once.
+// Hand-written stories always stay; the newest of the others fill the room that is left. A photo shared by stories counts once.
 export function keepWithin(posts, room, photoOf) {
   const seen = new Set();
   const cost = (p) => { const src = photoOf(p), add = src?.startsWith('/photos/') && !seen.has(src); if (add) seen.add(src); return add ? 2 : 1; };
   let left = room;
-  for (const p of posts) if (!p.ai) left -= cost(p);
+  for (const p of posts) if (p.own) left -= cost(p);
   let full = false;
   return posts.filter((p) => {
-    if (!p.ai) return true;
+    if (p.own) return true;
     if (full) return false;
     left -= cost(p);
     full = left < 0;

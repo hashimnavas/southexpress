@@ -38,7 +38,7 @@ const picture = (p) => {
   return stockFor(p, stock);
 };
 
-// Cloudflare's free plan holds 20,000 files. When the space is full the oldest AI stories leave the site; other stories always stay.
+// Cloudflare's free plan holds 20,000 files. When the space is full the oldest stories leave the site; hand-written ones always stay.
 const count = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).length;
 const fixed = count(OUT) + c.sections.length * 40 + c.districts.length * 40 + pages.length + 50;
 posts = preview ? posts.slice(0, 36) : keepWithin(posts, (c.maxFiles || 19000) - fixed, (p) => picture(p)?.src);
