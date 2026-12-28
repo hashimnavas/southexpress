@@ -10,7 +10,7 @@ const UA = process.env.SITE_UA || 'NewsSiteBuilder/1.0';
 const DIR = join(ROOT, 'static/photos');
 const CACHE = join(ROOT, 'content/photos.json');
 const FREE = /^(cc0|cc[ -]by([ -]sa)?[ -]\d|public domain|pd\b)/i;
-const NOT_PHOTO = /\b(map|logo|flag|coat of arms|emblem|seal|diagram|chart|graph|poster|stamp|painting|drawing|engraving|montage|collage|screenshot|plan|banner|icon|signature|locator|satellite)\b/i;
+const NOT_PHOTO = /\b(map|logo|flag|coat of arms|emblem|seal|diagram|chart|graph|poster|stamp|painting|drawing|engraving|montage|collage|screenshot|plan|banner|icon|signature|locator|satellite|greenhouse|botanical|flower|flora|insect|bird|food|dish)\b/i;
 
 // The library's own 1280-pixel copy of a file.
 export function thumbOf(url) {

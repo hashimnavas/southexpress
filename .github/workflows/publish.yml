@@ -1,7 +1,8 @@
 name: Publish
 on:
   schedule:
-    - cron: "41 */2 * * *"
+    # GitHub skips many timer slots, so there are three an hour; "due" lets one through about every two hours.
+    - cron: "11,31,51 * * * *"
   workflow_dispatch:
     inputs:
       import_old_site:
@@ -18,7 +19,26 @@ concurrency:
   group: publish
   cancel-in-progress: false
 jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.age.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: age
+        run: |
+          go=yes
+          if [ "${{ github.event_name }}" = schedule ]; then
+            last=$(jq -r '.at // "2000-01-01T00:00:00Z"' content/headlines.json)
+            minutes=$(( ($(date +%s) - $(date -d "$last" +%s)) / 60 ))
+            echo "Last news update: $minutes minutes ago"
+            [ "$minutes" -ge 100 ] || go=no
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
   publish:
+    needs: due
+    if: ${{ needs.due.outputs.go == 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
