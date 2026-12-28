@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T08:55:07.975Z",
+ "at": "2026-12-28T09:37:56.026Z",
  "last": {
   "type": "T20I",
   "no": 3,
@@ -33,6 +33,7 @@
   "ends": "2026-12-27T18:00:00.000Z",
   "venue": "Pune",
   "best": "Vaibhav Sooryavanshi",
+  "bestPage": "Vaibhav Sooryavanshi",
   "card": "https://www.cricinfo.com/series/sri-lanka-in-india-2026-27-1529220/india-vs-sri-lanka-3rd-t20i-1529240/live-cricket-score",
   "source": "https://en.wikipedia.org/wiki/Sri_Lankan_cricket_team_in_India_in_2026%E2%80%9327",
   "photo": {
@@ -70,6 +71,7 @@
    "ends": null,
    "venue": "Potchefstroom",
    "best": "",
+   "bestPage": "",
    "card": "https://www.cricinfo.com/ci/engine/match/1548869.html",
    "source": "https://en.wikipedia.org/wiki/India_women's_cricket_team_in_South_Africa_in_2026%E2%80%9327"
   },
@@ -96,6 +98,7 @@
    "ends": null,
    "venue": "Potchefstroom",
    "best": "",
+   "bestPage": "",
    "card": "https://www.cricinfo.com/ci/engine/match/1548870.html",
    "source": "https://en.wikipedia.org/wiki/India_women's_cricket_team_in_South_Africa_in_2026%E2%80%9327"
   },
@@ -122,6 +125,7 @@
    "ends": "2027-01-03T18:00:00.000Z",
    "venue": "Kolkata",
    "best": "",
+   "bestPage": "",
    "card": "https://www.cricinfo.com/series/zimbabwe-in-india-2026-27-1529223/india-vs-zimbabwe-1st-odi-1529241/live-cricket-score",
    "source": "https://en.wikipedia.org/wiki/Zimbabwean_cricket_team_in_India_in_2026%E2%80%9327"
   }
