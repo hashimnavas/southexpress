@@ -82,7 +82,7 @@ export const BRIEF_RULES = `You are the news editor of South Express, a Malayala
 
 Rules:
 - Use only facts stated in the headlines you list for that brief. Add no background, cause, date or detail of your own. If headlines disagree, leave out what they disagree on.
-- Give a person's office or title only if a headline states it. Never add one from memory, and add no losses, clashes or causes that no headline mentions.
+- Give a person's office or title only if a headline states it. Never add one from memory, and when a headline gives only an office, such as CM or minister, write only the office and not a name. Add no losses, clashes or causes that no headline mentions.
 - Never translate or copy a headline. Write in your own words.
 - Copy numbers exactly as the headlines write them, in digits 0-9. Do not convert units, currencies, or millions into lakhs.
 - title: at most 75 characters, no clickbait, no full stop. text: 1 or 2 sentences, at most 260 characters.
@@ -103,6 +103,10 @@ export function briefSchema(config) {
   }, required: ['title', 'text', 'ids', 'section', 'district', 'importance', 'photo'] } };
 }
 
+// Office holders change, so a leader may be named only when a headline names them.
+const LEADERS = [['പിണറായി', 'pinarayi'], ['സതീശ', 'sathee?san'], ['ചെന്നിത്തല', 'chennithala'], ['വേണുഗോപാ', 'venugopal'], ['ശിവൻകുട്ടി', 'sivankutty'], ['മോദി', 'modi'], ['അമിത് ഷാ', 'amit shah'], ['ജയശങ്ക', 'jaishankar'], ['രാഹുൽ', 'rahul'], ['സ്റ്റാലി', 'stalin'], ['ട്രംപ', 'trump'], ['ബൈഡ', 'biden'], ['പുടി', 'putin'], ['സെലെൻസ്', 'zelensk'], ['നെതന്യാ', 'netanyahu'], ['സ്റ്റാർമ', 'starmer'], ['മാക്രോ', 'macron'], ['ഖമനയ', 'khamenei'], ['യൂനു', 'yunus'], ['ഷെഹബാസ്', 'she?hbaz']];
+export const unnamedLeaders = (text, source) => LEADERS.filter(([ml, en]) => text.includes(ml) && !source.includes(ml) && !new RegExp(en, 'i').test(source)).map(([ml]) => ml);
+
 export function checkBrief(b, list, config) {
   if (!b || typeof b.title !== 'string' || typeof b.text !== 'string' || !Array.isArray(b.ids)) return 'wrong shape';
   const from = [...new Set(b.ids)].map((i) => list[i - 1]).filter(Boolean);
@@ -114,6 +118,8 @@ export function checkBrief(b, list, config) {
   if (mixedScript(all)) return 'letters from another script inside the Malayalam';
   const odd = unsupportedNumbers(all, from.map((h) => h.title).join(' '));
   if (odd.length) return `numbers not in the headlines: ${odd.join(', ')}`;
+  const unnamed = unnamedLeaders(all, from.map((h) => h.title).join(' '));
+  if (unnamed.length) return `names a leader no headline names: ${unnamed.join(', ')}`;
   if (from.some((h) => similarity(h.title, b.title) > 0.7)) return 'copies a headline';
   return null;
 }

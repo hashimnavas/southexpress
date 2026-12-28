@@ -144,3 +144,9 @@ test('a longer name is not taken for the same person', () => {
   const list = [pageOf('Asha Menon Pillai.jpg', 'CC0'), pageOf('Asha Menon at Kochi.jpg', 'CC0'), pageOf('Asha Menon.jpg', 'CC0')];
   assert.deepEqual(choose(list, 'asha menon').map((p) => p.title), ['Asha Menon at Kochi.jpg', 'Asha Menon.jpg']);
 });
+
+test('a brief names a leader only when a headline does', async () => {
+  const { unnamedLeaders } = await import('../scripts/lib/headlines.mjs');
+  assert.deepEqual(unnamedLeaders('മുഖ്യമന്ത്രി പിണറായി വിജയൻ', 'Keralam CM orders police probe'), ['പിണറായി']);
+  assert.deepEqual(unnamedLeaders('പിണറായി വിജയൻ', 'Pinarayi Vijayan replies'), []);
+});
