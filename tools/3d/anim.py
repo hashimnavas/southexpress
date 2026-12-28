@@ -31,7 +31,7 @@ class Show:
     def box(s,pad=10):
         'The part of the picture that the glass and its shadow touch, in pixels: x, y, w, h. None when it is out of view.'
         if not s.cupvis: return None
-        d=np.array(s.sun.matrix_world.to_3x3()@Vector((0,0,-1)));bpy.context.view_layer.update();T_=np.array(s.tea.matrix_world);P=[]
+        bpy.context.view_layer.update();d=np.array(s.sun.matrix_world.to_3x3()@Vector((0,0,-1)));T_=np.array(s.tea.matrix_world);P=[]
         for z in (0,.047,.094):
             for a in np.linspace(0,2*np.pi,16,endpoint=False):
                 q=(T_@np.array([.036*np.cos(a),.036*np.sin(a),z,1]))[:3];P.append(q);P.append(q+d*max(0,(q[2]-.002)/-d[2]))

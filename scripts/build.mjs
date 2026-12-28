@@ -167,8 +167,9 @@ const withBox = (b, items) => {
   return items;
 };
 // Only tables whose pictures exist for both phones and computers are offered to readers.
-const sceneTables = readdirSync(join(ROOT, 'static/table/tall')).filter((t) => ['tall', 'wide'].every((k) => existsSync(join(ROOT, 'static/table', k, t, 'cam.json')))).join(' ');
-const home = lead.length ? `<section class="desk" aria-label="മേശപ്പുറത്തെ പത്രം"><div class="pin" data-tables="${sceneTables}" data-alt="മേശപ്പുറത്ത് ആവി പറക്കുന്ന ഗ്ലാസും ഇന്നത്തെ സൗത്ത് എക്സ്പ്രസ്സ് പത്രവും"><noscript><img src="/table/wide/wood/still-chai.jpg" alt=""></noscript><script src="/pick.js"></script><canvas aria-hidden="true"></canvas>
+const sceneTables = readdirSync(join(ROOT, 'static/scene/tall')).filter((t) => ['tall', 'wide'].every((k) => existsSync(join(ROOT, 'static/scene', k, t, 'cam.json')))).join(' ');
+const sceneHands = existsSync(join(ROOT, 'static/scene/hand')) ? readdirSync(join(ROOT, 'static/scene/hand')).filter((h) => existsSync(join(ROOT, 'static/scene/hand', h, 'hand.json'))).join(' ') : '';
+const home = lead.length ? `<section class="desk" aria-label="മേശപ്പുറത്തെ പത്രം"><div class="pin" data-tables="${sceneTables}" data-hands="${sceneHands}" data-alt="മേശപ്പുറത്ത് ആവി പറക്കുന്ന ഗ്ലാസും ഇന്നത്തെ സൗത്ത് എക്സ്പ്രസ്സ് പത്രവും"><noscript><img src="/scene/wide/wood/still-chai.jpg" alt=""></noscript><script src="/pick.js"></script><canvas aria-hidden="true"></canvas>
 ${worldTick()}
 <a class="cue" href="#main"><span>പത്രം തുറക്കാൻ താഴേക്ക് നീക്കുക</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
 <main id="main" class="broad"><header class="plate"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p><h1><img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347"></h1>
@@ -238,7 +239,7 @@ if (!preview) {
   save('/robots.txt', `User-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: ${c.url}/sitemap.xml\nSitemap: ${c.url}/news-sitemap.xml\n`);
   const old = { kerala: 'kerala', 'ആരോഗ്യം': 'health', 'ജില്ലാ-വാർത്തകൾ': 'districts', 'തൊഴിൽ-വാർത്തകൾ': 'jobs', 'പൊതു-വാർത്തകൾ': 'kerala', 'മന്ത്രിസഭാ-തീരുമാനങ്ങൾ': 'kerala', 'വിദ്യഭ്യാസം': 'education', 'സർക്കാർ-ഉത്തരവുകൾ': 'kerala', 'സാംസ്കാരികം': 'culture' };
   save('/_redirects', [...Object.entries(old).map(([a, b]) => `/category/${encodeURI(a)}/* /${b}/ 301`), ...pages.filter((p) => p.old).map((p) => `/${encodeURI(p.old)}/ /${p.slug}/ 301`), ...readJson(join(content, 'old-links.json'), []).map((x) => `/${encodeURI(x)}/ / 301`), '/live/ / 302', '/feed/ /feed.xml 301', '/wp-sitemap.xml /sitemap.xml 301'].join('\n') + '\n');
-  save('/_headers', `/*\n  X-Content-Type-Options: nosniff\n${c.testing ? '  X-Robots-Tag: noindex\n' : ''}  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; media-src 'self'; form-action 'self'; frame-ancestors 'none'\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/table/*\n  Cache-Control: public, max-age=604800\n/live/*\n  Cache-Control: public, max-age=86400\n/flags/*\n  Cache-Control: public, max-age=604800\n`);
+  save('/_headers', `/*\n  X-Content-Type-Options: nosniff\n${c.testing ? '  X-Robots-Tag: noindex\n' : ''}  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; media-src 'self'; form-action 'self'; frame-ancestors 'none'\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/table/*\n  Cache-Control: public, max-age=604800\n/scene/*\n  Cache-Control: public, max-age=604800\n/live/*\n  Cache-Control: public, max-age=86400\n/flags/*\n  Cache-Control: public, max-age=604800\n`);
 }
 if (preview) {
   const used = new Set(posts.map((p) => picture(p)?.src));

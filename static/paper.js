@@ -156,7 +156,7 @@ function engine(canvas, cams, pages, tall) {
   return {
     size,
     inner([a, b]) { gl.activeTexture(gl.TEXTURE1); p2 = tex(a, true); p3 = tex(b, true); },
-    load(i, { m, cup }) { gl.bindTexture(gl.TEXTURE_2D, frame); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m); if (cup) gl.texSubImage2D(gl.TEXTURE_2D, 0, cams[i].b[0], cams[i].b[1], gl.RGBA, gl.UNSIGNED_BYTE, cup); shown = i; sheet(cams[i].p, cover); },
+    load(i, m) { gl.bindTexture(gl.TEXTURE_2D, frame); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m); shown = i; sheet(cams[i].p, cover); },
     draw(time, air) {
       if (shown < 0) return;
       const k = cams[shown], M = cam4(k.m), lens = [k.f, k.f * ratio];
@@ -168,14 +168,14 @@ function engine(canvas, cams, pages, tall) {
       if (k.p > 0) page(G1, p3, p3, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, G2.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, cover); page(G2, p1, p2, 1);
       // steam and leaf shadows are alive even when nobody scrolls
-      const [x, y, z] = k.t, e = (a, b, c) => { const q = [0, 1, 2].map((r) => M[r] * a + M[4 + r] * b + M[8 + r] * c + M[12 + r]); return [lens[0] * q[0] / -q[2] * 0.5 + 0.5, lens[1] * q[1] / -q[2] * 0.5 + 0.5, -q[2]]; };
-      const cup = e(x, y, z + 0.078);
+      const [x, y, z] = air.t, e = (a, b, c) => { const q = [0, 1, 2].map((r) => M[r] * a + M[4 + r] * b + M[8 + r] * c + M[12 + r]); return [lens[0] * q[0] / -q[2] * 0.5 + 0.5, lens[1] * q[1] / -q[2] * 0.5 + 0.5, -q[2]]; };
+      const cup = e(x, y, z + 0.107);
       gl.disable(gl.DEPTH_TEST);
       if (Math.abs(time - misty) > 0.03) { // thirty times a second is enough for steam
         misty = time; const q = 400 / Math.max(canvas.width, canvas.height), w = Math.max(1, Math.round(canvas.width * q)), h = Math.max(1, Math.round(canvas.height * q));
         gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, mist); gl.bindFramebuffer(gl.FRAMEBUFFER, small);
         if (w !== mw || h !== mh) { mw = w; mh = h; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mist, 0); }
-        gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.useProgram(C.p); gl.uniform4fv(C.u.fit, fit); gl.uniform1f(C.u.time, time); gl.uniform1f(C.u.steam, air.steam); gl.uniform1f(C.u.shade, air.shade); gl.uniform1f(C.u.ratio, ratio); gl.uniform2f(C.u.cup, cup[0], cup[1]); gl.uniform1f(C.u.size, 0.031 * lens[1] / cup[2] * 0.5); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.useProgram(C.p); gl.uniform4fv(C.u.fit, fit); gl.uniform1f(C.u.time, time); gl.uniform1f(C.u.steam, air.steam); gl.uniform1f(C.u.shade, air.shade); gl.uniform1f(C.u.ratio, ratio); gl.uniform2f(C.u.cup, cup[0] + air.move[0], cup[1] - air.move[1]); gl.uniform1f(C.u.size, 0.043 * lens[1] / cup[2] * 0.5); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
       }
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, mist); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(D.p); gl.uniform1i(D.u.air, 3); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -214,44 +214,61 @@ const sound = (() => {
   return { rustle: (v) => { if (air && on) air.gain.setTargetAtTime(Math.min(0.16, v), ctx.currentTime, 0.05); } };
 })();
 
+// ---------- the hand that takes the tea: cut-outs from a short AI-made film, the same for every table and drink
+async function grip(tall, [bx, by, bw]) {
+  const { hand } = stage.dataset, dir = `${root}scene/hand/${hand}/`, [info, file] = await Promise.all([fetch(`${dir}hand.json`).then((r) => r.json()), fetch(`${dir}hand.webp`).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })]);
+  let from = 0; const pics = await Promise.all(info.n.map((n) => createImageBitmap(file.slice(from, from += n, 'image/webp'))));
+  // info.glass: where the glass stands in the film, and info.cup: how wide it is there
+  const [gx, gy, cup] = info[tall ? 'tall' : 'wide'], k = cup / info.cup, w = tall ? 648 : 1440, h = tall ? 1152 : 810;
+  return { pics, k, w, h, x: gx - info.glass[0] * k, y: gy - info.glass[1] * k, hold: [gx, gy], lift: tall ? [-20, 0] : [-40, -30], away: tall ? [-260, 620] : [-640, 640], at: (t) => Math.round(clamp(t) * (pics.length - 1)) };
+}
+
 // ---------- scrolling
 async function begin() {
   const canvas = stage.querySelector('canvas'), broad = document.querySelector('.broad'), cue = stage.querySelector('.cue');
   const { dir } = stage.dataset, tall = dir.includes('/tall/');
   let { drink } = stage.dataset;
-  const [{ cams, cups }, pages] = await Promise.all([fetch(`${dir}cam.json`).then((r) => r.json()), print(tall ? 1100 : Math.min(devicePixelRatio, 2) > 1.2 ? 1500 : 1100)]);
-  const N = cams.length, e = engine(canvas, cams, pages, tall); if (!e) return false;
+  const [{ cams, b: box, t: spot }, pages] = await Promise.all([fetch(`${dir}cam.json`).then((r) => r.json()), print(tall ? 1100 : Math.min(devicePixelRatio, 2) > 1.2 ? 1500 : 1100)]);
+  const LAST = 99, N = cams.length, e = engine(canvas, cams, pages, tall); if (!e) return false;
   const files = new Array(N), miss = [], ready = new Map(); let want = 0, at = -1, pos = 0, last = 0, run = true;
   // Ten pictures come in each file.
   const packs = [], pack = (g) => packs[g] ??= fetch(`${dir}p${g}.webp`).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); });
   const get = (i) => files[i] ??= pack(Math.floor(i / 10)).then((b) => { let from = 0; for (let k = i - i % 10; k < i; k++) from += cams[k].n; return b.slice(from, from + cams[i].n, 'image/webp'); }).catch(() => { packs[Math.floor(i / 10)] = undefined; miss[i] = (miss[i] || 0) + 1; if (miss[i] < 3) files[i] = undefined; });
-  // The pictures show milk tea; every other drink is a small patch over the glass.
-  const glass = {}, pour = async (i, kind) => {
-    const long = cups[kind]?.[i]; if (!long) return null;
-    glass[kind] ??= fetch(`${dir}${kind}.webp`).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); });
-    try { const from = cups[kind].slice(0, i).reduce((a, n) => a + n, 0); return await createImageBitmap((await glass[kind]).slice(from, from + long, 'image/webp')); } catch { glass[kind] = undefined; return undefined; }
-  };
-  const drop = (i, x) => { x.m.close(); x.cup?.close(); ready.delete(i); };
+  const drop = (i, m) => { m.close(); ready.delete(i); };
   const open = async (i) => {
     if (ready.has(i)) return; ready.set(i, null);
     const b = await get(i); if (!b) return ready.delete(i);
-    const kind = drink, [m, cup] = await Promise.all([createImageBitmap(b), pour(i, kind)]), x = { m, cup };
-    if (cup === undefined || kind !== drink || Math.abs(i - want) > 9) drop(i, x); else ready.set(i, x);
+    const m = await createImageBitmap(b); if (Math.abs(i - want) > 9 && i) drop(i, m); else ready.set(i, m);
   };
-  const tidy = () => { for (const [i, x] of ready) if (x && Math.abs(i - want) > 9) drop(i, x); };
+  const tidy = () => { for (const [i, m] of ready) if (m && i && Math.abs(i - want) > 9) drop(i, m); };
   const go = () => clamp(scrollY / Math.max(1, stage.offsetHeight - innerHeight));
-  pos = go(); want = Math.round(pos * (N - 1)); await open(want); 
+  // The camera stands still over the table until picture 48; only the hand and the glass move, and they are laid over picture 0.
+  const pic = (x) => { const n = Math.round(x * LAST); return n < 48 ? 0 : n - 47; };
+  const cut = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return createImageBitmap(await r.blob()); };
+  const hand = await grip(tall, box), desk = document.createElement('canvas'), paint = desk.getContext('2d', { alpha: false }); let glass = await cut(`${dir}${drink}.webp`), laid = '';
+  // A cut-out has two parts: what is seen, and below it, half as wide, what hides the print on the paper.
+  const lay = (im, x, y, k) => { const w = im.width, h = im.height * 2 / 3, H = desk.height * 2 / 3; paint.save(); paint.beginPath(); paint.rect(0, 0, desk.width, H); paint.clip(); paint.drawImage(im, 0, 0, w, h, x, y, w * k, h * k); paint.restore(); paint.save(); paint.beginPath(); paint.rect(0, H, desk.width / 2, H / 2); paint.clip(); paint.drawImage(im, 0, h, w / 2, h / 2, x / 2, H + y / 2, w * k / 2, h * k / 2); paint.restore(); };
+  const show = (i, m) => {
+    if (i) { if (laid !== i) { e.load(i, m); laid = i; } return [0, 0]; }
+    const u = pos, off = ss((u - 0.235) / 0.23), k = 1 + 0.07 * ss((u - 0.225) / 0.1), move = [off * off * hand.away[0] + off * hand.lift[0], off * off * hand.away[1] + off * hand.lift[1]];
+    const n = u < 0.025 || off >= 1 ? -1 : hand.at((u - 0.025) / 0.17), key = `${n} ${off.toFixed(4)} ${k.toFixed(4)} ${stage.dataset.drink}`; if (key === laid) return move;
+    laid = key; if (desk.width !== m.width) { desk.width = m.width; desk.height = m.height; }
+    paint.globalCompositeOperation = 'source-over'; paint.drawImage(m, 0, 0);
+    if (off < 1) {
+      const [gx, gy] = hand.hold, put = (im, x, y, s) => lay(im, gx + (x - gx) * k + move[0], gy + (y - gy) * k + move[1], s * k);
+      put(glass, box[0], box[1], 1); if (n >= 0) put(hand.pics[n], hand.x, hand.y, hand.k);
+    }
+    e.load(0, desk); return move;
+  };
+  pos = go(); want = pic(pos); await open(want); if (want) open(0);
   const still = ready.get(want); if (!still) return false;
   // A quarter of an hour later the glass is empty. Until then the drink slowly stops steaming.
   const poured = Date.now(), LONG = 15 * 6e4, heat = { milk: 0.6, lemon: 0.8, chamomile: 0.8 }[drink] || 1; let finished = false;
   const finish = async () => {
-    finished = true; const kind = 'empty', was = drink;
-    if (await pour(0, kind) === undefined) { setTimeout(() => { finished = false; }, 6e4); return; }
-    drink = kind;
-    for (const [i, x] of [...ready]) if (x) { const cup = await pour(i, kind); if (ready.get(i) !== x || cup === undefined) { cup?.close(); if (ready.get(i) === x && i !== at) drop(i, x); continue; } x.cup?.close(); x.cup = cup; if (i === at) e.load(i, x); }
-    stage.dataset.drink = kind; if (was !== kind) glass[was] = undefined;
+    finished = true;
+    try { const im = await cut(`${dir}empty.webp`); glass.close(); glass = im; drink = stage.dataset.drink = 'empty'; } catch { setTimeout(() => { finished = false; }, 6e4); }
   };
-  e.size(); e.load(want, still); at = want; e.draw(calm ? 7 : 0, { steam: heat, shade: 1 }); stage.classList.add('live');
+  e.size(); show(want, still); at = want; e.draw(calm ? 7 : 0, { steam: want ? 0 : heat, shade: 1, t: spot, move: [0, 0] }); stage.classList.add('live');
   addEventListener('resize', () => e.size());
   new IntersectionObserver(([x]) => { const was = run; run = x.isIntersecting; if (run && !was) requestAnimationFrame(tick); }).observe(stage.querySelector('.pin'));
   // The arrow plays the whole movement by itself; any touch or wheel takes over.
@@ -273,17 +290,18 @@ async function begin() {
     if (!run) { sound.rustle(0); pos = go(); reveal(); return; }
     const goal = go(), dt = Math.min(50, now - last || 16); last = now;
     const step = (goal - pos) * (1 - Math.exp(-dt / 110)); pos += Math.abs(goal - pos) < 0.0004 ? goal - pos : step;
-    want = Math.round(pos * (N - 1));
+    want = pic(pos);
     // nearest picture that has arrived
     let best = -1; for (const [i, m] of ready) if (m && (best < 0 || Math.abs(i - want) < Math.abs(best - want))) best = i;
-    if (best >= 0 && best !== at && (at < 0 || Math.abs(best - want) < Math.abs(at - want) || best === want)) { e.load(best, ready.get(best)); at = best; }
+    if (best >= 0 && best !== at && (at < 0 || Math.abs(best - want) < Math.abs(at - want) || best === want)) at = best;
+    const move = show(at, ready.get(at) || still);
     for (let k = 0; k < 6; k++) { const s = goal >= pos ? 1 : -1; for (const i of [want + k * s, k < 2 ? want - k * s : -1]) if (i >= 0 && i < N) open(i); }
     tidy();
     const p = cams[at].p, fast = Math.abs(step) * 1000 / dt;
     sound.rustle(p > 0.01 && p < 0.99 ? fast * 0.35 : 0);
     const cool = clamp((Date.now() - poured) / LONG); if (cool === 1 && !finished) finish();
-    if (at !== seen || now - drawn > (calm ? 250 : 31)) { drawn = now; seen = at;
-    e.draw(calm ? 7 : now / 1000, { steam: drink === 'empty' ? 0 : heat * (1 - 0.65 * cool) * (1 - ss((pos - 0.24) / 0.12)), shade: 1 - 0.75 * ss((pos - 0.8) / 0.2) });
+    if (laid !== seen || now - drawn > (calm ? 250 : 31)) { drawn = now; seen = laid;
+    e.draw(calm ? 7 : now / 1000, { steam: drink === 'empty' ? 0 : heat * (1 - 0.65 * cool) * (1 - ss((pos - 0.24) / 0.12)), shade: 1 - 0.75 * ss((pos - 0.8) / 0.2), t: spot, move: [move[0] / hand.w, move[1] / hand.h] });
     }
     reveal();
     requestAnimationFrame(tick);

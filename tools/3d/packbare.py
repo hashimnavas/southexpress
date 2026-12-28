@@ -18,7 +18,7 @@ def layer(top,base,solid):
     h,w=solid.shape;im=Image.new('RGBA',(w,h+h//2));im.paste(Image.fromarray(np.dstack([rgb.clip(0,255),al*255]).astype(np.uint8),'RGBA'),(0,0))
     half=Image.fromarray((solid*255).astype(np.uint8)).resize((w//2,h//2));z=Image.new('L',half.size);im.paste(Image.merge('RGBA',(z,z,z,half)),(0,h));return im
 def one(job):
-    kind,table=job;find=lambda n:next(iter(glob.glob(f'{SRC}/{kind}-{table}-*/{n}')),None);ids=[0,*range(48,100)];fs=[find(f'{i:03d}.webp') for i in ids]
+    kind,table=job;find=lambda n:next(iter(sorted(glob.glob(f'{SRC}/{kind}-{table}-*/{n}'))),None);ids=[0,*range(48,100)];fs=[find(f'{i:03d}.webp') for i in ids]
     if None in fs or not find('outline.png'): return f'{kind} {table}: {fs.count(None)} pictures missing, skipped'
     d=f'{OUT}/{kind}/{table}';shutil.rmtree(d,ignore_errors=True);os.makedirs(d);j=json.load(open(find('cam.json')));cams=[j['cams'][i] for i in ids];q=86;r=SOFT.get(table,0);x,y,w,h=j['b']
     while q>54 and sum(len(enc(f,q,r)) for f in fs[4::12])/len(fs[4::12])>GOAL[kind]: q-=3
