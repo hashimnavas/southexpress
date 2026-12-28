@@ -1038,5 +1038,89 @@
    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
    "credit": "Badalpradhan"
   }
+ ],
+ "thiruvananthapuram": [
+  {
+   "title": "Thiruvananthapuram 2.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Thiruvananthapuram_2.jpg/960px-Thiruvananthapuram_2.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Thiruvananthapuram_2.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Ganesh Mohan T"
+  },
+  {
+   "title": "Mettukada Jn at Thycaud Thiruvananthapuram (79403).jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Mettukada_Jn_at_Thycaud_Thiruvananthapuram_%2879403%29.jpg/960px-Mettukada_Jn_at_Thycaud_Thiruvananthapuram_%2879403%29.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Mettukada_Jn_at_Thycaud_Thiruvananthapuram_(79403).jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Manukrishnan80"
+  },
+  {
+   "title": "Central Bus Station Thiruvananthapuram (20535).jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Central_Bus_Station_Thiruvananthapuram_%2820535%29.jpg/960px-Central_Bus_Station_Thiruvananthapuram_%2820535%29.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Central_Bus_Station_Thiruvananthapuram_(20535).jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Manukrishnan80"
+  },
+  {
+   "title": "Sreevaraham Lakshmi Varaha Temple, Thiruvananthapuram (15192).jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Sreevaraham_Lakshmi_Varaha_Temple%2C_Thiruvananthapuram_%2815192%29.jpg/960px-Sreevaraham_Lakshmi_Varaha_Temple%2C_Thiruvananthapuram_%2815192%29.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Sreevaraham_Lakshmi_Varaha_Temple,_Thiruvananthapuram_(15192).jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Manukrishnan80"
+  }
+ ],
+ "srinagar": [
+  {
+   "title": "Srinagar pano.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Srinagar_pano.jpg/960px-Srinagar_pano.jpg",
+   "w": 960,
+   "h": 433,
+   "page": "https://commons.wikimedia.org/wiki/File:Srinagar_pano.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "credit": "KennyOMG"
+  },
+  {
+   "title": "Srinagar Handicrafts 606.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Srinagar_Handicrafts_606.jpg/960px-Srinagar_Handicrafts_606.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Srinagar_Handicrafts_606.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Bright-210"
+  },
+  {
+   "title": "Srinagar Handicrafts 605.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Srinagar_Handicrafts_605.jpg/960px-Srinagar_Handicrafts_605.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Srinagar_Handicrafts_605.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Bright-210"
+  },
+  {
+   "title": "Srinagar (84139).jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Srinagar_%2884139%29.jpg/960px-Srinagar_%2884139%29.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Srinagar_(84139).jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Gannu03"
+  }
  ]
 }
