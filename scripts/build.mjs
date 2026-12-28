@@ -26,7 +26,6 @@ const content = process.env.CONTENT_DIR || join(ROOT, 'content');
 let posts = [
   ...loadFolder(join(content, 'posts')).map((p) => ({ ...p, path: `/news/${p.slug}/` })),
   ...loadOwnPosts(join(content, 'my-posts')).map((p) => ({ ...p, path: `/news/${p.slug}/` })),
-  ...loadFolder(join(content, 'legacy')).map((p) => ({ ...p, path: `/${preview ? p.id : p.legacySlug}/` })),
 ].filter((p) => Date.parse(p.date) <= now.getTime() + 6e5 && sectionName[p.section])
   .sort((a, b) => b.date.localeCompare(a.date));
 
@@ -115,14 +114,17 @@ const gdelt = '<p class="note">തലക്കെട്ടുകൾ അതത്
 
 const blocks = c.sections.map((s) => ({ s, list: fresh(posts.filter((p) => p.section === s.id), 7) })).filter((b) => b.list.length);
 const words = (p) => ((p.brief || !p.body.length ? p.summary : p.body.join(' ')) || p.summary).replace(/(^|\s)[#*]+|[#*]+(?=\s|$)/g, '$1').trim();
+// A stand-in photo for a section or district appears once on a page, not beside itself.
+const once = () => { const seen = new Set(); return (p) => { const i = picture(p); if (!i || p.image || p.photo) return i; if (seen.has(i.src)) return null; seen.add(i.src); return i; }; };
+const onPage = once(), onPaper = once();
 // A story printed on the page. Long ones continue on their own page.
 const piece = (p, { h = 3, photo = true, room = 330, cls = '', first = false } = {}) => {
-  const all = words(p), i = photo && picture(p), more = all.length > room + 60;
+  const all = words(p), i = photo && onPage(p), more = all.length > room + 60;
   return `<article class="piece ${cls}"><p class="meta"><a href="${labelPath(p)}">${label(p)}</a> ${time(p.date)}</p><h${h}><a href="${p.path}">${esc(p.title)}</a></h${h}>${i ? `<figure><a href="${p.path}" tabindex="-1" aria-hidden="true">${img(p, !first)}</a>${i.own ? '' : `<figcaption>ഫയൽ ചിത്രം: ${credit(i)}</figcaption>`}</figure>` : ''}<p class="body">${esc(more ? clip(all, room) : all)}${more ? ` <a class="more" href="${p.path}">തുടർന്ന് വായിക്കാം</a>` : ''}</p></article>`;
 };
-const print = (p, n) => ({ t: p.title, s: clip(words(p), n), l: label(p), i: picture(p)?.src });
+const print = (p, n) => ({ t: p.title, s: clip(words(p), n), l: label(p), i: onPaper(p)?.src });
 const [a1, a2, a3, a4, a5, ...inner] = lead;
-const spare = [...inner, ...blocks.flatMap((b) => b.list)].sort((a, b) => !picture(a) - !picture(b));
+const spare = [...inner, ...blocks.flatMap((b) => b.list)].sort((a, b) => !(a.photo || a.image) - !(b.photo || b.image));
 const proof = { day: gregorian(now), era: `കൊല്ലവർഷം ${kollavarsham(now).text}`, one: [a1, a2, a3, a4, a5].filter(Boolean).map((p) => print(p, 420)), two: spare.slice(0, 8).map((p) => print(p, 560)), three: spare.slice(8, 16).map((p) => print(p, 560)) };
 const home = lead.length ? `<section class="desk" aria-label="മേശപ്പുറത്തെ പത്രം"><div class="pin"><picture><source media="(max-aspect-ratio: 95/100)" srcset="/table/tall/still.jpg"><img src="/table/wide/still.jpg" alt="മരമേശയിൽ ആവി പറക്കുന്ന ചായയും ഇന്നത്തെ സൗത്ത് എക്സ്പ്രസ്സ് പത്രവും" fetchpriority="high"></picture><canvas aria-hidden="true"></canvas>
 ${worldTick()}
@@ -189,12 +191,11 @@ if (!preview) {
   save('/news-sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">${posts.filter((p) => now - Date.parse(p.date) < 1728e5).map((p) => `<url><loc>${c.url}${encodeURI(p.path)}</loc><news:news><news:publication><news:name>${xml(c.nameEn)}</news:name><news:language>ml</news:language></news:publication><news:publication_date>${p.date}</news:publication_date><news:title>${xml(p.title)}</news:title></news:news></url>`).join('')}</urlset>`);
   save('/robots.txt', `User-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: ${c.url}/sitemap.xml\nSitemap: ${c.url}/news-sitemap.xml\n`);
   const old = { kerala: 'kerala', 'ആരോഗ്യം': 'health', 'ജില്ലാ-വാർത്തകൾ': 'districts', 'തൊഴിൽ-വാർത്തകൾ': 'jobs', 'പൊതു-വാർത്തകൾ': 'kerala', 'മന്ത്രിസഭാ-തീരുമാനങ്ങൾ': 'kerala', 'വിദ്യഭ്യാസം': 'education', 'സർക്കാർ-ഉത്തരവുകൾ': 'kerala', 'സാംസ്കാരികം': 'culture' };
-  save('/_redirects', [...Object.entries(old).map(([a, b]) => `/category/${encodeURI(a)}/* /${b}/ 301`), ...pages.filter((p) => p.old).map((p) => `/${encodeURI(p.old)}/ /${p.slug}/ 301`), '/live/ / 302', '/feed/ /feed.xml 301', '/wp-sitemap.xml /sitemap.xml 301'].join('\n') + '\n');
-  save('/_headers', `/*\n  X-Content-Type-Options: nosniff\n${c.testing ? '  X-Robots-Tag: noindex\n' : ''}  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; media-src 'self'; form-action 'self'; frame-ancestors 'none'\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/legacy/*\n  Cache-Control: public, max-age=2592000\n/table/*\n  Cache-Control: public, max-age=604800\n`);
+  save('/_redirects', [...Object.entries(old).map(([a, b]) => `/category/${encodeURI(a)}/* /${b}/ 301`), ...pages.filter((p) => p.old).map((p) => `/${encodeURI(p.old)}/ /${p.slug}/ 301`), ...readJson(join(content, 'old-links.json'), []).map((x) => `/${encodeURI(x)}/ / 301`), '/live/ / 302', '/feed/ /feed.xml 301', '/wp-sitemap.xml /sitemap.xml 301'].join('\n') + '\n');
+  save('/_headers', `/*\n  X-Content-Type-Options: nosniff\n${c.testing ? '  X-Robots-Tag: noindex\n' : ''}  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; media-src 'self'; form-action 'self'; frame-ancestors 'none'\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/table/*\n  Cache-Control: public, max-age=604800\n`);
 }
 if (preview) {
   const used = new Set(posts.map((p) => picture(p)?.src));
-  for (const d of ['legacy']) if (existsSync(join(OUT, d))) for (const f of readdirSync(join(OUT, d))) if (!used.has(`/${d}/${f}`)) rmSync(join(OUT, d, f));
   rmSync(join(OUT, 'logo.png'), { force: true });
   for (const f of ['manifest.webmanifest', '404.html', 'fonts/OFL-Anek.txt', 'fonts/OFL-NotoSerif.txt', 'share.png']) rmSync(join(OUT, f), { force: true });
 }

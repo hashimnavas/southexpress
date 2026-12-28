@@ -4,11 +4,6 @@ on:
     # GitHub skips many timer slots, so there are three an hour; "due" lets one through about every two hours.
     - cron: "11,31,51 * * * *"
   workflow_dispatch:
-    inputs:
-      import_old_site:
-        description: Copy the old WordPress posts first
-        type: boolean
-        default: false
   push:
     branches: [main]
 env:
@@ -47,9 +42,6 @@ jobs:
         with:
           node-version: 22
       - run: npm test
-      - name: Copy old WordPress posts
-        if: ${{ inputs.import_old_site }}
-        run: npm run import
       - name: Collect news
         if: ${{ github.event_name != 'push' }}
         continue-on-error: true

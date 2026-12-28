@@ -7,7 +7,6 @@ A Malayalam news site built as plain files. No server, no database, no packages 
 | `npm run collect` | Reads the news sources and writes new stories (needs `GEMINI_API_KEY`) |
 | `npm run build` | Builds the site into `dist/` |
 | `npm run serve` | Shows it at http://localhost:8080 |
-| `npm run import` | Copies posts from the old WordPress site |
 | `npm test` | Checks the code |
 
 GitHub runs `.github/workflows/publish.yml` about every two hours: test, collect, build, save, put online. When the free 20,000 files are nearly used up, the oldest stories leave the site by themselves; hand-written ones always stay (`maxFiles` in `config.json`).
