@@ -112,8 +112,7 @@ test('the price address answers, or says it cannot', async () => {
 
 import { hours, PLACES } from '../scripts/lib/weather.mjs';
 import { icon, read, say } from '../static/sky.js';
-import { checkQuestion, makeQuiz } from '../scripts/lib/quiz.mjs';
-import { calendarBox, quizBox } from '../scripts/lib/boxes.mjs';
+import { calendarBox } from '../scripts/lib/boxes.mjs';
 import { coming, DAYS, istDate, left, on } from '../static/days.js';
 import { loadConfig } from '../scripts/lib/store.mjs';
 
@@ -136,22 +135,6 @@ test('the calendar knows the day in India and the days to come', () => {
   assert.deepEqual([...DAYS].sort((a, b) => a[0].localeCompare(b[0])), DAYS);
   assert.match(calendarBox(new Date('2026-12-28T08:00:00Z')), /ധനു 13/);
   assert.equal(calendarBox(new Date('2028-02-01T08:00:00Z')), '');
-});
-const tale = { id: 'a1', slug: 's', title: 'ഗോവയിൽ പുതിയ പാലം', summary: 'ഗോവ സർക്കാർ 40 കോടി രൂപയുടെ പാലം തുറന്നു.', body: [] };
-const ask = { id: 'a1', q: 'പുതിയ പാലം തുറന്നത് ഏത് സംസ്ഥാനത്താണ്?', options: ['കേരളം', 'ഗോവ', 'പഞ്ചാബ്', 'അസം'], answer: 1 };
-test('a quiz question must be answered by its story', () => {
-  assert.equal(checkQuestion(ask, [tale]), null);
-  assert.equal(checkQuestion({ ...ask, answer: 0 }, [tale]), 'the answer is not in the story');
-  assert.equal(checkQuestion({ ...ask, options: ['കേരളം', 'ഗോവ', 'ഗോവ സർക്കാർ', 'അസം'] }, [tale]), 'a wrong option is in the story');
-  assert.equal(checkQuestion({ ...ask, id: 'zz' }, [tale]), 'unknown story');
-  const five = Array.from({ length: 5 }, (_, i) => ({ ...tale, id: `a${i}`, slug: `s${i}` }));
-  assert.equal(makeQuiz(five.map((p) => ({ ...ask, id: p.id })), five, '2026-12-28').questions.length, 5);
-  assert.equal(makeQuiz([ask, ask], [tale], '2026-12-28'), null);
-});
-test('an old quiz is not shown', () => {
-  const quiz = { day: '2026-12-28', questions: [{ ...ask, slug: 's' }] };
-  assert.ok(quizBox(quiz, new Date('2026-12-29T08:00:00Z')));
-  assert.equal(quizBox(quiz, new Date('2026-12-31T08:00:00Z')), '');
 });
 
 test('the live boxes do not restyle the stories', async () => {

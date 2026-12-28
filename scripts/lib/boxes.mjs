@@ -86,10 +86,11 @@ export function calendarBox(now) {
   return `<aside class="cal" aria-labelledby="cal"><h3 id="cal">ഇന്നത്തെ കലണ്ടർ</h3><div class="leafs"><div class="leaf" data-day="${today}"><p class="top"><b>${f({ month: 'long' })}</b> ${f({ year: 'numeric' })}</p><p class="num">${+today.slice(8)}</p><p class="wd">${f({ weekday: 'long' })}</p><p class="ml">${k.month} ${k.day} <small>കൊല്ലവർഷം ${k.year}</small></p><p class="hj">ഹിജ്റ ${hijri(now)}</p><p class="fest">${on(today).map((x) => x[1]).join(', ')}</p></div></div><h4>വരുന്ന വിശേഷദിനങ്ങൾ</h4><ul>${next.map((x) => `<li${x[2] ? ' class="off"' : ''}><span>${day(x[0], { day: 'numeric', month: 'short' })}</span><b>${x[1]}${x[3] ? '*' : ''}</b><em>${daysLeft(left(x[0], today))}</em></li>`).join('')}</ul><p class="note">ചുവപ്പ്: പൊതു അവധി.${next.some((x) => x[3]) ? ' * മാസപ്പിറവി അനുസരിച്ച് മാറാം.' : ''}</p></aside>`;
 }
 
-// The answers stay on the server; only the preview, which has none, carries them.
-export function quizBox(quiz, now, answers = false) {
-  if (!quiz?.questions?.length || left(istDate(now), quiz.day) > 1) return '';
-  return `<section class="sec quiz" id="quiz" aria-labelledby="qz" hidden><h2 id="qz">ഇന്നത്തെ 5 ചോദ്യങ്ങൾ</h2><div class="qbox"></div><script type="application/json" id="quizdata">${JSON.stringify(answers ? quiz : { ...quiz, questions: quiz.questions.map(({ answer, ...q }) => q) }).replace(/</g, '\\u003c')}</script></section>`;
+// The caption contest, filled in by static/caption.js.
+export function captionBox(photo) {
+  return `<section class="sec caption" id="caption" aria-labelledby="cp"><h2 id="cp">ചിരിക്കൊരു ക്യാപ്ഷൻ</h2><div class="won" hidden><img alt="ഇന്നലത്തെ ചിത്രം" loading="lazy"><div><h3>ഇന്നലത്തെ വിജയി</h3><blockquote></blockquote><p><cite dir="auto"></cite> <span class="hearts"></span></p></div></div>
+<div class="contest"><figure class="snap"><img src="${photo.src}" width="${photo.w}" height="${photo.h}" alt="ഇന്നത്തെ മത്സരചിത്രം" loading="lazy"><figcaption><a href="${esc(photo.page)}" rel="noopener">ചിത്രം: ${esc(photo.by)}, CC BY 2.0</a></figcaption></figure>
+<div><p class="soft">രസകരമായ ഒരു ക്യാപ്ഷൻ മലയാളത്തിൽ എഴുതൂ. കൂടുതൽ ♥ കിട്ടുന്നത് നാളെ ഇവിടെ വിജയിയായി വരും.</p><div class="write"></div><ol class="wall"></ol></div></div></section>`;
 }
 
 // Leaderboards, filled in by static/player.js.
@@ -99,5 +100,5 @@ export const playPage = () => `<h1 class="ptitle">കളിക്കളം</h1><
 <div class="you" role="status"><p>കളികൾ തുറക്കുന്നു…</p></div><noscript><p>കളിക്കാൻ JavaScript വേണം.</p></noscript>
 <p class="hushed"><button type="button" class="mute" hidden></button></p><div class="yard"><section class="game" id="cricket" aria-labelledby="g1"><h2 id="g1">ക്രിക്കറ്റ്<span class="pts"></span></h2><div class="ground"></div></section>
 <section class="game" id="auto" aria-labelledby="g2"><h2 id="g2">ഓട്ടോ ഓട്ടം<span class="pts"></span></h2><div class="ground"></div></section></div>
-<section class="game" id="news" aria-labelledby="g3"><h2 id="g3">വാർത്താ ക്വിസ്<span class="pts"></span></h2><p>ഇന്നത്തെ വാർത്തകളിൽ നിന്ന് 5 ചോദ്യങ്ങൾ. <a href="/#quiz">ക്വിസ് കളിക്കാം</a></p></section>
+<section class="game" id="news" aria-labelledby="g3"><h2 id="g3">ചിരിക്കൊരു ക്യാപ്ഷൻ<span class="pts"></span></h2><p>ഇന്നത്തെ ചിത്രത്തിന് രസകരമായ ക്യാപ്ഷൻ എഴുതാം: വന്നാൽ 10 പോയിന്റ്, സൈൻ ഇൻ ചെയ്തവരുടെ ഓരോ ♥-നും 5. <a href="/#caption">ചിത്രം കാണാം</a></p></section>
 <section class="game" id="ranks" aria-labelledby="g4"><h2 id="g4">ലീഡർബോർഡ്</h2>${boardBox()}</section><div class="account"></div>`;

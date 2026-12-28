@@ -42,23 +42,24 @@ The front page is a 3D scene: scrolling moves a hand that takes the tea away and
 - Cricket: India's tour articles on Wikipedia, so results come after the match, not ball by ball. The player of the match appears with the free photo from their own Wikipedia article (`scripts/lib/player.mjs`); without one, only the name is shown.
 - Weather: MET Norway (CC BY 4.0), 14 districts and 8 Gulf cities.
 - Calendar: `static/days.js` holds the holidays. **Add the 2028 list at the end of 2027**; without it the box disappears by itself.
-- Quiz: five questions a day written by Gemini from the site's own stories in `npm run collect`. A question whose answer is not word for word in its story is dropped.
 - The gold film is rendered with `tools/3d/gold.py`, `goldmask.py` and `film.py`; the stumps picture with `ball.py`.
 
 ## Games, sign-in and leaderboards
-`/play/` has cricket and an auto rickshaw run; the quiz is on the front page. Each gives up to 50 points a day; in the two games the best game of the day counts. Days change at midnight in India, weeks on Monday.
+`/play/` has cricket and an auto rickshaw run; the caption contest is on the front page. Each gives up to 50 points a day; in the two games the best game of the day counts. Days change at midnight in India, weeks on Monday.
 - `functions/api/play/` receives the requests and `play/server.mjs` does the work: every answer is checked and scored there. `play/day.mjs` holds the days and weeks, `play/names.mjs` the rules for nicknames.
 - `static/arcade/`: `rules.js` holds the rules of cricket and the auto run, `cricket.js` and `auto.js` draw them, `stage.js` runs them, `kit.js` has the sounds. The server gives each game a seed, gets the player's moves back and plays the game again with the same `rules.js`, so a made-up score is refused. The two `.webp` pictures are for the front page.
 - The database is Cloudflare D1, free plan (`southexpress-games`, named in `wrangler.toml`). It makes its own tables. When the free daily limit is used up the games pause until the next day, and nothing is billed.
 - Google sign-in lives in the Google project that also holds the Gemini key (Google Auth Platform, "Web client 1"). `googleClientId` in `config.json` is public; there is no secret. A new site address must be added there as `https://address/play/`. An empty `googleClientId` switches games and leaderboards off.
-- Stored: a fingerprint of the Google account number, nickname, points, date joined, answers of the last two weeks. No email, no real name.
+- Stored: a fingerprint of the Google account number, nickname, points, date joined, games, captions and hearts of the last two weeks. No email, no real name.
 - To remove a bad nickname, in Cloudflare open the database, Console: `UPDATE players SET nick = NULL, nick_key = NULL WHERE nick = 'the name';`
-- This repository is public, so a determined reader can look up the quiz answers. The limit of 50 points a game keeps that harmless; don't give prizes on this basis.
+- Caption contest (`play/caption.mjs`, `static/caption.js`): a photo a day from `play/photos.mjs` (add more at the end, with `static/caption/<number>.webp`; animals and things only, never people). Signed-in readers write one Malayalam caption, everybody can give hearts, and the day's best is shown the next day. A word filter and then Workers AI check each caption before it shows; if the AI cannot answer, the caption waits. Three complaints hide one. To hide one by hand, in the database Console: `UPDATE captions SET status = 3 WHERE text = 'the caption';`
+- Hearts can be given without signing in, so a determined reader can cheat. Don't give prizes on this basis.
 
 ## Credits
 - Flags: flag-icons (MIT).
 - Hands: MakeHuman data (CC0), from `ara3d-data`. Sky light: `@pmndrs/assets` (CC0).
 - Birdsong: kvgarlic, freesound.org/s/156826 (CC0), from the Blanket app.
+- Caption contest photos: Flickr photographers named in `play/photos.mjs`, CC BY 2.0, from Google's Open Images.
 - News photos: Wikimedia Commons, free licences only. Each one keeps its photographer and licence beside it and is labelled as a file photo. Real events are never pictured with generated images.
 - Fonts: Anek and Noto Serif Malayalam (OFL).
 

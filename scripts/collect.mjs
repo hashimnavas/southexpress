@@ -5,8 +5,6 @@ import { get, parsePage, readSource } from './lib/feeds.mjs';
 import { similarity } from './lib/text.mjs';
 import { BRIEF_RULES, briefPrompt, briefSchema, checkBrief, dedupe, readHeadlines, toBrief } from './lib/headlines.mjs';
 import { createWriter, QuotaError, withNewModels } from './lib/writer.mjs';
-import { makeQuiz, QUIZ_RULES, quizPrompt, quizShape } from './lib/quiz.mjs';
-import { istDate } from '../static/days.js';
 import { findPhoto } from './lib/photos.mjs';
 import { loadConfig, loadFolder, readJson, ROOT, writeJson } from './lib/store.mjs';
 
@@ -135,18 +133,6 @@ for (const item of queue) {
   known.push(item.title);
   mark(true);
   written++;
-}
-
-// One quiz a day, from the stories of the last two days.
-const quizPath = join(ROOT, 'content/quiz.json');
-if (writer && !dry && readJson(quizPath, {}).day !== istDate(new Date(now))) {
-  try {
-    const about = loadFolder(join(ROOT, 'content/posts')).filter((p) => now - Date.parse(p.date) < 2 * 864e5).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 40);
-    const { answer } = about.length < 8 ? {} : await writer.request({ rules: QUIZ_RULES, think: 'low', shape: quizShape, prompt: quizPrompt(about) }, (a) => (makeQuiz(a, about, '') ? null : 'fewer than 5 good questions; copy each right option exactly from its item, and keep the wrong ones out of it'));
-    const quiz = makeQuiz(answer, about, istDate(new Date(now)), console.log);
-    if (quiz) writeJson(quizPath, quiz);
-    console.log(quiz ? 'quiz: 5 questions' : 'quiz: not enough good questions, the old one stays');
-  } catch (e) { console.log(`quiz: ${e.message}`); }
 }
 
 for (const [k, v] of Object.entries(state.seen)) if (now - Date.parse(v.at) > 45 * 864e5) delete state.seen[k];

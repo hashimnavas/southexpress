@@ -1,14 +1,14 @@
 // The games' address. The work is in play/server.mjs.
-import quiz from '../../../content/quiz.json';
 import config from '../../../config.json';
 import { play } from '../../../play/server.mjs';
 export async function onRequest({ request, env, waitUntil }) {
-  const board = request.method === 'GET' && new URL(request.url).pathname === '/api/play/board';
-  const key = board && new Request(new URL('/api/play/board', request.url));
+  // The lists are the same for everybody, so one answer serves many readers.
+  const { pathname } = new URL(request.url), board = request.method === 'GET' && /^\/api\/play\/(board|caption)$/.test(pathname);
+  const key = board && new Request(new URL(pathname, request.url));
   try {
     const kept = board && await caches.default.match(key);
     if (kept) return kept;
-    const r = await play(request, env, { quiz, clientId: config.googleClientId, later: (p) => waitUntil(p.catch(() => {})) });
+    const r = await play(request, env, { clientId: config.googleClientId, later: (p) => waitUntil(p.catch(() => {})) });
     if (board && r.ok) waitUntil(caches.default.put(key, r.clone()));
     return r;
   } catch (e) {

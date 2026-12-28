@@ -44,7 +44,7 @@ function show() {
 async function know() {
   const r = await api('me');
   if (r.error) { you.replaceChildren(make('p', '', sorry(r.error))); return false; }
-  me = r; show(); pts('cricket', me.games.cricket); pts('auto', me.games.auto); pts('news', me.games.quiz);
+  me = r; show(); pts('cricket', me.games.cricket); pts('auto', me.games.auto); pts('news', me.games.caption);
   return true;
 }
 const after = async () => { await know(); ranks(); };

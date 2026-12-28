@@ -2,7 +2,8 @@
 import { arrow, change, GULF, LANDS, metals, moved, sane, send, toRupees, yesterday } from './rates.js';
 import { icon, paint, read, say } from './sky.js';
 import { coming, daysLeft, istDate, left, on } from './days.js';
-import { api, board, signInLink } from './player.js';
+import { board } from './player.js';
+import { captions } from './caption.js';
 import { hijri, kollavarsham } from './calendar.js';
 const all = (s, e = document) => [...e.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,7 +49,7 @@ const watch = new IntersectionObserver((list) => {
     all('[data-count]', e.target).forEach(count);
   }
 }, { threshold: 0.25 });
-all('.gold,.board,.cricket,.cal,.quiz').forEach((b) => watch.observe(b));
+all('.gold,.board,.cricket,.cal').forEach((b) => watch.observe(b));
 
 // One line of the board turns again now and then.
 const lines = all('.board .flaps');
@@ -155,69 +156,6 @@ const arena = document.querySelector('.arena');
 const ranks = arena && board(arena);
 if (ranks) new IntersectionObserver((list, o) => { if (list.some((e) => e.isIntersecting)) { o.disconnect(); ranks(); } }, { rootMargin: '600px' }).observe(arena);
 
-// The daily quiz. Days in a row stay in this browser.
-const qz = document.querySelector('.quiz');
-if (qz) {
-  const { day, questions } = JSON.parse(document.querySelector('#quizdata').textContent), box = qz.querySelector('.qbox');
-  let past; try { past = JSON.parse(saved.get('quiz')) || {}; } catch { past = {}; }
-  let at = 0, right = 0;
-  const link = (slug) => { const a = make('a', 'more', 'വാർത്ത വായിക്കാം'); a.href = `${root}news/${slug}/`; return a; };
-  const end = () => {
-    const marks = make('p', 'marks'); marks.setAttribute('aria-hidden', 'true');
-    past.answers.forEach((ok, i) => { const s = make('i', ok ? 'ok' : 'no', ok ? '✓' : '✗'); s.style.animationDelay = `${i * 0.15}s`; marks.append(s); });
-    const share = make('a', 'wa', 'WhatsApp-ൽ സുഹൃത്തുക്കളെ വെല്ലുവിളിക്കാം');
-    share.href = `https://wa.me/?text=${encodeURIComponent(`ഇന്നത്തെ സൗത്ത് എക്സ്പ്രസ്സ് ക്വിസിൽ എനിക്ക് 5-ൽ ${past.score}! ${past.answers.map((ok) => (ok ? '🟩' : '🟥')).join('')}\nനിങ്ങൾക്ക് എത്ര കിട്ടും?\n${location.origin}/#quiz`)}`; share.rel = 'noopener';
-    const words = ['നാളെ വീണ്ടും നോക്കാം!', 'തുടക്കം നന്നായി!', 'കൊള്ളാം!', 'നന്നായി!', 'ഗംഭീരം!', 'തകർത്തു! മുഴുവൻ ശരി!'][past.score];
-    const out = make('div', 'end'); out.append(make('p', 'big', `5-ൽ ${past.score}`), make('p', 'say', words), marks);
-    if (past.row > 1) out.append(make('p', 'row', `തുടർച്ചയായി ${past.row} ദിവസം 🔥`));
-    out.append(share, make('p', 'later', 'നാളെ പുതിയ 5 ചോദ്യങ്ങൾ.'));
-    if (past.join && document.querySelector('.arena')) out.append(make('p', 'join', `${past.score * 10} പോയിന്റ് ലീഡർബോർഡിൽ ചേർക്കണോ?`), signInLink());
-    if (past.score >= 4 && !calm) for (let i = 0; i < 36; i++) { const c = make('i', 'bit'); c.style.cssText = `left:${Math.random() * 100}%;background:${['#a80d23', '#d9a627', '#0b6237', '#2f7fc9'][i % 4]};animation-delay:${Math.random() * 0.8}s;--x:${Math.random() * 120 - 60}px`; out.append(c); }
-    box.replaceChildren(out);
-  };
-  const ask = (focus) => {
-    const x = questions[at], card = make('div', 'q'), h = make('h3', '', x.q), list = make('div', 'opts'), told = make('p', 'told');
-    told.setAttribute('role', 'status'); h.tabIndex = -1;
-    const dots = make('p', 'dots', `${at + 1} / ${questions.length}`);
-    const next = () => {
-      at++;
-      if (at < questions.length) return ask(true);
-      const before = new Date(Date.parse(day) - 864e5).toISOString().slice(0, 10);
-      past = { day, score: right, answers: past.answers, join: past.join, row: past.day === before ? (past.row || 1) + 1 : 1 };
-      saved.set('quiz', JSON.stringify(past)); end();
-      if (ranks) ranks();
-    };
-    x.options.forEach((o, i) => {
-      const b = make('button', '', o); b.type = 'button';
-      b.addEventListener('click', async () => {
-        const buttons = all('button', list);
-        buttons.forEach((n) => { n.disabled = true; }); b.classList.add('wait');
-        // The server knows the answer. The preview has no server and carries its own.
-        const r = x.answer === undefined ? await api('quiz', { day, i: at, choice: i }) : { right: x.answer };
-        b.classList.remove('wait');
-        if (r.given) { // Already begun in another window: go on from there.
-          past.answers = r.given.map((g) => g.choice === g.right); right = past.answers.filter(Boolean).length; at = r.given.length - 1;
-          return next();
-        }
-        if (r.right === undefined) {
-          if (r.error === 'day') { told.textContent = 'പുതിയ ക്വിസ് വന്നു. പേജ് വീണ്ടും തുറക്കൂ.'; return; }
-          buttons.forEach((n) => { n.disabled = false; });
-          told.textContent = 'ഉത്തരം അയക്കാനായില്ല. വീണ്ടും അമർത്തി നോക്കൂ.'; return;
-        }
-        const ok = i === r.right;
-        buttons[r.right].classList.add('ok');
-        if (!ok) b.classList.add('no'); else right++;
-        (past.answers = at ? past.answers : []).push(ok);
-        past.join = r.member === false;
-        const go = make('button', 'nextq', at + 1 < questions.length ? 'അടുത്ത ചോദ്യം' : 'എന്റെ സ്കോർ കാണാം'); go.type = 'button';
-        go.addEventListener('click', next);
-        told.replaceChildren(make('b', '', ok ? 'ശരിയുത്തരം! ' : 'തെറ്റി. '), link(x.slug)); told.after(go); go.focus({ preventScroll: true });
-      });
-      list.append(b);
-    });
-    card.append(dots, h, list, told); box.replaceChildren(card);
-    if (focus) h.focus({ preventScroll: true });
-  };
-  qz.hidden = false;
-  if (past.day === day && past.answers) end(); else ask();
-}
+// The caption contest too.
+const contest = document.querySelector('.caption');
+if (contest) new IntersectionObserver((list, o) => { if (list.some((e) => e.isIntersecting)) { o.disconnect(); captions(contest); } }, { rootMargin: '600px' }).observe(contest);

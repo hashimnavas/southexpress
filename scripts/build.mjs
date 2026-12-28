@@ -5,8 +5,10 @@ import { clip, esc, safeUrl, similarity, wholeVowels } from './lib/text.mjs';
 import { keepWithin, loadConfig, loadFolder, loadOwnPosts, readJson, ROOT } from './lib/store.mjs';
 import { stockFor } from './lib/photos.mjs';
 import fixedPages from './lib/pages.mjs';
+import { photoOf } from '../play/caption.mjs';
+import { istDay } from '../play/day.mjs';
 import { gregorian, hijri, kollavarsham } from '../static/calendar.js';
-import { calendarBox, cricketBox, goldBox, gamesBox, moneyBoard, playPage, quizBox, weatherBox } from './lib/boxes.mjs';
+import { calendarBox, cricketBox, goldBox, gamesBox, moneyBoard, playPage, captionBox, weatherBox } from './lib/boxes.mjs';
 
 const preview = process.argv.includes('--preview');
 const c = loadConfig();
@@ -147,7 +149,7 @@ const proof = { day: gregorian(now), era: `കൊല്ലവർഷം ${kollava
 const market = readJson(join(content, 'market.json'), null), game = readJson(join(content, 'cricket.json'), null);
 const gold = market ? goldBox(market, stamp) : '', money = market ? moneyBoard(market, stamp) : '', cricket = game ? cricketBox(game, now) : '';
 const sky = readJson(join(content, 'weather.json'), null);
-const weather = sky && now - Date.parse(sky.at) < 30 * 36e5 ? weatherBox(sky) : '', calendar = calendarBox(now), quiz = quizBox(readJson(join(content, 'quiz.json'), null), now, preview);
+const weather = sky && now - Date.parse(sky.at) < 30 * 36e5 ? weatherBox(sky) : '', calendar = calendarBox(now), contest = arena ? captionBox(photoOf(istDay(now.getTime()))) : '';
 if (weather) save('/weather.json', JSON.stringify(sky.places));
 const longest = blocks.find((b) => b.s.id === 'kerala' && b.list.length > 2) || blocks.find((b) => b.list.length > 4) || blocks[0];
 const short = blocks.find((b) => b !== longest && b.list.length === 2) || blocks.find((b) => b !== longest && b.list.length === 1) || blocks.find((b) => b !== longest && b.s.id === 'sports') || blocks.at(-1);
@@ -164,10 +166,10 @@ const home = lead.length ? `<section class="desk" aria-label="മേശപ്പ
 ${worldTick()}
 <a class="cue" href="#main"><span>പത്രം തുറക്കാൻ താഴേക്ക് നീക്കുക</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
 <main id="main" class="broad"><header class="plate"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p><h1><img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347"></h1>
-<nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${arena ? '<a class="toplay" href="/play/">കളികൾ</a>' : ''}${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}${quiz ? '<a href="#quiz">ക്വിസ്</a>' : ''}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
+<nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${arena ? '<a class="toplay" href="/play/">കളികൾ</a>' : ''}${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}${contest ? '<a href="#caption">ക്യാപ്ഷൻ മത്സരം</a>' : ''}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
 <section class="front" aria-label="പ്രധാന വാർത്തകൾ">${lead.map((p, i) => piece(p, { h: 2, cls: i ? 'side' : 'lead', room: i ? 260 : 700, first: !i })).join('')}${gold}</section>
 ${blocks.map((b) => ({ ...b, items: withBox(b, b.list.map((p, i) => piece(p, { cls: i ? '' : 'big', photo: i < 4, room: i ? 280 : 620 }))) })).map(({ s, list, items }) => `<section class="sec" id="${s.id}" aria-labelledby="s-${s.id}"><h2 id="s-${s.id}">${s.name}<a href="/${s.id}/">എല്ലാ വാർത്തകളും</a></h2><div class="cols n${items.length > list.length && list.length < 3 ? 2 : Math.min(items.length, 4)}">${items.join('')}</div></section>`).join('')}
-${quiz}
+${contest}
 ${arena ? gamesBox() : ''}
 ${headlines.length ? `<section class="sec" id="others" aria-labelledby="el"><h2 id="el">മറ്റു മാധ്യമങ്ങളിൽ<a href="/headlines/">എല്ലാം കാണാം</a></h2><div class="else"><ul>${headlines.slice(0, 24).map(headline).join('')}</ul>${gdelt}</div></section>` : ''}
 <section class="sec mydist" aria-labelledby="md"><h2 id="md">നിങ്ങളുടെ ജില്ല</h2><div class="dl">${c.districts.map((d) => `<a href="/districts/${d.id}/" data-d="${d.id}">${d.name}</a>`).join('')}</div></section>
@@ -215,7 +217,7 @@ ${related.length ? `<aside class="rel" aria-labelledby="rl"><h2 id="rl">കൂ�
 // Fixed pages, search, 404
 const link = (s) => esc(s).replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}" rel="noopener">${u}</a>`).replace(c.email, `<a href="mailto:${c.email}">${c.email}</a>`);
 for (const p of pages) save(`/${p.slug}/`, layout({ title: p.title, path: `/${p.slug}/`, description: p.body[0], body: `<article class="story fixed"><h1>${p.title}</h1><div class="text">${p.body.map((x) => x.startsWith('## ') ? `<h2>${esc(x.slice(3))}</h2>` : `<p>${link(x)}</p>`).join('')}</div></article>` }));
-if (arena) save('/play/', layout({ title: 'കളിക്കളം', path: '/play/', active: 'play', description: 'ക്രിക്കറ്റ്, ഓട്ടോ ഓട്ടം, വാർത്താ ക്വിസ്: ലീഡർബോർഡ് സഹിതം മലയാളം കളികൾ.', script: '/play.js', body: playPage() }));
+if (arena) save('/play/', layout({ title: 'കളിക്കളം', path: '/play/', active: 'play', description: 'ക്രിക്കറ്റ്, ഓട്ടോ ഓട്ടം, ക്യാപ്ഷൻ മത്സരം: ലീഡർബോർഡ് സഹിതം മലയാളം കളികൾ.', script: '/play.js', body: playPage() }));
 save('/search/', layout({ title: 'തിരയുക', path: '/search/', noindex: true, body: '<h1 class="ptitle">തിരയുക</h1><p id="found" role="status">മുകളിലെ കള്ളിയിൽ ഒരു വാക്ക് എഴുതൂ.</p><div id="results" class="list"></div>' }));
 save('/404.html', layout({ title: 'പേജ് കണ്ടെത്താനായില്ല', path: '/404.html', noindex: true, body: `<h1 class="ptitle">പേജ് കണ്ടെത്താനായില്ല</h1><p>ലിങ്ക് മാറിയിരിക്കാം. <a href="/">പുതിയ വാർത്തകൾ കാണാം</a>.</p>` }));
 save('/search.json', JSON.stringify(posts.slice(0, 3000).map((p) => [p.title, preview ? `${p.path.slice(1)}index.html` : p.path, label(p), p.date])));

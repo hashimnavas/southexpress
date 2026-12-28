@@ -1,5 +1,6 @@
 // Nicknames are public, so they are short, readable, and not somebody official.
-const NO = ['admin', 'moderator', 'southexpress', 'official', 'google', 'സൗത്ത്എക്സ്പ്രസ്', 'fuck', 'shit', 'bitch', 'cunt', 'dick', 'porn', 'rape', 'nigg', 'whore', 'slut', 'asshole', 'penis', 'vagina', 'hitler', 'nazi', 'myr', 'maire', 'thendi', 'patti', 'poori', 'thayoli', 'kunna', 'pooru', 'pundachi', 'മൈര', 'മൈര്', 'തെണ്ടി', 'പട്ടി', 'പൂറ', 'തായോളി', 'കുണ്ണ', 'പുണ്ടച്ചി', 'കൂത്തിച്ചി', 'വേശ്യ'];
+export const VULGAR = ['fuck', 'shit', 'bitch', 'cunt', 'dick', 'porn', 'rape', 'nigg', 'whore', 'slut', 'asshole', 'penis', 'vagina', 'hitler', 'nazi', 'thayoli', 'kunna', 'pooru', 'pundachi', 'മൈര', 'മൈര്', 'പൂറ', 'തായോളി', 'കുണ്ണ', 'പുണ്ടച്ചി', 'കൂത്തിച്ചി', 'വേശ്യ'];
+const NO = [...VULGAR, 'admin', 'moderator', 'southexpress', 'official', 'google', 'സൗത്ത്എക്സ്പ്രസ്', 'myr', 'maire', 'thendi', 'patti', 'poori', 'തെണ്ടി', 'പട്ടി'];
 const LOOK = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', $: 's', '@': 'a' };
 export const keyOf = (n) => n.normalize('NFKC').toLowerCase().replace(/[\u200c\u200d\s._-]/g, '');
 export function checkName(raw) {
