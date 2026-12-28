@@ -1,5 +1,6 @@
 // Players, scores and leaderboards. Every point is worked out here, never in the browser.
-import { addDays, istDay, solved, sudokuOf, weekStart, wordsOf } from './day.mjs';
+import { autoReplay, cricketReplay } from '../static/arcade/rules.js';
+import { addDays, istDay, weekStart } from './day.mjs';
 import { checkToken, signInUrl } from './google.mjs';
 import { checkName } from './names.mjs';
 
@@ -17,7 +18,6 @@ export const SCHEMA = [
 ];
 const ready = new WeakSet();
 const MEMBER = 90 * 864e5, GUEST = 2 * 864e5;
-export const LIMITS = { quiz: 50, words: 50, sudoku: 50 };
 
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 const random = () => hex(crypto.getRandomValues(new Uint8Array(24)));
@@ -26,8 +26,9 @@ const reply = (body, status = 200, headers = {}) => Response.json(body, { status
 const cookies = (q) => Object.fromEntries((q.headers.get('cookie') || '').split(/;\s*/).filter(Boolean).map((c) => { const i = c.indexOf('='); return [c.slice(0, i), c.slice(i + 1)]; }));
 const cookie = (name, value, age) => `__Host-${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.floor(age / 1000)}`;
 
-export const wordPoints = (wrong) => Math.max(4, 10 - 2 * wrong);
-export const sudokuPoints = (ms, wrong) => Math.max(20, 50 - Math.max(0, Math.ceil((ms - 12e4) / 3e4)) * 2 - wrong * 5);
+// The best game of the day counts, up to 50 points: 100 runs, or 1000 on the road.
+export const ARCADE = { cricket: { replay: cricketReplay, points: (n) => Math.min(50, Math.floor(n / 2)) }, auto: { replay: autoReplay, points: (n) => Math.min(50, Math.floor(n / 20)) } };
+const seedOf = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 2;
 
 export async function play(request, env, { quiz, clientId, now = Date.now(), get = fetch, later = () => {} }) {
   const url = new URL(request.url), what = url.pathname.replace(/^\/api\/play\/?/, '').replace(/\/$/, ''), post = request.method === 'POST';
@@ -38,7 +39,7 @@ export async function play(request, env, { quiz, clientId, now = Date.now(), get
     // Only our own pages may write.
     if (request.headers.get('origin') !== url.origin || !/^application\/json/.test(request.headers.get('content-type') || '')) return reply({ error: 'origin' }, 403);
     const text = await request.text();
-    if (text.length > 6000) return reply({ error: 'size' }, 413);
+    if (text.length > 30000) return reply({ error: 'size' }, 413);
     try { body = JSON.parse(text); } catch { return reply({ error: 'json' }, 400); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply({ error: 'json' }, 400);
   }
@@ -97,8 +98,6 @@ export async function play(request, env, { quiz, clientId, now = Date.now(), get
     if (points !== (old?.points || 0)) list.push(addUp(id), db.prepare('DELETE FROM plays WHERE player = ? AND day < ?').bind(id, addDays(today, -14)));
     return (await db.batch(list))[0].meta.changes === 1;
   };
-  const wordView = (state) => wordsOf(today).map((w, i) => { const [wrong = 0, end = 0] = state?.[i] || []; return { clue: w.clue, tiles: w.tiles, wrong, end, ...(end ? { word: w.parts.join('') } : {}) }; });
-  const sudokuView = (s, points) => (s ? { grid: sudokuOf(today).grid, ms: (s.end || now) - s.start, wrong: s.wrong, done: !!s.end, points } : { grid: null });
 
   if (what === 'quiz' && post) {
     const { i, choice, day } = body, list = quiz?.questions || [];
@@ -160,9 +159,9 @@ export async function play(request, env, { quiz, clientId, now = Date.now(), get
 
   if (what === 'me' && !post) {
     const p = await who();
-    if (!p) return reply({ member: false, games: {}, sudoku: sudokuView(null) });
+    if (!p) return reply({ member: false, games: {} });
     const plays = (await db.prepare('SELECT game, state, points FROM plays WHERE player = ? AND day = ?').bind(p.id, today).all()).results;
-    const of = (g) => plays.find((x) => x.game === g), state = (g) => { const x = of(g); return x && JSON.parse(x.state); };
+    const quizzed = plays.find((x) => x.game === 'quiz');
     const points = { day: p.day === today ? p.day_points : 0, week: p.week === week ? p.week_points : 0, all: p.total };
     const place = {};
     if (p.sub && p.nick) {
@@ -170,40 +169,23 @@ export async function play(request, env, { quiz, clientId, now = Date.now(), get
       const r = await db.batch([over('day = ? AND', 'day_points', points.day, today), over('week = ? AND', 'week_points', points.week, week), over('', 'total', points.all)]);
       ['day', 'week', 'all'].forEach((k, i) => { if (points[k]) place[k] = r[i].results[0].n + 1; });
     }
-    const q = quiz?.day === today && state('quiz');
-    return reply({ member: !!p.sub, nick: p.nick, points, place, games: Object.fromEntries(plays.map((x) => [x.game, x.points])), quiz: q ? q.length : 0, words: state('words') ? wordView(state('words')) : null, sudoku: sudokuView(state('sudoku'), of('sudoku')?.points) });
+    const q = quiz?.day === today && quizzed && JSON.parse(quizzed.state);
+    return reply({ member: !!p.sub, nick: p.nick, points, place, games: Object.fromEntries(plays.map((x) => [x.game, x.points])), quiz: q ? q.length : 0 });
   }
-  if (what === 'words' && !post) { const p = await who(); return reply({ day: today, words: wordView(p && (await load(p.id, 'words'))?.state) }); }
   if (!post) return reply({ error: 'unknown' }, 404);
 
-  if (what === 'words') {
-    const { i, order, skip, day } = body, w = wordsOf(today)[i];
-    if (day !== today) return reply({ error: 'day' }, 409);
-    if (!Number.isInteger(i) || !w || (!skip && (!Array.isArray(order) || order.length !== w.tiles.length || new Set(order).size !== order.length || !order.every((k) => Number.isInteger(k) && k >= 0 && k < order.length)))) return reply({ error: 'answer' }, 400);
-    const extra = {}, p = await someone(extra), old = await load(p.id, 'words'), state = old ? old.state.map((x) => [...x]) : [];
-    while (state.length < 5) state.push([0, 0]);
-    if (state[i][1]) return reply({ error: 'done', words: wordView(state) }, 409, extra);
-    if (skip) state[i][1] = 2;
-    else if (order.map((k) => w.tiles[k]).join('') === w.parts.join('')) state[i][1] = 1;
-    else state[i][0]++;
-    const points = state.reduce((n, [wrong, end]) => n + (end === 1 ? wordPoints(wrong) : 0), 0);
-    if (!await save(p.id, 'words', old, state, points)) return reply({ error: 'again' }, 409, extra);
-    return reply({ words: wordView(state), points, member: !!p.sub }, 200, extra);
-  }
-  if (what === 'sudoku') {
-    const extra = {}, p = await someone(extra), old = await load(p.id, 'sudoku');
-    if (!old) {
-      if (body.cells) return reply({ error: 'day' }, 409, extra);
-      const state = { start: now, wrong: 0 };
-      await save(p.id, 'sudoku', null, state, 0);
-      return reply({ day: today, ...sudokuView(state, 0) }, 200, extra);
-    }
-    if (!body.cells || old.state.end) return reply({ day: today, ...sudokuView(old.state, old.points) });
-    if (body.day !== today) return reply({ error: 'day' }, 409);
-    const ok = solved(today, body.cells), state = ok ? { ...old.state, end: now } : { ...old.state, wrong: old.state.wrong + 1 };
-    const points = ok ? sudokuPoints(now - state.start, state.wrong) : 0;
-    if (!await save(p.id, 'sudoku', old, state, points)) return reply({ error: 'again' }, 409);
-    return reply({ ok, day: today, ...sudokuView(state, points), member: !!p.sub });
+  // Every game gets a fresh seed from here. Its moves come back, and are played again to find the score.
+  if (Object.hasOwn(ARCADE, what)) {
+    const extra = {}, p = await someone(extra), old = await load(p.id, what), next = { seed: seedOf(), at: now, best: old?.state.best || 0 };
+    if (body.moves === undefined) return await save(p.id, what, old, next, old?.points || 0) ? reply({ seed: next.seed }, 200, extra) : reply({ error: 'again' }, 409, extra);
+    if (!old || body.seed !== old.state.seed) return reply({ error: 'day' }, 409, extra);
+    const r = ARCADE[what].replay(old.state.seed, body.moves);
+    // Nobody finishes sooner than the game itself takes; three seconds are for clocks that differ.
+    if (!r || r.steps * 1000 / 60 > now - old.state.at + 3000) return reply({ error: 'answer' }, 400, extra);
+    next.best = Math.max(next.best, r.score);
+    const points = Math.max(old.points, ARCADE[what].points(r.score));
+    if (!await save(p.id, what, old, next, points)) return reply({ error: 'again' }, 409, extra);
+    return reply({ seed: next.seed, score: r.score, best: next.best, points, more: points > old.points, member: !!p.sub }, 200, extra);
   }
 
   const p = await who();

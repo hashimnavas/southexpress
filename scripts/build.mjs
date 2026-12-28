@@ -215,7 +215,7 @@ ${related.length ? `<aside class="rel" aria-labelledby="rl"><h2 id="rl">കൂ�
 // Fixed pages, search, 404
 const link = (s) => esc(s).replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}" rel="noopener">${u}</a>`).replace(c.email, `<a href="mailto:${c.email}">${c.email}</a>`);
 for (const p of pages) save(`/${p.slug}/`, layout({ title: p.title, path: `/${p.slug}/`, description: p.body[0], body: `<article class="story fixed"><h1>${p.title}</h1><div class="text">${p.body.map((x) => x.startsWith('## ') ? `<h2>${esc(x.slice(3))}</h2>` : `<p>${link(x)}</p>`).join('')}</div></article>` }));
-if (arena) save('/play/', layout({ title: 'കളിക്കളം', path: '/play/', active: 'play', description: 'മലയാളം അക്ഷരക്കളി, സുഡോകു, വാർത്താ ക്വിസ്: ദിവസവും പുതിയത്, ലീഡർബോർഡ് സഹിതം.', script: '/play.js', body: playPage() }));
+if (arena) save('/play/', layout({ title: 'കളിക്കളം', path: '/play/', active: 'play', description: 'ക്രിക്കറ്റ്, ഓട്ടോ ഓട്ടം, വാർത്താ ക്വിസ്: ലീഡർബോർഡ് സഹിതം മലയാളം കളികൾ.', script: '/play.js', body: playPage() }));
 save('/search/', layout({ title: 'തിരയുക', path: '/search/', noindex: true, body: '<h1 class="ptitle">തിരയുക</h1><p id="found" role="status">മുകളിലെ കള്ളിയിൽ ഒരു വാക്ക് എഴുതൂ.</p><div id="results" class="list"></div>' }));
 save('/404.html', layout({ title: 'പേജ് കണ്ടെത്താനായില്ല', path: '/404.html', noindex: true, body: `<h1 class="ptitle">പേജ് കണ്ടെത്താനായില്ല</h1><p>ലിങ്ക് മാറിയിരിക്കാം. <a href="/">പുതിയ വാർത്തകൾ കാണാം</a>.</p>` }));
 save('/search.json', JSON.stringify(posts.slice(0, 3000).map((p) => [p.title, preview ? `${p.path.slice(1)}index.html` : p.path, label(p), p.date])));

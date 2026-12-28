@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryDb } from '../scripts/lib/memory-db.mjs';
-import { addDays, istDay, solutions, solved, sudokuOf, weekStart, wordsOf } from '../play/day.mjs';
-import { WORDS } from '../play/words.mjs';
+import { istDay, weekStart } from '../play/day.mjs';
+import { autoNew, autoReplay, autoStep, ballOf, cricketReplay } from '../static/arcade/rules.js';
 import { checkName } from '../play/names.mjs';
-import { play, sudokuPoints } from '../play/server.mjs';
+import { play } from '../play/server.mjs';
 const SITE = 'https://southexpressnews.com', ID = 'test.apps.googleusercontent.com', T = Date.parse('2026-12-28T10:00:00Z');
 const quiz = { day: '2026-12-28', questions: [0, 1, 2, 3, 0].map((answer) => ({ q: 'q', options: ['a', 'b', 'c', 'd'], answer })) };
 const b64 = (x) => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url');
@@ -30,24 +30,33 @@ function browser(DB, clock = { now: T }) {
   return { go, say, claims, login, jar };
 }
 const quizAll = async (b, right) => { let r; for (let i = 0; i < 5; i++) r = await b.say('quiz', { day: quiz.day, i, choice: i < right ? quiz.questions[i].answer : (quiz.questions[i].answer + 1) % 4 }); return r; };
-const orderOf = (w) => { const used = new Set(); return w.parts.map((p) => { const k = w.tiles.findIndex((t, j) => t === p && !used.has(j)); used.add(k); return k; }); };
+// Cricket: `n` sixes, then bowled. The road: always the nearest open lane, until `rows` rows are done.
+const sixes = (seed, n) => { const m = Array(n).fill(0); let i = n; while (ballOf(seed, i).wide) { m.push(null); i++; } return [...m, null]; };
+function drive(seed, rows) {
+  const s = autoNew(seed), m = [];
+  while (!s.over) {
+    const w = s.road(s.row); let d = 0;
+    if (s.row < rows && s.x === s.to) d = Math.sign([0, 1, 2].filter((l) => !w.lanes[l]).sort((a, b) => Math.abs(a - s.to) - Math.abs(b - s.to))[0] - s.to);
+    if (d) m.push(s.t * 2 + (d > 0)); autoStep(s, d);
+  }
+  return { moves: m, score: s.score, t: s.t };
+}
 
 test('days and weeks follow India', () => {
   assert.equal(istDay(Date.parse('2026-12-28T18:29:00Z')), '2026-12-28');
   assert.equal(istDay(Date.parse('2026-12-28T18:31:00Z')), '2026-12-29');
   assert.equal(weekStart('2026-12-28'), '2026-12-28'); assert.equal(weekStart('2027-01-03'), '2026-12-28');
 });
-test('every day has a fair sudoku and five mixed words', () => {
-  assert.equal(new Set(WORDS.map((w) => w.parts.join(''))).size, WORDS.length);
-  assert.ok(WORDS.every((w) => w.parts.length > 2 && w.clue && !w.clue.includes(w.parts.join(''))));
-  for (let i = 0; i < 60; i++) {
-    const day = addDays('2026-12-28', i), { grid, answer } = sudokuOf(day), five = wordsOf(day);
-    assert.equal(solutions(grid), 1); assert.ok(solved(day, answer));
-    assert.equal(new Set(five.map((w) => w.clue)).size, 5);
-    for (const w of five) { assert.notEqual(w.tiles.join(''), w.parts.join('')); assert.deepEqual([...w.tiles].sort(), [...w.parts].sort()); }
+test('the road always has a way through, and a replay gives the same score', () => {
+  for (let seed = 1; seed < 25; seed++) {
+    const g = drive(seed, 90), r = autoReplay(seed, g.moves);
+    assert.ok(g.score >= 900, `seed ${seed}`); assert.deepEqual(r, { score: g.score, steps: g.t });
   }
-  const wrong = [...sudokuOf('2026-12-28').answer]; [wrong[0], wrong[1]] = [wrong[1], wrong[0]];
-  assert.ok(!solved('2026-12-28', wrong));
+  for (const bad of [null, [1.5], [-1], [8, 8], ['a'], [9e9]]) assert.equal(autoReplay(3, bad), null);
+});
+test('a cricket game ends with its first wicket', () => {
+  assert.equal(cricketReplay(5, sixes(5, 7)).score, 42);
+  for (const bad of [[], [0, 0], [null, null, 0], [500], ['0'], 'x']) assert.equal(cricketReplay(5, bad), null);
 });
 test('nicknames are short, readable and decent', () => {
   for (const n of ['രമ', 'Kochi Boy', 'സച്ചിൻ 10', 'Dubai_7']) assert.equal(checkName(n).nick, n);
@@ -72,31 +81,30 @@ test('a question counts once, and a second device cannot play again', async () =
   assert.equal((await b.say('me')).points.day, 30);
   assert.equal((await DB.prepare('SELECT COUNT(*) AS n FROM players').first()).n, 1);
 });
-test('words and sudoku are scored on the server', async () => {
+test('the games are played again on the server, and the best one counts', async () => {
   const DB = memoryDb(), clock = { now: T }, b = browser(DB, clock); await b.login('1000002', 'two');
-  const day = '2026-12-28', five = wordsOf(day), w = await b.say('words');
-  assert.ok(!('word' in w.words[0]));
-  const good = orderOf(five[0]), bad = five[0].tiles.map((_, i) => i);
-  assert.equal((await b.say('words', { day, i: 0, order: bad })).points, 0);
-  assert.equal((await b.say('words', { day, i: 0, order: good })).points, 8);
-  assert.equal((await b.go('words', { day, i: 0, order: good })).status, 409);
-  assert.equal((await b.say('words', { day, i: 1, skip: true })).words[1].word, five[1].parts.join(''));
-  assert.equal((await b.go('words', { day, i: 2, order: [0, 0, 1] })).status, 400);
-  const s = await b.say('sudoku', {}); assert.ok(s.grid && !s.done);
-  assert.equal((await b.say('sudoku', { day, cells: Array(36).fill(1) })).ok, false);
-  clock.now += 9e4;
-  const end = await b.say('sudoku', { day, cells: sudokuOf(day).answer });
-  assert.deepEqual([end.done, end.points], [true, 45]);
-  assert.equal((await b.say('me')).points.all, 53);
-  assert.equal(sudokuPoints(36e5, 9), 20);
+  const { seed } = await b.say('cricket', {}), moves = sixes(seed, 7);
+  assert.equal((await b.go('cricket', { seed, moves })).status, 400); // too soon
+  clock.now += 6e4;
+  assert.equal((await b.go('cricket', { seed: seed + 1, moves })).status, 409);
+  assert.equal((await b.go('cricket', { seed, moves: [0, 0] })).status, 400);
+  const one = await b.say('cricket', { seed, moves });
+  assert.deepEqual([one.score, one.points, one.more], [42, 21, true]);
+  assert.equal((await b.go('cricket', { seed, moves })).status, 409); // a game counts once
+  clock.now += 6e4;
+  const two = await b.say('cricket', { seed: one.seed, moves: sixes(one.seed, 1) });
+  assert.deepEqual([two.score, two.best, two.points, two.more], [6, 42, 21, false]);
+  const road = await b.say('auto', {}), g = drive(road.seed, 90); clock.now += 3e5;
+  assert.equal((await b.say('auto', { seed: road.seed, moves: g.moves })).points, Math.min(50, Math.floor(g.score / 20)));
+  const me = await b.say('me'); assert.equal(me.points.all, me.games.cricket + me.games.auto); assert.equal(me.games.cricket, 21);
 });
 test('points roll over days and weeks', async () => {
   const DB = memoryDb(), clock = { now: T }, b = browser(DB, clock); await b.login('1000003', 'three');
-  const word = async () => { const day = istDay(clock.now); await b.say('words', { day, i: 0, order: orderOf(wordsOf(day)[0]) }); };
-  await word(); clock.now += 864e5; await word();
-  assert.deepEqual((await b.say('me')).points, { day: 10, week: 20, all: 20 });
-  clock.now += 6 * 864e5; assert.deepEqual((await b.say('me')).points, { day: 0, week: 0, all: 20 });
-  await word(); assert.deepEqual((await b.say('me')).points, { day: 10, week: 10, all: 30 });
+  const game = async () => { const { seed } = await b.say('cricket', {}); clock.now += 6e4; await b.say('cricket', { seed, moves: sixes(seed, 4) }); };
+  await game(); clock.now += 864e5; await game();
+  assert.deepEqual((await b.say('me')).points, { day: 12, week: 24, all: 24 });
+  clock.now += 6 * 864e5; assert.deepEqual((await b.say('me')).points, { day: 0, week: 0, all: 24 });
+  await game(); assert.deepEqual((await b.say('me')).points, { day: 12, week: 12, all: 36 });
 });
 test('only a genuine Google note signs in', async () => {
   const b = browser(memoryDb()), late = T / 1000 - 10;
