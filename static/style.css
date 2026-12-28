@@ -87,3 +87,4 @@ footer{background:#24130b;color:#efe3d8;padding-block:36px}footer .wrap{display:
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 .flat .desk{display:none}.flat .broad{margin-top:24px;opacity:1!important}
 @media print{.tick,.tools,.desk,.mast form,.sections,.rel,.share,footer{display:none}.broad{margin:0;opacity:1!important}}
+@media(min-width:1101px){.front .piece:nth-child(3) figure{display:none}}
