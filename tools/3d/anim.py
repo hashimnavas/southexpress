@@ -2,9 +2,10 @@ from scene import *
 from drinks import *
 from tables import TABLES
 from skinlib import real_skin,Hair,under_uv
+BIG=1.38 # the glass is a little larger than life, so it reads well on a phone
 class Show:
     def __init__(s,samples,w,h,portrait=False,table='wood',drink='chai',more=()):
-        s.sc=reset(samples,w,h);s.portrait=portrait;s.TEA=np.array([.022,-.308,0.]) if portrait else np.array([-.150,-.050,0.])
+        s.sc=reset(samples,w,h);s.portrait=portrait;s.TEA=np.array([.026,-.335,0.]) if portrait else np.array([-.150,-.050,0.])
         world('park',.85,2.2);s.sc.view_settings.exposure=.32;s.sun=sun((math.radians(46),math.radians(-30),math.radians(12)),3.0,math.radians(3.2),(1,.87,.70))
         s.wood=TABLES[table][0]();s.pm=paper_mat();s.cl=cloth()
         mesh('table',[(-2,-2,0),(2,-2,0),(2,2,0),(-2,2,0)],[(0,1,2,3)],s.wood)
@@ -15,7 +16,7 @@ class Show:
             zz=z+(wave(xx,yy)+.0014+.0016*np.exp(-((yy/H_)/.022)**2)) 
             mesh(f'p{i}',np.stack([xx,yy,zz],-1).reshape(-1,3),grid_faces(NT,NS),s.pm)
         s.cover=mesh('cover',sheet(0)[0].reshape(-1,3),grid_faces(NT,NS),s.pm)
-        s.tea=bpy.data.objects.new('cup',None);s.sc.collection.objects.link(s.tea);s.cups={}
+        s.tea=bpy.data.objects.new('cup',None);s.sc.collection.objects.link(s.tea);s.tea.scale=(BIG,)*3;s.cups={}
         for k in (drink,*more): g=drink_glass(k);g.parent=s.tea;s.cups[k]=[o for o in g.children_recursive]
         s.pour(drink);TABLES[table][1](portrait);s.L=Arm('L');s.R=Arm('R');sL,sR=real_skin(s.L,'L',3),real_skin(s.R,'R',5)
         for h in (s.L,s.R):

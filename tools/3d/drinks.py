@@ -1,7 +1,7 @@
 from scene import *
 from mathutils import noise as MN
 TOP=.077
-ri=lambda z:np.interp(z,[.0082,.014,.045,.080],[.0236,.0255,.0280,.0307])
+ri=lambda z:np.interp(z,[.0082,.0105,.014,.080],[.0225,.0268,.0278,.0322])
 def shadow_through(t,p,col):
     lp=node(t,'ShaderNodeLightPath');mm=node(t,'ShaderNodeMath',{0:lp.outputs['Is Shadow Ray'],1:lp.outputs['Is Diffuse Ray']},operation='MAXIMUM');tr=t.nodes.new('ShaderNodeBsdfTransparent');tr.inputs[0].default_value=(*col,1);mx=t.nodes.new('ShaderNodeMixShader')
     t.links.new(mm.outputs[0],mx.inputs[0]);t.links.new(p.outputs[0],mx.inputs[1]);t.links.new(tr.outputs[0],mx.inputs[2]);t.links.new(mx.outputs[0],t.nodes['Material Output'].inputs[0])
@@ -40,6 +40,39 @@ def foam(col,cover,seed=1,top=TOP,thick=.0011):
     m,t,p=mat('foam',Roughness=.42);p.inputs['Subsurface Weight'].default_value=.5;p.inputs['Subsurface Scale'].default_value=.0012;ob=node(t,'ShaderNodeTexCoord').outputs['Object']
     v=node(t,'ShaderNodeTexVoronoi',{'Vector':ob},Scale=1900.);v2=node(t,'ShaderNodeTexVoronoi',{'Vector':ob},Scale=800.);r=node(t,'ShaderNodeValToRGB',{0:v.outputs[0]});e=r.color_ramp.elements;e[0].color=(*[min(1,c*1.12) for c in col],1);e[1].color=(*[c*.62 for c in col],1);e[1].position=.85;t.links.new(r.outputs[0],p.inputs['Base Color'])
     b=node(t,'ShaderNodeBump',{'Height':v.outputs[0]},Strength=.8,Distance=.0004,invert=True);b2=node(t,'ShaderNodeBump',{'Height':v2.outputs[0],'Normal':b.outputs[0]},Strength=.35,Distance=.0005,invert=True);t.links.new(b2.outputs[0],p.inputs['Normal']);return mesh('foam',V,F,m)
+def top_layer(liq,cream,cover,seed=1,top=TOP,n=2000,count=60000,sizes=(.00006,.0011),power=3.2,rise=.0009,holes=0,bumpy=.75):
+    '''The surface of a milky drink, painted bubble by bubble: liquid, a soft milk skin and fine foam. cover(r 0..1, angle, swirl) is 0 for bare liquid and 1 for thick foam.'''
+    from scipy.ndimage import gaussian_filter as bl,map_coordinates as mc
+    rng=np.random.default_rng(seed);R=ri(top);yy,xx=np.mgrid[0:n,0:n]/(n-1)*2-1;r=np.hypot(xx,yy);a=np.arctan2(yy,xx)
+    def cloud(k,sd): # soft noise with details of about 1/k of the picture
+        g=np.random.default_rng(sd);out=0
+        for o in range(5): m=int(k*2**o)+3;z=g.normal(size=(m,m));out=out+mc(z,[(yy+1)/2*(m-3)+1,(xx+1)/2*(m-3)+1],order=3)*.55**o
+        return out/out.std()
+    w=.10;wx,wy=cloud(2,seed+1)*w,cloud(2,seed+2)*w;base=cloud(4,seed+3);turn=1.1*np.exp(-r*1.6);px=((xx*np.cos(turn*2)-yy*np.sin(turn*2))+wx+1)/2*(n-1);py=((xx*np.sin(turn*2)+yy*np.cos(turn*2))+wy+1)/2*(n-1)
+    swirl=mc(base,[py.clip(0,n-1),px.clip(0,n-1)],order=1);c=np.clip(cover(r,a,swirl),0,1);H=np.zeros((n,n),np.float32);T=np.zeros((n,n),np.float32);D=np.zeros((n,n),np.float32);pix=n/2/R
+    lo,hi=sizes;S=lo*(hi/lo)**(rng.random(count)**power);S=np.concatenate([S,.00042*(.0019/.00042)**(rng.random(holes)**1.7)]);count+=holes;S.sort() # small ones first, large ones lie on top
+    X,Y=rng.random(count)*n,rng.random(count)*n;w_=(np.arange(count)>=count-holes);X=np.where(w_,n/2+(X-n/2)*.74,X);Y=np.where(w_,n/2+(Y-n/2)*.74,Y);keep=rng.random(count)
+    for x,y,b,k in zip(X,Y,S,keep):
+        d=c[int(y),int(x)]
+        if k>d*1.15: continue
+        q=b*pix;x0,x1,y0,y1=max(0,int(x-q-1)),min(n,int(x+q+2)),max(0,int(y-q-1)),min(n,int(y+q+2));gx,gy=np.arange(x0,x1)-x,np.arange(y0,y1)[:,None]-y;e=np.sqrt(gx*gx+gy*gy)/q;i=e<1;dome=np.sqrt(np.clip(1-e*e,0,1))
+        big=min(1,b/.0005);H[y0:y1,x0:x1]=np.where(i,H[y0:y1,x0:x1]*(.75-.5*big)+dome*b*(.75 if b<.0004 else .30),H[y0:y1,x0:x1]);t=.86+.14*dome-.30*(1-big)*np.exp(-((e-.97)/.13)**2)-.95*min(1,b/.0007)*np.clip(dome*1.6,0,1)*(b>.0004)+.12*big*np.exp(-((e-.96)/.08)**2);T[y0:y1,x0:x1]=np.where(i,t,T[y0:y1,x0:x1]);D[y0:y1,x0:x1]=np.where(i,(np.clip(dome*1.5-.25,0,1)*(.45+.5*big) if b>.0004 else D[y0:y1,x0:x1]*.35),D[y0:y1,x0:x1])
+    soft=bl(c.astype(np.float32),n/500);skin=np.clip(soft*.72+.10*np.clip(swirl,-1,1.5),0,1)[...,None];f=(np.clip(T,0,1.1)*np.clip(soft*1.5+.25,0,1))[...,None];hole=np.clip(D,0,1)[...,None];L,K=np.array(liq),np.array(cream);deep=.93+.07*np.clip(base,-2,2)[...,None]
+    col=L*deep*(1-skin)+(L*.42+K*.58)*skin;col=col*(1-f)+K*(.86+.14*f)*f;col=col*(1-hole)+L*hole
+    def pic(name,arr,data):
+        im=bpy.data.images.new(name,n,n,float_buffer=data);im.colorspace_settings.name='Non-Color' if data else 'Linear Rec.709';o=np.ones((n,n,4),np.float32);o[...,:3]=arr;im.pixels.foreach_set(o.ravel());im.pack();return im
+    m,t,p=mat('surface',Roughness=.2);p.inputs['Subsurface Weight'].default_value=.45;p.inputs['Subsurface Radius'].default_value=(1,.6,.3);p.inputs['Subsurface Scale'].default_value=.0012;p.inputs['Coat Weight'].default_value=.35;p.inputs['Coat Roughness'].default_value=.06
+    ob=node(t,'ShaderNodeTexCoord').outputs['Object'];mp=node(t,'ShaderNodeMapping',{0:ob});mp.inputs['Scale'].default_value=(.5/R,.5/R,1);mp.inputs['Location'].default_value=(.5,.5,0)
+    i1=node(t,'ShaderNodeTexImage',{'Vector':mp.outputs[0]});i1.image=pic('surface',col.clip(0,1),False);t.links.new(i1.outputs[0],p.inputs['Base Color']);h=(H*1000+soft*.25)/2;i2=node(t,'ShaderNodeTexImage',{'Vector':mp.outputs[0]});i2.image=pic('height',h[...,None].clip(0,1),True);b=node(t,'ShaderNodeBump',{'Height':i2.outputs[0]},Strength=bumpy,Distance=.002);t.links.new(b.outputs[0],p.inputs['Normal'])
+    rough=node(t,'ShaderNodeMapRange',{0:i2.outputs[0]});rough.inputs['From Max'].default_value=.2;rough.inputs['To Min'].default_value=.08;rough.inputs['To Max'].default_value=.38;t.links.new(rough.outputs[0],p.inputs['Roughness'])
+    hs=bl(H,3);V=[];F=[];nr,na=70,240
+    for j in range(nr+1):
+        q=j/nr
+        for i in range(na):
+            g=2*np.pi*i/na;u,v=q*np.cos(g),q*np.sin(g);iy,ix=int((v+1)/2*(n-1)),int((u+1)/2*(n-1));V.append((u*R,v*R,top+.0002+float(soft[iy,ix])*rise+.0009*ss((q-.955)/.045)))
+    for j in range(nr):
+        for i in range(na): F.append((j*na+i,j*na+(i+1)%na,(j+1)*na+(i+1)%na,(j+1)*na+i))
+    return mesh('surface',V,F,m)
 def ring(w=.0024,frac=.8,spots=()):
     def f(rng):
         if rng.random()<frac: r=ri(TOP)-.0003-abs(rng.normal(0,w));a=rng.random()*6.2832;return r*np.cos(a),r*np.sin(a)
@@ -81,15 +114,15 @@ def lemon(x,y,a,R=.0215,tilt=(0,0),z=TOP):
     h=.0016;o=lathe('lemon',[(.0001,-h),(R*.6,-h),(R*.97,-h),(R,-h*.6),(R,h*.6),(R*.97,h),(R*.6,h),(.0001,h)],m,120);put(o,(x,y,z),(*tilt,a));return o
 def drink_glass(kind):
     e=bpy.data.objects.new('tea',None);bpy.context.scene.collection.objects.link(e);old=set(bpy.data.objects)
-    out=[(0.0001,0),(.020,0),(.0255,.0008),(.0268,.004),(.0275,.012),(.0300,.045),(.0328,.080),(.0336,.0905),(.0334,.0921),(.0326,.0924)];inn=[(.0316,.0918),(.0310,.0900),(.0306,.080),(.0279,.045),(.0254,.014),(.0235,.0095),(.018,.0082),(.0001,.0080)]
-    lathe('glass',out+inn,glass_mat(),120,1,(.006,.062))
+    out=[(0.0001,.0012),(.020,.0010),(.0262,.0002),(.0285,.0014),(.0293,.004),(.0300,.014),(.0340,.080),(.0346,.0905),(.0344,.0921),(.0336,.0925)];inn=[(.0329,.0918),(.0326,.0900),(.0321,.080),(.0277,.014),(.0267,.0105),(.0224,.0082),(.012,.0078),(.0001,.0078)] # a plain tumbler with a thick base
+    lathe('glass',out+inn,glass_mat(),120)
     wall=lambda hi,k=1.: (lambda r,a,n: k*ss((r-hi-.10*n)/.10))
-    if kind=='chai':
-        body('l',milky((.36,.172,.068)));foam((.62,.40,.215),lambda r,a,n: max(ss((r-.80-.16*n)/.09),.9*ss((.30+.22*n-np.hypot(r*np.cos(a)+.28,r*np.sin(a)-.16))/.10)));bubbles(ring(.0021,.74,((-.0085,.005,.0032),(-.004,.009,.002),(.011,-.006,.0012))),5200,bubble_mat((.66,.44,.25)))
+    if kind=='chai': # strong milk tea with a full head of fine foam, open bubbles in the middle and cream at the wall
+        c=(.25,.092,.030);body('l',milky((.42,.222,.108)));top_layer(c,(.56,.295,.125),lambda r,a,n: np.clip(.86+.10*n+.25*ss((r-.7)/.2),.45,1),count=90000,sizes=(.00006,.00042),power=2.4,rise=.0011,holes=190,bumpy=.5)
     if kind=='coffee':
-        body('l',milky((.085,.035,.014),.3));foam((.45,.235,.100),lambda r,a,n: 1-.55*ss((.16*n+.52-abs(r-.42-.1*np.sin(a*2+n*2)))/.12-3.1)-.0,seed=5,thick=.0021);bubbles(lambda g:(lambda r,a:(r*np.cos(a),r*np.sin(a)))(ri(TOP)*np.sqrt(g.random()),g.random()*6.283) if g.random()<.35 else ring(.0016,1.)(g),2600,bubble_mat((.50,.28,.13)),(.00016,.0012),7,TOP+.0010)
+        c=(.13,.055,.020);body('l',milky((.085,.035,.014),.3));top_layer(c,(.62,.355,.155),lambda r,a,n: np.clip(.80+.10*n+.25*ss((r-.85)/.1)-.5*ss((-n-1.1)/.6),0,1),seed=5,rise=.0016,count=90000,sizes=(.00005,.00034),power=2.4,holes=60,bumpy=.4)
     if kind=='milk':
-        body('l',milky((.80,.77,.69),.6));foam((.86,.83,.75),lambda r,a,n: ss((r-.86-.12*n)/.07),seed=9);bubbles(ring(.0013,.9,((.007,.009,.0016),(-.012,-.004,.0011))),2600,bubble_mat((.86,.84,.78)),(.00016,.0010),11)
+        c=(.82,.79,.71);body('l',milky(c,.6));top_layer(c,(.90,.87,.80),lambda r,a,n: np.clip(ss((r-.86-.05*n)/.1)+.5*ss((n-1.1)/.7),0,1),seed=9,sizes=(.00006,.0006),power=2.6,bumpy=.5)
     if kind=='black': body('l',clear((.55,.14,.02),30.,(.30,.050,.008),.12),.0004);bubbles(ring(.0006,1.),90,bubble_mat((.55,.25,.08)),(.0002,.0008),3)
     if kind=='lemon':
         body('l',clear((.90,.50,.10),22.,(.80,.33,.040),.17),.0004);lemon(-.004,.003,.5,.0205,(.06,-.05),TOP+.0004);bubbles(ring(.0006,1.),60,bubble_mat((.8,.6,.3)),(.0002,.0008),3)
