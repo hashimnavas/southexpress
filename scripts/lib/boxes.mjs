@@ -86,7 +86,18 @@ export function calendarBox(now) {
   return `<aside class="cal" aria-labelledby="cal"><h3 id="cal">ഇന്നത്തെ കലണ്ടർ</h3><div class="leafs"><div class="leaf" data-day="${today}"><p class="top"><b>${f({ month: 'long' })}</b> ${f({ year: 'numeric' })}</p><p class="num">${+today.slice(8)}</p><p class="wd">${f({ weekday: 'long' })}</p><p class="ml">${k.month} ${k.day} <small>കൊല്ലവർഷം ${k.year}</small></p><p class="hj">ഹിജ്റ ${hijri(now)}</p><p class="fest">${on(today).map((x) => x[1]).join(', ')}</p></div></div><h4>വരുന്ന വിശേഷദിനങ്ങൾ</h4><ul>${next.map((x) => `<li${x[2] ? ' class="off"' : ''}><span>${day(x[0], { day: 'numeric', month: 'short' })}</span><b>${x[1]}${x[3] ? '*' : ''}</b><em>${daysLeft(left(x[0], today))}</em></li>`).join('')}</ul><p class="note">ചുവപ്പ്: പൊതു അവധി.${next.some((x) => x[3]) ? ' * മാസപ്പിറവി അനുസരിച്ച് മാറാം.' : ''}</p></aside>`;
 }
 
-export function quizBox(quiz, now) {
+// The answers stay on the server; only the preview, which has none, carries them.
+export function quizBox(quiz, now, answers = false) {
   if (!quiz?.questions?.length || left(istDate(now), quiz.day) > 1) return '';
-  return `<section class="sec quiz" id="quiz" aria-labelledby="qz" hidden><h2 id="qz">ഇന്നത്തെ 5 ചോദ്യങ്ങൾ</h2><div class="qbox"></div><script type="application/json" id="quizdata">${JSON.stringify(quiz).replace(/</g, '\\u003c')}</script></section>`;
+  return `<section class="sec quiz" id="quiz" aria-labelledby="qz" hidden><h2 id="qz">ഇന്നത്തെ 5 ചോദ്യങ്ങൾ</h2><div class="qbox"></div><script type="application/json" id="quizdata">${JSON.stringify(answers ? quiz : { ...quiz, questions: quiz.questions.map(({ answer, ...q }) => q) }).replace(/</g, '\\u003c')}</script></section>`;
 }
+
+// Leaderboards, filled in by static/player.js.
+export const boardBox = () => `<div class="ranks" hidden><div class="tabs" role="group" aria-label="ലീഡർബോർഡ്"><button type="button" aria-pressed="true">ഇന്ന്</button><button type="button" aria-pressed="false">ഈ ആഴ്ച</button><button type="button" aria-pressed="false">ആകെ</button></div><div class="lists">${[['day', 'ഇന്ന്'], ['week', 'ഈ ആഴ്ച'], ['all', 'ആകെ']].map(([k, n], i) => `<div data-rank="${k}"${i ? '' : ' class="on"'}><h3>${n}</h3><ol></ol></div>`).join('')}</div></div>`;
+export const gamesBox = () => `<section class="sec arena" id="games" aria-labelledby="gm"><h2 id="gm">കളിക്കളം<a href="/play/">കളിക്കാം</a></h2><div class="promos"><a href="/play/#words"><b>അക്ഷരക്കളി</b><span class="bits" aria-hidden="true"><i>ക്ക</i><i>പൂ</i><i>ളം</i></span><small>ചിതറിയ അക്ഷരങ്ങൾ ചേർത്ത് 5 വാക്കുകൾ</small></a><a href="/play/#sudoku"><b>കുഞ്ഞൻ സുഡോകു</b><span class="bits" aria-hidden="true"><i>4</i><i></i><i>6</i><i>1</i></span><small>6 കളങ്ങൾ, 6 അക്കങ്ങൾ</small></a></div>${boardBox()}</section>`;
+export const playPage = () => `<h1 class="ptitle">കളിക്കളം</h1><p class="rules">ദിവസവും മൂന്നു കളികൾ, ഓരോന്നിനും 50 പോയിന്റ് വരെ. അർധരാത്രി (ഇന്ത്യൻ സമയം) പുതിയ കളികൾ.</p>
+<div class="you" role="status"></div><noscript><p>കളിക്കാൻ JavaScript വേണം.</p></noscript>
+<div class="yard"><section class="game" id="words" aria-labelledby="g1"><h2 id="g1">അക്ഷരക്കളി<span class="pts"></span></h2><div class="ground"></div></section>
+<section class="game" id="sudoku" aria-labelledby="g2"><h2 id="g2">കുഞ്ഞൻ സുഡോകു<span class="pts"></span></h2><div class="ground"></div></section></div>
+<section class="game" id="news" aria-labelledby="g3"><h2 id="g3">വാർത്താ ക്വിസ്<span class="pts"></span></h2><p>ഇന്നത്തെ വാർത്തകളിൽ നിന്ന് 5 ചോദ്യങ്ങൾ. <a href="/#quiz">ക്വിസ് കളിക്കാം</a></p></section>
+<section class="game" id="ranks" aria-labelledby="g4"><h2 id="g4">ലീഡർബോർഡ്</h2>${boardBox()}</section><div class="account"></div>`;

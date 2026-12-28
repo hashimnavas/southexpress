@@ -1,6 +1,6 @@
 # South Express
 
-A Malayalam news site built as plain files. No server, no database, no packages to install (Node 22 or newer).
+A Malayalam news site built as plain files, with no packages to install (Node 22 or newer). Only the games use a database.
 
 | Command | What it does |
 |---|---|
@@ -44,6 +44,15 @@ The front page is a 3D scene: scrolling moves a hand that takes the tea away and
 - Calendar: `static/days.js` holds the holidays. **Add the 2028 list at the end of 2027**; without it the box disappears by itself.
 - Quiz: five questions a day written by Gemini from the site's own stories in `npm run collect`. A question whose answer is not word for word in its story is dropped.
 - The gold film is rendered with `tools/3d/gold.py`, `goldmask.py` and `film.py`; the stumps picture with `ball.py`.
+
+## Games, sign-in and leaderboards
+`/play/` has a letter game and a mini sudoku; the quiz is on the front page. Each gives up to 50 points a day. Days change at midnight in India, weeks on Monday.
+- `functions/api/play/` receives the requests and `play/server.mjs` does the work: every answer is checked and scored there. `play/words.mjs` holds the words (add more at any time; pieces first, then a clue), `play/day.mjs` makes the day's puzzles, `play/names.mjs` the rules for nicknames.
+- The database is Cloudflare D1, free plan (`southexpress-games`, named in `wrangler.toml`). It makes its own tables. When the free daily limit is used up the games pause until the next day, and nothing is billed.
+- Google sign-in lives in the Google project that also holds the Gemini key (Google Auth Platform, "Web client 1"). `googleClientId` in `config.json` is public; there is no secret. A new site address must be added there as `https://address/play/`. An empty `googleClientId` switches games and leaderboards off.
+- Stored: a fingerprint of the Google account number, nickname, points, date joined, answers of the last two weeks. No email, no real name.
+- To remove a bad nickname, in Cloudflare open the database, Console: `UPDATE players SET nick = NULL, nick_key = NULL WHERE nick = 'the name';`
+- This repository is public, so a determined reader can look up the quiz answers. The limit of 50 points a game keeps that harmless; don't give prizes on this basis.
 
 ## Credits
 - Flags: flag-icons (MIT).

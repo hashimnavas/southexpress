@@ -1,0 +1,9 @@
+name = "southexpress"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# Players, scores and leaderboards (free plan). The number is an address, not a secret.
+[[d1_databases]]
+binding = "DB"
+database_name = "southexpress-games"
+database_id = "f6de49be-62a9-4ea7-82ff-97fa5fab6056"

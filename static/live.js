@@ -2,6 +2,7 @@
 import { arrow, change, GULF, LANDS, metals, moved, sane, send, toRupees, yesterday } from './rates.js';
 import { icon, paint, read, say } from './sky.js';
 import { coming, daysLeft, istDate, left, on } from './days.js';
+import { api, board, signInLink } from './player.js';
 import { hijri, kollavarsham } from './calendar.js';
 const all = (s, e = document) => [...e.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -149,7 +150,12 @@ if (leaf) {
   if (!calm) { const old = leaf.cloneNode(true); old.setAttribute('aria-hidden', 'true'); old.classList.add('old'); fill(new Date(now - 864e5), old); old.addEventListener('animationend', () => old.remove()); leaf.after(old); }
 }
 
-// The daily quiz. Score and days in a row stay in this browser.
+// Leaderboards are asked for when they come near.
+const arena = document.querySelector('.arena');
+const ranks = arena && board(arena);
+if (ranks) new IntersectionObserver((list, o) => { if (list.some((e) => e.isIntersecting)) { o.disconnect(); ranks(); } }, { rootMargin: '600px' }).observe(arena);
+
+// The daily quiz. Days in a row stay in this browser.
 const qz = document.querySelector('.quiz');
 if (qz) {
   const { day, questions } = JSON.parse(document.querySelector('#quizdata').textContent), box = qz.querySelector('.qbox');
@@ -165,6 +171,7 @@ if (qz) {
     const out = make('div', 'end'); out.append(make('p', 'big', `5-ൽ ${past.score}`), make('p', 'say', words), marks);
     if (past.row > 1) out.append(make('p', 'row', `തുടർച്ചയായി ${past.row} ദിവസം 🔥`));
     out.append(share, make('p', 'later', 'നാളെ പുതിയ 5 ചോദ്യങ്ങൾ.'));
+    if (past.join && document.querySelector('.arena')) out.append(make('p', 'join', `${past.score * 10} പോയിന്റ് ലീഡർബോർഡിൽ ചേർക്കണോ?`), signInLink());
     if (past.score >= 4 && !calm) for (let i = 0; i < 36; i++) { const c = make('i', 'bit'); c.style.cssText = `left:${Math.random() * 100}%;background:${['#a80d23', '#d9a627', '#0b6237', '#2f7fc9'][i % 4]};animation-delay:${Math.random() * 0.8}s;--x:${Math.random() * 120 - 60}px`; out.append(c); }
     box.replaceChildren(out);
   };
@@ -172,22 +179,39 @@ if (qz) {
     const x = questions[at], card = make('div', 'q'), h = make('h3', '', x.q), list = make('div', 'opts'), told = make('p', 'told');
     told.setAttribute('role', 'status'); h.tabIndex = -1;
     const dots = make('p', 'dots', `${at + 1} / ${questions.length}`);
+    const next = () => {
+      at++;
+      if (at < questions.length) return ask(true);
+      const before = new Date(Date.parse(day) - 864e5).toISOString().slice(0, 10);
+      past = { day, score: right, answers: past.answers, join: past.join, row: past.day === before ? (past.row || 1) + 1 : 1 };
+      saved.set('quiz', JSON.stringify(past)); end();
+      if (ranks) ranks();
+    };
     x.options.forEach((o, i) => {
       const b = make('button', '', o); b.type = 'button';
-      b.addEventListener('click', () => {
-        const ok = i === x.answer;
-        all('button', list).forEach((n, j) => { n.disabled = true; if (j === x.answer) n.classList.add('ok'); });
+      b.addEventListener('click', async () => {
+        const buttons = all('button', list);
+        buttons.forEach((n) => { n.disabled = true; }); b.classList.add('wait');
+        // The server knows the answer. The preview has no server and carries its own.
+        const r = x.answer === undefined ? await api('quiz', { day, i: at, choice: i }) : { right: x.answer };
+        b.classList.remove('wait');
+        if (r.given) { // Already begun in another window: go on from there.
+          past.answers = r.given.map((g) => g.choice === g.right); right = past.answers.filter(Boolean).length; at = r.given.length - 1;
+          return next();
+        }
+        if (r.right === undefined) {
+          if (r.error === 'day') { told.textContent = 'പുതിയ ക്വിസ് വന്നു. പേജ് വീണ്ടും തുറക്കൂ.'; return; }
+          buttons.forEach((n) => { n.disabled = false; });
+          told.textContent = 'ഉത്തരം അയക്കാനായില്ല. വീണ്ടും അമർത്തി നോക്കൂ.'; return;
+        }
+        const ok = i === r.right;
+        buttons[r.right].classList.add('ok');
         if (!ok) b.classList.add('no'); else right++;
         (past.answers = at ? past.answers : []).push(ok);
-        const next = make('button', 'nextq', at + 1 < questions.length ? 'അടുത്ത ചോദ്യം' : 'എന്റെ സ്കോർ കാണാം'); next.type = 'button';
-        next.addEventListener('click', () => {
-          at++;
-          if (at < questions.length) return ask(true);
-          const before = new Date(Date.parse(day) - 864e5).toISOString().slice(0, 10);
-          past = { day, score: right, answers: past.answers, row: past.day === before ? (past.row || 1) + 1 : 1 };
-          saved.set('quiz', JSON.stringify(past)); end();
-        });
-        told.append(make('b', '', ok ? 'ശരിയുത്തരം! ' : 'തെറ്റി. '), link(x.slug)); told.after(next); next.focus({ preventScroll: true });
+        past.join = r.member === false;
+        const go = make('button', 'nextq', at + 1 < questions.length ? 'അടുത്ത ചോദ്യം' : 'എന്റെ സ്കോർ കാണാം'); go.type = 'button';
+        go.addEventListener('click', next);
+        told.replaceChildren(make('b', '', ok ? 'ശരിയുത്തരം! ' : 'തെറ്റി. '), link(x.slug)); told.after(go); go.focus({ preventScroll: true });
       });
       list.append(b);
     });

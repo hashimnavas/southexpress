@@ -1,16 +1,26 @@
-// Shows dist/ at http://localhost:8080
+// Shows dist/ at http://localhost:8080. The games run on a database in memory.
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
-import { ROOT } from './lib/store.mjs';
-const dir = join(ROOT, process.argv[2] || 'dist');
+import { loadConfig, readJson, ROOT } from './lib/store.mjs';
+import { memoryDb } from './lib/memory-db.mjs';
+import { play } from '../play/server.mjs';
+const dir = join(ROOT, process.argv[2] || 'dist'), port = process.env.PORT || 8080;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
 const CSP = existsSync(join(dir, '_headers')) && readFileSync(join(dir, '_headers'), 'utf8').match(/Content-Security-Policy: (.*)/)?.[1];
-createServer((q, r) => {
-  let f = join(dir, normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)));
+const DB = memoryDb();
+createServer(async (q, r) => {
+  const url = new URL(q.url, `http://localhost:${port}`);
+  if (url.pathname.startsWith('/api/play/')) {
+    const parts = []; for await (const p of q) parts.push(p);
+    const a = await play(new Request(url, { method: q.method, headers: q.headers, ...(parts.length ? { body: Buffer.concat(parts) } : {}) }), { DB }, { quiz: readJson(join(ROOT, 'content/quiz.json'), null), clientId: loadConfig().googleClientId });
+    r.writeHead(a.status, { ...Object.fromEntries(a.headers), 'set-cookie': a.headers.getSetCookie() });
+    return r.end(await a.text());
+  }
+  let f = join(dir, normalize(decodeURIComponent(url.pathname)));
   if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
   const ok = f.startsWith(dir) && existsSync(f);
   if (!ok) f = join(dir, '404.html');
   r.writeHead(ok ? 200 : 404, { 'content-type': TYPES[extname(f)] || 'application/octet-stream', ...(CSP ? { 'content-security-policy': CSP } : {}) });
   r.end(readFileSync(f));
-}).listen(process.env.PORT || 8080, '127.0.0.1', () => console.log('http://localhost:8080'));
+}).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));

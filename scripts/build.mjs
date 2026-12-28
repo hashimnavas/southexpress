@@ -6,7 +6,7 @@ import { keepWithin, loadConfig, loadFolder, loadOwnPosts, readJson, ROOT } from
 import { stockFor } from './lib/photos.mjs';
 import fixedPages from './lib/pages.mjs';
 import { gregorian, hijri, kollavarsham } from '../static/calendar.js';
-import { calendarBox, cricketBox, goldBox, moneyBoard, quizBox, weatherBox } from './lib/boxes.mjs';
+import { calendarBox, cricketBox, goldBox, gamesBox, moneyBoard, playPage, quizBox, weatherBox } from './lib/boxes.mjs';
 
 const preview = process.argv.includes('--preview');
 const c = loadConfig();
@@ -15,6 +15,8 @@ const now = new Date();
 const sectionName = Object.fromEntries(c.sections.map((s) => [s.id, s.name]));
 const districtName = Object.fromEntries(c.districts.map((d) => [d.id, d.name]));
 const pages = fixedPages(c);
+// Games, sign-in and leaderboards need the server, so the preview has none.
+const arena = !!c.googleClientId && !preview;
 const LOGO = existsSync(join(ROOT, 'static/logo-ink.png'));
 
 rmSync(OUT, { recursive: true, force: true });
@@ -60,7 +62,7 @@ const wordmark = LOGO
   ? `<img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347">`
   : `<span>സൗത്ത്</span><svg viewBox="0 0 40 72" aria-hidden="true"><path d="M31 2C12 4 2 16 5 28c3 11 20 13 18 25-1 7-8 10-17 9 5 8 18 9 25 1 9-10 5-22-4-29-9-7-12-12-10-19 1-6 6-10 14-13z"/></svg><span>എക്സ്പ്രസ്സ്</span>`;
 
-function layout({ title, description, path, body, active, type = 'website', image, jsonld, noindex, prev, next, bare }) {
+function layout({ title, description, path, body, active, type = 'website', image, jsonld, noindex, prev, next, bare, script }) {
   const full = title ? `${title} | ${c.name}` : `${c.name}: മലയാളം വാർത്തകൾ | ${c.nameEn}`;
   const desc = esc(clip(description || c.description, 200));
   const url = c.url + encodeURI(path);
@@ -70,15 +72,15 @@ function layout({ title, description, path, body, active, type = 'website', imag
 <link rel="canonical" href="${url}">${noindex || c.testing ? '<meta name="robots" content="noindex">' : '<meta name="robots" content="max-image-preview:large">'}${prev ? `<link rel="prev" href="${prev}">` : ''}${next ? `<link rel="next" href="${next}">` : ''}
 <meta property="og:type" content="${type}"><meta property="og:site_name" content="${esc(c.name)}"><meta property="og:title" content="${esc(title || c.name)}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:image" content="${c.url}${image || '/share.png'}"><meta property="og:locale" content="ml_IN"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#5b3420"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest"><link rel="alternate" type="application/rss+xml" title="${esc(c.name)}" href="/feed.xml">
-<link rel="preload" href="/fonts/anek-ml.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">${path === '/' ? '<link rel="stylesheet" href="/live.css">' : ''}${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}</head>
+<link rel="preload" href="/fonts/anek-ml.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">${path === '/' ? '<link rel="stylesheet" href="/live.css">' : ''}${arena && ['/', '/play/'].includes(path) ? '<link rel="stylesheet" href="/play.css">' : ''}${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}</head>
 <body${path === '/' ? ' class="home"' : ''}><a class="skip" href="#main">ഉള്ളടക്കത്തിലേക്ക്</a>
 ${path === '/' ? '' : `<header class="mast"><div class="wrap top"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p></div>
 <div class="wrap brand"><a class="logo${LOGO ? ' img' : ''}" href="/" aria-label="${esc(c.name)}, ഹോം">${wordmark}</a><form role="search" action="/search/"><label class="hide" for="q">വാർത്ത തിരയുക</label><input id="q" name="q" type="search" placeholder="വാർത്ത തിരയുക" autocomplete="off"><button>തിരയുക</button></form></div></header>`}
 ${path === '/' ? '' : `${worldTick()}
-<nav class="sections" aria-label="വിഭാഗങ്ങൾ"><div class="wrap">${[{ id: '', name: 'ഹോം' }, { id: 'headlines', name: 'തലക്കെട്ടുകൾ' }, ...c.sections].map((s) => `<a href="${s.id ? `/${s.id}/` : '/'}"${active === s.id ? ' aria-current="page"' : ''}>${s.name}</a>`).join('')}</div></nav>`}
+<nav class="sections" aria-label="വിഭാഗങ്ങൾ"><div class="wrap">${[{ id: '', name: 'ഹോം' }, { id: 'headlines', name: 'തലക്കെട്ടുകൾ' }, ...(arena ? [{ id: 'play', name: 'കളികൾ' }] : []), ...c.sections].map((s) => `<a href="${s.id ? `/${s.id}/` : '/'}"${active === s.id ? ' aria-current="page"' : ''}>${s.name}</a>`).join('')}</div></nav>`}
 ${path === '/' ? body : `<main id="main"><div class="page${bare ? '' : ' wrap'}">${body}</div></main>`}
 ${breakingTick()}${path === '/' ? '' : `<footer><div class="wrap"><div><p class="fname">${esc(c.name)}</p><p>ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a></p></div><nav aria-label="സൈറ്റ് വിവരങ്ങൾ">${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join('')}</nav></div></footer>`}
-<script type="module" src="/site.js"></script>${path === '/' ? '<script type="module" src="/paper.js"></script><script type="module" src="/live.js"></script><noscript><link rel="stylesheet" href="/flat.css"></noscript>' : ''}</body></html>`;
+<script type="module" src="/site.js"></script>${script ? `<script type="module" src="${script}"></script>` : ''}${path === '/' ? '<script type="module" src="/paper.js"></script><script type="module" src="/live.js"></script><noscript><link rel="stylesheet" href="/flat.css"></noscript>' : ''}</body></html>`;
 }
 
 const stop = '<button type="button" aria-label="ടിക്കർ നിർത്തുക" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="b" d="M8 5l12 7-12 7z"/></svg></button>';
@@ -145,7 +147,7 @@ const proof = { day: gregorian(now), era: `കൊല്ലവർഷം ${kollava
 const market = readJson(join(content, 'market.json'), null), game = readJson(join(content, 'cricket.json'), null);
 const gold = market ? goldBox(market, stamp) : '', money = market ? moneyBoard(market, stamp) : '', cricket = game ? cricketBox(game, now) : '';
 const sky = readJson(join(content, 'weather.json'), null);
-const weather = sky && now - Date.parse(sky.at) < 30 * 36e5 ? weatherBox(sky) : '', calendar = calendarBox(now), quiz = quizBox(readJson(join(content, 'quiz.json'), null), now);
+const weather = sky && now - Date.parse(sky.at) < 30 * 36e5 ? weatherBox(sky) : '', calendar = calendarBox(now), quiz = quizBox(readJson(join(content, 'quiz.json'), null), now, preview);
 if (weather) save('/weather.json', JSON.stringify(sky.places));
 const longest = blocks.find((b) => b.s.id === 'kerala' && b.list.length > 2) || blocks.find((b) => b.list.length > 4) || blocks[0];
 const short = blocks.find((b) => b !== longest && b.list.length === 2) || blocks.find((b) => b !== longest && b.list.length === 1) || blocks.find((b) => b !== longest && b.s.id === 'sports') || blocks.at(-1);
@@ -162,10 +164,11 @@ const home = lead.length ? `<section class="desk" aria-label="മേശപ്പ
 ${worldTick()}
 <a class="cue" href="#main"><span>പത്രം തുറക്കാൻ താഴേക്ക് നീക്കുക</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
 <main id="main" class="broad"><header class="plate"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p><h1><img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347"></h1>
-<nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}${quiz ? '<a href="#quiz">ക്വിസ്</a>' : ''}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
+<nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}${quiz ? '<a href="#quiz">ക്വിസ്</a>' : ''}${arena ? '<a href="/play/">കളികൾ</a>' : ''}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
 <section class="front" aria-label="പ്രധാന വാർത്തകൾ">${lead.map((p, i) => piece(p, { h: 2, cls: i ? 'side' : 'lead', room: i ? 260 : 700, first: !i })).join('')}${gold}</section>
 ${blocks.map((b) => ({ ...b, items: withBox(b, b.list.map((p, i) => piece(p, { cls: i ? '' : 'big', photo: i < 4, room: i ? 280 : 620 }))) })).map(({ s, list, items }) => `<section class="sec" id="${s.id}" aria-labelledby="s-${s.id}"><h2 id="s-${s.id}">${s.name}<a href="/${s.id}/">എല്ലാ വാർത്തകളും</a></h2><div class="cols n${items.length > list.length && list.length < 3 ? 2 : Math.min(items.length, 4)}">${items.join('')}</div></section>`).join('')}
 ${quiz}
+${arena ? gamesBox() : ''}
 ${headlines.length ? `<section class="sec" id="others" aria-labelledby="el"><h2 id="el">മറ്റു മാധ്യമങ്ങളിൽ<a href="/headlines/">എല്ലാം കാണാം</a></h2><div class="else"><ul>${headlines.slice(0, 24).map(headline).join('')}</ul>${gdelt}</div></section>` : ''}
 <section class="sec mydist" aria-labelledby="md"><h2 id="md">നിങ്ങളുടെ ജില്ല</h2><div class="dl">${c.districts.map((d) => `<a href="/districts/${d.id}/" data-d="${d.id}">${d.name}</a>`).join('')}</div></section>
 <div class="imprint"><p><b>${esc(c.name)}</b> ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a> ${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join(' ')}</p></div></main>
@@ -212,6 +215,7 @@ ${related.length ? `<aside class="rel" aria-labelledby="rl"><h2 id="rl">കൂ�
 // Fixed pages, search, 404
 const link = (s) => esc(s).replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}" rel="noopener">${u}</a>`).replace(c.email, `<a href="mailto:${c.email}">${c.email}</a>`);
 for (const p of pages) save(`/${p.slug}/`, layout({ title: p.title, path: `/${p.slug}/`, description: p.body[0], body: `<article class="story fixed"><h1>${p.title}</h1><div class="text">${p.body.map((x) => x.startsWith('## ') ? `<h2>${esc(x.slice(3))}</h2>` : `<p>${link(x)}</p>`).join('')}</div></article>` }));
+if (arena) save('/play/', layout({ title: 'കളിക്കളം', path: '/play/', active: 'play', description: 'മലയാളം അക്ഷരക്കളി, സുഡോകു, വാർത്താ ക്വിസ്: ദിവസവും പുതിയത്, ലീഡർബോർഡ് സഹിതം.', script: '/play.js', body: playPage() }));
 save('/search/', layout({ title: 'തിരയുക', path: '/search/', noindex: true, body: '<h1 class="ptitle">തിരയുക</h1><p id="found" role="status">മുകളിലെ കള്ളിയിൽ ഒരു വാക്ക് എഴുതൂ.</p><div id="results" class="list"></div>' }));
 save('/404.html', layout({ title: 'പേജ് കണ്ടെത്താനായില്ല', path: '/404.html', noindex: true, body: `<h1 class="ptitle">പേജ് കണ്ടെത്താനായില്ല</h1><p>ലിങ്ക് മാറിയിരിക്കാം. <a href="/">പുതിയ വാർത്തകൾ കാണാം</a>.</p>` }));
 save('/search.json', JSON.stringify(posts.slice(0, 3000).map((p) => [p.title, preview ? `${p.path.slice(1)}index.html` : p.path, label(p), p.date])));
@@ -220,7 +224,7 @@ save('/search.json', JSON.stringify(posts.slice(0, 3000).map((p) => [p.title, pr
 const xml = (s) => esc(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
 if (!preview) {
   save('/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${xml(c.name)}</title><link>${c.url}/</link><description>${xml(c.description)}</description><language>ml</language>${posts.slice(0, 40).map((p) => `<item><title>${xml(p.title)}</title><link>${c.url}${encodeURI(p.path)}</link><guid>${c.url}${encodeURI(p.path)}</guid><pubDate>${new Date(p.date).toUTCString()}</pubDate><description>${xml(p.summary)}</description></item>`).join('')}</channel></rss>`);
-  const map = [['/', now.toISOString()], ...c.sections.map((s) => [`/${s.id}/`]), ...c.districts.map((d) => [`/districts/${d.id}/`]), ...pages.map((p) => [`/${p.slug}/`]), ...posts.map((p) => [p.path, p.date])];
+  const map = [['/', now.toISOString()], ...c.sections.map((s) => [`/${s.id}/`]), ...c.districts.map((d) => [`/districts/${d.id}/`]), ...(arena ? [['/play/']] : []), ...pages.map((p) => [`/${p.slug}/`]), ...posts.map((p) => [p.path, p.date])];
   save('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${map.map(([p, d]) => `<url><loc>${c.url}${encodeURI(p)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('')}</urlset>`);
   save('/news-sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">${posts.filter((p) => now - Date.parse(p.date) < 1728e5).map((p) => `<url><loc>${c.url}${encodeURI(p.path)}</loc><news:news><news:publication><news:name>${xml(c.nameEn)}</news:name><news:language>ml</news:language></news:publication><news:publication_date>${p.date}</news:publication_date><news:title>${xml(p.title)}</news:title></news:news></url>`).join('')}</urlset>`);
   save('/robots.txt', `User-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: ${c.url}/sitemap.xml\nSitemap: ${c.url}/news-sitemap.xml\n`);
