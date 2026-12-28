@@ -42,7 +42,7 @@
 /* cricket */
 .cricket{break-inside:avoid;border-top:4px double var(--ink);border-bottom:4px double var(--ink);padding:12px 0;margin-bottom:16px;container-type:inline-size}.cols .cricket h3{font-size:28px;margin-bottom:6px}
 .pitch{display:grid;grid-template-columns:minmax(0,1fr) 40%;gap:0 20px;align-items:center}.pitch .film{order:2}
-.side{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--hair)}.tn{font-size:22px;font-weight:650}.won .tn,.won .runs b{font-weight:800}.runs{font-size:20px;text-align:right;white-space:nowrap}.runs b{font-size:34px;line-height:1.1;font-weight:650;font-variant-numeric:tabular-nums}.runs small{display:block;font-size:13px;color:var(--soft)}.bat{grid-column:2/4;font-size:14px;color:var(--soft)}
+.cricket .side{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--hair)}.cricket .tn{font-size:22px;font-weight:650}.won .tn,.won .runs b{font-weight:800}.runs{font-size:20px;text-align:right;white-space:nowrap}.runs b{font-size:34px;line-height:1.1;font-weight:650;font-variant-numeric:tabular-nums}.runs small{display:block;font-size:13px;color:var(--soft)}.bat{grid-column:2/4;font-size:14px;color:var(--soft)}
 .stamp{margin:16px 0 10px}.stamp span{display:inline-block;border:3px solid var(--red);outline:1px solid var(--red);outline-offset:3px;color:var(--red);font-size:23px;font-weight:800;padding:3px 14px;transform:rotate(-3deg);margin-left:6px;mix-blend-mode:multiply}.seen .stamp span{animation:stamp .5s 1.4s cubic-bezier(.2,.9,.3,1) backwards}@keyframes stamp{0%{transform:rotate(9deg) scale(3);opacity:0}60%{transform:rotate(-4deg) scale(.94);opacity:1}}
 .best{font-size:15px;color:var(--soft)}.best b{color:var(--ink)}
 .next h4{margin:10px 0 2px;font-size:18px}.next li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 12px;align-items:center;border-top:1px solid var(--hair);padding:8px 0;font-weight:700;font-size:17px}.next small{display:block;font-weight:400;font-size:14px;color:var(--soft)}.next a{font-size:15px;text-align:right;font-weight:600}.next em{grid-column:3;font-style:normal;font-size:13.5px;color:var(--red);text-align:right}.now em{animation:beat 1.2s infinite}
@@ -70,6 +70,7 @@
 @media(prefers-reduced-motion:reduce){.leaf.old{display:none}}
 
 @media(min-width:1101px){.front:has(.piece:nth-child(8)):not(:has(.piece:nth-child(9))) .gold{grid-column:span 3}.front .gold::before{content:"";position:absolute;left:-22px;top:0;bottom:0;border-left:1px solid var(--hair)}}
+@media(min-width:641px) and (max-width:1100px){.front:has(.piece:nth-child(8)):not(:has(.piece:nth-child(9))) .gold{grid-column:span 2;grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.gold{grid-template-columns:minmax(0,1fr)}.goldpic{max-width:560px;margin:auto}}
 @media(max-width:640px){.gold tbody th span:last-child{display:block;margin:0;font-size:13px}.gold tbody td{font-size:15.5px;padding-left:5px}.gold tbody td:nth-child(2){font-size:18px}.gold thead th{font-size:14px;padding-left:5px}.gold thead small{font-size:11.5px}.gold .flag{width:34px;height:24px}.gold tbody th{padding:7px 0 5px}}
 @media print{.gold,.board,.cricket{break-inside:avoid}}

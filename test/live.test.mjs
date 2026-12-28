@@ -153,3 +153,9 @@ test('an old quiz is not shown', () => {
   assert.ok(quizBox(quiz, new Date('2026-12-29T08:00:00Z')));
   assert.equal(quizBox(quiz, new Date('2026-12-31T08:00:00Z')), '');
 });
+
+test('the live boxes do not restyle the stories', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../static/live.css', import.meta.url), 'utf8').replace(/\{[^{}]*\}/g, '{}');
+  for (const name of ['side', 'piece', 'lead', 'body', 'meta', 'card', 'more']) assert.doesNotMatch(css, new RegExp(`(^|[},{])\\s*\\.${name}(?![\\w-])`, 'm'), name);
+});
