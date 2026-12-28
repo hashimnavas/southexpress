@@ -1,0 +1,19 @@
+name: Live check
+on:
+  push:
+    branches: [live-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: rm -f content/market.json && npm run live
+        env:
+          SITE_UA: SouthExpressBot/1.0 (+https://southexpressnews.com)
+      - run: cat content/cricket.json; jq -c '.days|map([.d,.gold,.fx.INR])' content/market.json; jq -c 'del(.days)' content/market.json
