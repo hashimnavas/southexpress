@@ -109,3 +109,47 @@ test('the price address answers, or says it cannot', async () => {
     assert.equal((await onRequestGet()).status, 503);
   } finally { globalThis.fetch = real; }
 });
+
+import { hours, PLACES } from '../scripts/lib/weather.mjs';
+import { icon, read, say } from '../static/sky.js';
+import { checkQuestion, makeQuiz } from '../scripts/lib/quiz.mjs';
+import { calendarBox, quizBox } from '../scripts/lib/boxes.mjs';
+import { coming, DAYS, istDate, left, on } from '../static/days.js';
+import { loadConfig } from '../scripts/lib/store.mjs';
+
+const step = (i, mm = 0) => ({ time: new Date(Date.UTC(2026, 11, 28, i)).toISOString(), data: { instant: { details: { air_temperature: 20 + i, relative_humidity: 60 } }, next_1_hours: { summary: { symbol_code: mm ? 'lightrain' : 'clearsky_day' }, details: { precipitation_amount: mm } } } });
+test('weather for the hour, and when rain comes', () => {
+  const list = hours({ properties: { timeseries: Array.from({ length: 30 }, (_, i) => step(i, i === 9 ? 1.2 : 0)) } });
+  const w = read(list, Date.UTC(2026, 11, 28, 5, 40));
+  assert.equal(w.now[1], 25);
+  assert.equal(new Date(w.wet).getUTCHours(), 9);
+  assert.equal(read(list, Date.UTC(2026, 11, 31)), null);
+  assert.equal(say('heavyrainandthunder'), 'ഇടിയോടു കൂടിയ മഴ');
+  assert.equal(icon('clearsky_night'), '🌙');
+});
+test('every district has weather', () => { const ids = PLACES.map((p) => p[0]); for (const d of loadConfig().districts) assert.ok(ids.includes(d.id), d.id); });
+test('the calendar knows the day in India and the days to come', () => {
+  assert.equal(istDate(new Date('2027-04-14T19:00:00Z')), '2027-04-15');
+  assert.equal(on('2027-04-15')[0][1], 'വിഷു');
+  assert.equal(coming('2027-09-11')[0][1], 'തിരുവോണം');
+  assert.equal(left('2027-01-01', '2026-12-28'), 4);
+  assert.deepEqual([...DAYS].sort((a, b) => a[0].localeCompare(b[0])), DAYS);
+  assert.match(calendarBox(new Date('2026-12-28T08:00:00Z')), /ധനു 13/);
+  assert.equal(calendarBox(new Date('2028-02-01T08:00:00Z')), '');
+});
+const tale = { id: 'a1', slug: 's', title: 'ഗോവയിൽ പുതിയ പാലം', summary: 'ഗോവ സർക്കാർ 40 കോടി രൂപയുടെ പാലം തുറന്നു.', body: [] };
+const ask = { id: 'a1', q: 'പുതിയ പാലം തുറന്നത് ഏത് സംസ്ഥാനത്താണ്?', options: ['കേരളം', 'ഗോവ', 'പഞ്ചാബ്', 'അസം'], answer: 1 };
+test('a quiz question must be answered by its story', () => {
+  assert.equal(checkQuestion(ask, [tale]), null);
+  assert.equal(checkQuestion({ ...ask, answer: 0 }, [tale]), 'the answer is not in the story');
+  assert.equal(checkQuestion({ ...ask, options: ['കേരളം', 'ഗോവ', 'ഗോവ സർക്കാർ', 'അസം'] }, [tale]), 'a wrong option is in the story');
+  assert.equal(checkQuestion({ ...ask, id: 'zz' }, [tale]), 'unknown story');
+  const five = Array.from({ length: 5 }, (_, i) => ({ ...tale, id: `a${i}`, slug: `s${i}` }));
+  assert.equal(makeQuiz(five.map((p) => ({ ...ask, id: p.id })), five, '2026-12-28').questions.length, 5);
+  assert.equal(makeQuiz([ask, ask], [tale], '2026-12-28'), null);
+});
+test('an old quiz is not shown', () => {
+  const quiz = { day: '2026-12-28', questions: [{ ...ask, slug: 's' }] };
+  assert.ok(quizBox(quiz, new Date('2026-12-29T08:00:00Z')));
+  assert.equal(quizBox(quiz, new Date('2026-12-31T08:00:00Z')), '');
+});

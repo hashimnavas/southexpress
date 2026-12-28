@@ -1,11 +1,14 @@
 // The live boxes on the front page. Figures are printed at build time; static/live.js refreshes and animates them.
 import { esc, safeUrl } from './text.mjs';
 import { arrow, change, GULF, LANDS, metals, moved, send, toRupees, yesterday } from '../../static/rates.js';
+import { PLACES } from './weather.mjs';
+import { kollavarsham, hijri } from '../../static/calendar.js';
+import { coming, daysLeft, istDate, left, on } from '../../static/days.js';
 
 export const flag = (code, name = '') => `<span class="flag f-${code}"${name ? ` role="img" aria-label="${name}"` : ' aria-hidden="true"'}>${'<i></i>'.repeat(10)}</span>`;
 const when = (d, stamp) => `<time datetime="${d}">${stamp(d)}</time>`;
 
-// A short silent loop on white, printed onto the paper by its blend mode. It plays only while in view, and can be stopped.
+// A short silent loop on the paper's own colour, with soft edges. It plays only while in view, and can be stopped.
 const film = (name, w, h, alt) => `<div class="film ${name}pic"><video src="/live/${name}.mp4" poster="/live/${name}.jpg" width="${w}" height="${h}" muted loop playsinline preload="none" role="img" aria-label="${alt}"></video><button type="button" class="stop" aria-label="ചലനം തുടങ്ങുക അല്ലെങ്കിൽ നിർത്തുക" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="b" d="M8 5l12 7-12 7z"/></svg></button></div>`;
 
 function line(days) {
@@ -58,4 +61,21 @@ export function cricketBox({ last, next }, now) {
 ${last ? `<div class="scores"><p class="meta">${kind(last)}, ${CITY[last.venue] || esc(last.venue)}, ${day(last.day)}</p>${last.teams.map((t) => `<p class="side${t.code === won ? ' won' : ''}">${mark(t.code)}<span class="tn">${esc(team(t.code)[0])}</span><span class="runs">${t.inns.map((n) => `<b data-count>${esc(n.r)}</b>`).join(' &amp; ')}${t.inns.length === 1 && t.inns[0].o ? `<small>${esc(t.inns[0].o)} ഓവർ</small>` : ''}</span>${t.bat ? `<span class="bat">${esc(t.bat)}</span>` : ''}</p>`).join('')}<p class="stamp"><span>${esc(result(last.result))}</span></p>${last.best ? `<p class="best">കളിയിലെ താരം <b>${esc(last.best)}</b></p>` : ''}</div>` : ''}</div>
 ${next.length ? `<div class="next"><h4>അടുത്ത മത്സരങ്ങൾ</h4><ul>${next.map((m) => { const o = m.teams.find((t) => t.code !== 'IND')?.code; return `<li data-from="${m.at || m.day}" data-to="${m.ends || m.endDay}"${m.at ? ' data-timed' : ''}>${mark(o)}<span>${esc(team(o)[0])} <small>${kind(m)}, ${CITY[m.venue] || esc(m.venue)}</small></span><a${safeUrl(m.card) ? ` href="${esc(m.card)}" rel="noopener nofollow"` : ''}>${m.at ? day(m.at, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : day(m.day)}</a></li>`; }).join('')}</ul></div>` : ''}
 <p class="note">വിവരങ്ങൾ: <a href="${esc(src)}" rel="noopener">Wikipedia</a>${last && safeUrl(last.card) ? `. <a href="${esc(last.card)}" rel="noopener nofollow">പൂർണ സ്കോർകാർഡ്</a>` : ''}</p></aside>`;
+}
+
+// The district and the hour are filled in by the browser from /weather.json.
+export function weatherBox(w) {
+  const known = PLACES.filter(([id]) => w.places[id]);
+  return `<aside class="weather" aria-labelledby="wx" hidden><h3 id="wx">ഇന്നത്തെ കാലാവസ്ഥ</h3><div class="sky"><canvas aria-hidden="true"></canvas><label><span class="hide">സ്ഥലം തിരഞ്ഞെടുക്കുക</span><select>${known.map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}</select></label><p class="deg"><b></b><span></span></p></div><p class="rainy" role="status"></p><ol class="hours"></ol><p class="note">പ്രവചനം: <a href="https://www.met.no/en" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a></p></aside>`;
+}
+
+export function calendarBox(now) {
+  const today = istDate(now), f = (o) => new Intl.DateTimeFormat('ml-IN', { ...o, timeZone: 'Asia/Kolkata', numberingSystem: 'latn' }).format(now), k = kollavarsham(now), next = coming(today);
+  if (!next.length) return '';
+  return `<aside class="cal" aria-labelledby="cal"><h3 id="cal">ഇന്നത്തെ കലണ്ടർ</h3><div class="leafs"><div class="leaf" data-day="${today}"><p class="top"><b>${f({ month: 'long' })}</b> ${f({ year: 'numeric' })}</p><p class="num">${+today.slice(8)}</p><p class="wd">${f({ weekday: 'long' })}</p><p class="ml">${k.month} ${k.day} <small>കൊല്ലവർഷം ${k.year}</small></p><p class="hj">ഹിജ്റ ${hijri(now)}</p><p class="fest">${on(today).map((x) => x[1]).join(', ')}</p></div></div><h4>വരുന്ന വിശേഷദിനങ്ങൾ</h4><ul>${next.map((x) => `<li${x[2] ? ' class="off"' : ''}><span>${day(x[0], { day: 'numeric', month: 'short' })}</span><b>${x[1]}${x[3] ? '*' : ''}</b><em>${daysLeft(left(x[0], today))}</em></li>`).join('')}</ul><p class="note">ചുവപ്പ്: പൊതു അവധി.${next.some((x) => x[3]) ? ' * മാസപ്പിറവി അനുസരിച്ച് മാറാം.' : ''}</p></aside>`;
+}
+
+export function quizBox(quiz, now) {
+  if (!quiz?.questions?.length || left(istDate(now), quiz.day) > 1) return '';
+  return `<section class="sec quiz" id="quiz" aria-labelledby="qz" hidden><h2 id="qz">ഇന്നത്തെ 5 ചോദ്യങ്ങൾ</h2><div class="qbox"></div><script type="application/json" id="quizdata">${JSON.stringify(quiz).replace(/</g, '\\u003c')}</script></section>`;
 }

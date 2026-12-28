@@ -6,7 +6,7 @@ import { keepWithin, loadConfig, loadFolder, loadOwnPosts, readJson, ROOT } from
 import { stockFor } from './lib/photos.mjs';
 import fixedPages from './lib/pages.mjs';
 import { gregorian, hijri, kollavarsham } from '../static/calendar.js';
-import { cricketBox, goldBox, moneyBoard } from './lib/boxes.mjs';
+import { calendarBox, cricketBox, goldBox, moneyBoard, quizBox, weatherBox } from './lib/boxes.mjs';
 
 const preview = process.argv.includes('--preview');
 const c = loadConfig();
@@ -130,20 +130,28 @@ const proof = { day: gregorian(now), era: `കൊല്ലവർഷം ${kollava
 // Live boxes fill the gaps the stories leave: gold after the front stories, currency in Kerala, cricket beside a short section.
 const market = readJson(join(content, 'market.json'), null), game = readJson(join(content, 'cricket.json'), null);
 const gold = market ? goldBox(market, stamp) : '', money = market ? moneyBoard(market, stamp) : '', cricket = game ? cricketBox(game, now) : '';
+const sky = readJson(join(content, 'weather.json'), null);
+const weather = sky && now - Date.parse(sky.at) < 30 * 36e5 ? weatherBox(sky) : '', calendar = calendarBox(now), quiz = quizBox(readJson(join(content, 'quiz.json'), null), now);
+if (weather) save('/weather.json', JSON.stringify(sky.places));
 const longest = blocks.find((b) => b.s.id === 'kerala' && b.list.length > 2) || blocks.find((b) => b.list.length > 4) || blocks[0];
 const short = blocks.find((b) => b !== longest && b.list.length === 2) || blocks.find((b) => b !== longest && b.list.length === 1) || blocks.find((b) => b !== longest && b.s.id === 'sports') || blocks.at(-1);
+const roomy = blocks.filter((b) => b !== longest && b !== short && b.list.length > 2), find = (id, not) => roomy.find((b) => b.s.id === id && b !== not) || roomy.find((b) => b !== not);
+const forWeather = weather && find('districts'), forCalendar = calendar && find('gulf', forWeather);
 const withBox = (b, items) => {
   if (b === short && cricket) items.splice(b === longest ? items.length : 1, 0, cricket);
   if (b === longest && money) items.push(money);
+  if (b === forWeather) items.push(weather);
+  if (b === forCalendar) items.push(calendar);
   return items;
 };
 const home = lead.length ? `<section class="desk" aria-label="മേശപ്പുറത്തെ പത്രം"><div class="pin"><picture><source media="(max-aspect-ratio: 95/100)" srcset="/table/tall/still.jpg"><img src="/table/wide/still.jpg" alt="മരമേശയിൽ ആവി പറക്കുന്ന ചായയും ഇന്നത്തെ സൗത്ത് എക്സ്പ്രസ്സ് പത്രവും" fetchpriority="high"></picture><canvas aria-hidden="true"></canvas>
 ${worldTick()}
 <a class="cue" href="#main"><span>പത്രം തുറക്കാൻ താഴേക്ക് നീക്കുക</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
 <main id="main" class="broad"><header class="plate"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p><h1><img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347"></h1>
-<nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
+<nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}${quiz ? '<a href="#quiz">ക്വിസ്</a>' : ''}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
 <section class="front" aria-label="പ്രധാന വാർത്തകൾ">${lead.map((p, i) => piece(p, { h: 2, cls: i ? 'side' : 'lead', room: i ? 260 : 700, first: !i })).join('')}${gold}</section>
 ${blocks.map((b) => ({ ...b, items: withBox(b, b.list.map((p, i) => piece(p, { cls: i ? '' : 'big', photo: i < 4, room: i ? 280 : 620 }))) })).map(({ s, list, items }) => `<section class="sec" id="${s.id}" aria-labelledby="s-${s.id}"><h2 id="s-${s.id}">${s.name}<a href="/${s.id}/">എല്ലാ വാർത്തകളും</a></h2><div class="cols n${items.length > list.length && list.length < 3 ? 2 : Math.min(items.length, 4)}">${items.join('')}</div></section>`).join('')}
+${quiz}
 ${headlines.length ? `<section class="sec" id="others" aria-labelledby="el"><h2 id="el">മറ്റു മാധ്യമങ്ങളിൽ<a href="/headlines/">എല്ലാം കാണാം</a></h2><div class="else"><ul>${headlines.slice(0, 24).map(headline).join('')}</ul>${gdelt}</div></section>` : ''}
 <section class="sec mydist" aria-labelledby="md"><h2 id="md">നിങ്ങളുടെ ജില്ല</h2><div class="dl">${c.districts.map((d) => `<a href="/districts/${d.id}/" data-d="${d.id}">${d.name}</a>`).join('')}</div></section>
 <div class="imprint"><p><b>${esc(c.name)}</b> ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a> ${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join(' ')}</p></div></main>
