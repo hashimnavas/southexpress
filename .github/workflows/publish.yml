@@ -1,7 +1,7 @@
 name: Publish
 on:
   schedule:
-    # GitHub skips many timer slots, so there are three an hour; "due" lets one through about every two hours.
+    # GitHub skips many timer slots, so there are three an hour as a spare for timer.yml; "due" lets one through when the news is old.
     - cron: "11,31,51 * * * *"
   workflow_dispatch:
   push:
@@ -14,6 +14,21 @@ concurrency:
   group: publish
   cancel-in-progress: false
 jobs:
+  # Winds up the news timer again if it ever stopped.
+  timer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - continue-on-error: true
+        run: |
+          n=$(gh run list --workflow timer.yml --limit 5 --json status --jq '[.[]|select(.status!="completed")]|length')
+          echo "Timers running: $n"
+          [ "$n" != 0 ] || gh workflow run timer.yml --ref main
   due:
     runs-on: ubuntu-latest
     timeout-minutes: 5
