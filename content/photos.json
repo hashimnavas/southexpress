@@ -954,5 +954,89 @@
    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
    "credit": "Vyacheslav Argenberg"
   }
+ ],
+ "cuba": [
+  {
+   "title": "Santa Clara (Cuba).jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Santa_Clara_%28Cuba%29.jpg/960px-Santa_Clara_%28Cuba%29.jpg",
+   "w": 960,
+   "h": 650,
+   "page": "https://commons.wikimedia.org/wiki/File:Santa_Clara_(Cuba).jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Виктор Пинчук (автор фото и книги)"
+  },
+  {
+   "title": "Cuba, New Mexico.JPG",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Cuba%2C_New_Mexico.JPG/960px-Cuba%2C_New_Mexico.JPG",
+   "w": 960,
+   "h": 640,
+   "page": "https://commons.wikimedia.org/wiki/File:Cuba,_New_Mexico.JPG",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "credit": "Thomson200"
+  },
+  {
+   "title": "Cuba - Cubans plowing.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Cuba_-_Cubans_plowing.jpg/960px-Cuba_-_Cubans_plowing.jpg",
+   "w": 960,
+   "h": 591,
+   "page": "https://commons.wikimedia.org/wiki/File:Cuba_-_Cubans_plowing.jpg",
+   "license": "Public domain",
+   "licenseUrl": null,
+   "credit": "Cuban Card Co."
+  },
+  {
+   "title": "Cuba - Cuban road.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Cuba_-_Cuban_road.jpg/960px-Cuba_-_Cuban_road.jpg",
+   "w": 960,
+   "h": 612,
+   "page": "https://commons.wikimedia.org/wiki/File:Cuba_-_Cuban_road.jpg",
+   "license": "Public domain",
+   "licenseUrl": null,
+   "credit": "Unknown author"
+  }
+ ],
+ "mekedatu": [
+  {
+   "title": "Mekedatu in summer 2012.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Mekedatu_in_summer_2012.jpg/960px-Mekedatu_in_summer_2012.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Mekedatu_in_summer_2012.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "credit": "Rayabhari"
+  },
+  {
+   "title": "Mekedatu,Kanakapura.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Mekedatu%2CKanakapura.jpg/960px-Mekedatu%2CKanakapura.jpg",
+   "w": 960,
+   "h": 713,
+   "page": "https://commons.wikimedia.org/wiki/File:Mekedatu,Kanakapura.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Abhiram24"
+  },
+  {
+   "title": "Sangam-Mekedatu bangalore.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Sangam-Mekedatu_bangalore.jpg/960px-Sangam-Mekedatu_bangalore.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Sangam-Mekedatu_bangalore.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Badalpradhan"
+  },
+  {
+   "title": "Sangam-Mekedatu bangalore river.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Sangam-Mekedatu_bangalore_river.jpg/960px-Sangam-Mekedatu_bangalore_river.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Sangam-Mekedatu_bangalore_river.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Badalpradhan"
+  }
  ]
 }
