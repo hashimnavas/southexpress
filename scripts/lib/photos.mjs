@@ -22,6 +22,9 @@ export function thumbOf(url) {
 const PLACE = '(stadium|airport|road|street|bridge|station|statue|university|college|hospital|park|museum)';
 const namedAfter = (title, words) => words.length > 1 && new RegExp(`${words.join('[^\\p{L}\\p{N}]+')}[^\\p{L}\\p{N}]+${PLACE}`, 'iu').test(title);
 
+// "Asha Menon Pillai" is not "Asha Menon": another name straight after the words can be somebody else.
+const longerName = (title, words) => words.length > 1 && new RegExp(`${words.join('[^\\p{L}\\p{N}]+')} +(?!(at|in|on|with|during|and|of|the|for|from|by|as|addressing|speaking|meets|visits|view|town|city|portrait|official|photo|skyline|night|cropped)\\b)\\p{L}{3,}`, 'iu').test(title);
+
 // Every word must be in the file's own name: a match in its description or categories can be a photo of anything.
 export function choose(pages, query) {
   const words = query === null ? null : query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !['the', 'and', 'for'].includes(w));
@@ -29,7 +32,7 @@ export function choose(pages, query) {
     const i = p.imageinfo?.[0], m = i?.extmetadata || {};
     const v = (k) => plain(String(m[k]?.value ?? ''));
     return i && { title: p.title.replace(/^File:/, ''), rank: p.index, w: i.width, h: i.height, mime: i.mime, thumb: thumbOf(i.url), tw: i.thumbwidth, th: i.thumbheight, page: i.descriptionurl, license: v('LicenseShortName'), licenseUrl: safeUrl(v('LicenseUrl')), credit: v('Artist').slice(0, 80) || 'Wikimedia Commons' };
-  }).filter((x) => x && x.mime === 'image/jpeg' && x.w > 1280 && x.w / x.h > 1.2 && x.w / x.h < 2.6 && FREE.test(x.license) && !/\b(nc|nd)\b/i.test(x.license) && !NOT_PHOTO.test(x.title) && (words === null || (words.length > 0 && words.every((w) => x.title.toLowerCase().includes(w)) && !namedAfter(x.title, words))))
+  }).filter((x) => x && x.mime === 'image/jpeg' && x.w > 1280 && x.w / x.h > 1.2 && x.w / x.h < 2.6 && FREE.test(x.license) && !/\b(nc|nd)\b/i.test(x.license) && !NOT_PHOTO.test(x.title) && (words === null || (words.length > 0 && words.every((w) => x.title.toLowerCase().includes(w)) && !namedAfter(x.title, words) && !longerName(x.title.replace(/\.jpe?g$/i, ''), words))))
     .sort((a, b) => a.rank - b.rank);
 }
 

@@ -140,3 +140,7 @@ test('adds newer Flash models and drops retired ones', async () => {
   assert.deepEqual(await withNewModels(['gemini-3.8-flash', 'gemini-3.6-flash'], 'k', f), ['gemini-3.8-flash', 'gemini-4.2-flash']);
   assert.deepEqual(await withNewModels(['a'], 'k', async () => { throw new Error('x'); }), ['a']);
 });
+test('a longer name is not taken for the same person', () => {
+  const list = [pageOf('Asha Menon Pillai.jpg', 'CC0'), pageOf('Asha Menon at Kochi.jpg', 'CC0'), pageOf('Asha Menon.jpg', 'CC0')];
+  assert.deepEqual(choose(list, 'asha menon').map((p) => p.title), ['Asha Menon at Kochi.jpg', 'Asha Menon.jpg']);
+});
