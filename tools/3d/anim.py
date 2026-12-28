@@ -88,13 +88,19 @@ class Show:
     def place(s,arm,o,sl,hr,M,w,P,elbow):
         d=unit(elbow-w);loc=M.T@d;v=arm.pose({**P,'elbow':loc});v=v@M.T+w;setv(o,v);hr.set(v,M@unit(np.array([0,1.,0]))*1.0);sl.set(w,d,np.array([0,0,1.]))
     def at(s,u): s.left(u);s.right(u);s.view(u)
-    def mask(s,path):
+    def bare(s,u,glass):
+        "The scene with no hands: the page turns by itself, and the glass stands still or is not there."
+        s.at(u if u>.4 else 0);s.view(u)
+        for o in (s.lo,s.ls.o,s.lh.o,s.ro,s.rs.o,s.rh.o): o.hide_render=True
+        s.tea.location=s.TEA;s.tea.rotation_euler=(0,0,0);s.cupvis=glass;s.pour(s.now)
+    def mask(s,path,white=None):
+        white=white or (lambda o,m:m==s.pm)
         if not hasattr(s,'bw'):
             s.bw=[]
             for c in (0,1):
                 m=bpy.data.materials.new('m%d'%c);m.use_nodes=True;t=m.node_tree;t.nodes.clear();e=t.nodes.new('ShaderNodeEmission');e.inputs[0].default_value=(c,c,c,1);o=t.nodes.new('ShaderNodeOutputMaterial');t.links.new(e.outputs[0],o.inputs[0]);s.bw.append(m)
         obs=[o for o in s.sc.objects if o.type=='MESH' and o.material_slots];keep=[(o,o.material_slots[0].material) for o in obs];c=s.sc.cycles;r=s.sc.render;v=s.sc.view_settings;old=(c.samples,c.use_denoising,r.resolution_percentage,v.view_transform,v.look,v.exposure)
-        for o,m in keep: o.material_slots[0].material=s.bw[int(m==s.pm)]
+        for o,m in keep: o.material_slots[0].material=s.bw[int(bool(white(o,m)))]
         c.samples=12;c.use_denoising=False;r.resolution_percentage=50;v.look='None';v.view_transform='Raw';v.exposure=0;s.go(path)
         for o,m in keep: o.material_slots[0].material=m
         c.samples,c.use_denoising,r.resolution_percentage,v.view_transform,v.look,v.exposure=old

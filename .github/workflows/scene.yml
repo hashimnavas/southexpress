@@ -17,7 +17,7 @@ jobs:
       max-parallel: 17
       matrix:
         table: ${{ fromJSON(inputs.tables) }}
-        part: [tall 0 2, tall 1 2, wide 0 4, wide 1 4, wide 2 4, wide 3 4]
+        part: [tall 0 1, wide 0 2, wide 1 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,8 +35,8 @@ jobs:
         run: |
           set -o pipefail
           set -- $PART
-          python tools/3d/run.py "$1" "$TABLE" "$2" "$3" 32 /tmp/out | grep --line-buffered -E "FRAME|Error"
-          b="scene/$1-$TABLE-$2"
+          python tools/3d/bare.py "$1" "$TABLE" "$2" "$3" 32 /tmp/out | grep --line-buffered -E "FRAME|Error"
+          b="bare/$1-$TABLE-$2"
           cd /tmp/out && git init -q -b "$b" && git config user.name "South Express bot" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add . && git commit -qm "Scene pictures"
           for n in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$b" && exit 0; sleep $((n * 15)); done; exit 1
