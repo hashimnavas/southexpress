@@ -159,3 +159,16 @@ test('the live boxes do not restyle the stories', async () => {
   const css = readFileSync(new URL('../static/live.css', import.meta.url), 'utf8').replace(/\{[^{}]*\}/g, '{}');
   for (const name of ['side', 'piece', 'lead', 'body', 'meta', 'card', 'more']) assert.doesNotMatch(css, new RegExp(`(^|[},{])\\s*\\.${name}(?![\\w-])`, 'm'), name);
 });
+
+test('only a free photo of the player is used, with its credit', async () => {
+  const { credited } = await import('../scripts/lib/player.mjs');
+  const page = (l, mime = 'image/jpeg') => ({ imageinfo: [{ mime, url: 'https://x/a.jpg', width: 407, height: 577, descriptionurl: 'https://commons.wikimedia.org/wiki/File:A.jpg', extmetadata: { LicenseShortName: { value: l }, Artist: { value: '<b>PMO</b>' } } }] });
+  assert.equal(credited(page('CC BY-SA 4.0')).credit, 'PMO');
+  assert.equal(credited(page('GODL-India')).w, 407);
+  assert.equal(credited(page('CC BY-NC 2.0')), null);
+  assert.equal(credited(page('Fair use')), null);
+  assert.equal(list[0].bestPage, 'Vaibhav Sooryavanshi');
+  const m = { ...list[0], photo: { src: '/photos/player-1.jpg', w: 407, h: 577, page: 'https://commons.wikimedia.org/x', credit: 'PMO', license: 'CC0', licenseUrl: '' } };
+  assert.match(cricketBox({ last: m, next: [] }, new Date('2026-12-28')), /player-1\.jpg[\s\S]*66 \(25\)[\s\S]*PMO/);
+  assert.match(cricketBox({ last: list[0], next: [] }, new Date('2026-12-28')), /star bare/);
+});

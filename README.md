@@ -39,11 +39,11 @@ The front page is a 3D scene: scrolling moves a hand that takes the tea away and
 ## Live boxes
 `npm run live` saves `market.json`, `cricket.json` and `weather.json` in `content/`; a source that fails keeps its last good values. `scripts/lib/boxes.mjs` prints the boxes into the gaps on the front page and `static/live.js` moves them.
 - Gold, silver, currency: xaus.com (free, commercial use allowed), and the daily CC0 currency-api as fallback and for the month's line. `functions/api/market.js` gives open pages a fresh price every five minutes. These are world prices, before Indian duty and GST.
-- Cricket: India's tour articles on Wikipedia, so results come after the match, not ball by ball.
+- Cricket: India's tour articles on Wikipedia, so results come after the match, not ball by ball. The player of the match appears with the free photo from their own Wikipedia article (`scripts/lib/player.mjs`); without one, only the name is shown.
 - Weather: MET Norway (CC BY 4.0), 14 districts and 8 Gulf cities.
 - Calendar: `static/days.js` holds the holidays. **Add the 2028 list at the end of 2027**; without it the box disappears by itself.
 - Quiz: five questions a day written by Gemini from the site's own stories in `npm run collect`. A question whose answer is not word for word in its story is dropped.
-- The gold and ball films are rendered from `tools/3d/gold.py` and `ball.py`, then packed with `film.py`.
+- The gold film is rendered with `tools/3d/gold.py`, `goldmask.py` and `film.py`; the stumps picture with `ball.py`.
 
 ## Credits
 - Flags: flag-icons (MIT).

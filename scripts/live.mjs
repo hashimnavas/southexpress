@@ -4,13 +4,19 @@ import { join } from 'node:path';
 import { readJson, ROOT } from './lib/store.mjs';
 import { market } from './lib/market.mjs';
 import { cricket } from './lib/cricket.mjs';
+import { playerPhoto } from './lib/player.mjs';
 import { weather } from './lib/weather.mjs';
 const get = async (url) => {
   const r = await fetch(url, { headers: { 'user-agent': process.env.SITE_UA || 'SouthExpressBot/1.0' }, signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 };
-const jobs = { market: () => market(get, old('market')), cricket: () => cricket(get), weather: () => weather(get, old('weather')) };
+const game = async () => {
+  const c = await cricket(get);
+  if (c.last) try { c.last.photo = await playerPhoto(get, c.last.bestPage, old('cricket')?.last?.photo); } catch (e) { console.warn(`player photo: ${e.message}`); }
+  return c;
+};
+const jobs = { market: () => market(get, old('market')), cricket: game, weather: () => weather(get, old('weather')) };
 const file = (n) => join(ROOT, 'content', `${n}.json`);
 const old = (n) => (existsSync(file(n)) ? readJson(file(n), null) : null);
 for (const [n, job] of Object.entries(jobs)) {

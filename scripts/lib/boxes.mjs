@@ -52,13 +52,24 @@ const kind = (m) => `${m.women ? 'വനിതാ ' : ''}${m.no ? `${m.no}-ാ�
 const day = (d, o = { day: 'numeric', month: 'long' }) => new Intl.DateTimeFormat('ml-IN', { ...o, timeZone: 'Asia/Kolkata', numberingSystem: 'latn' }).format(new Date(d));
 const mark = (c) => (team(c)[2] ? flag(team(c)[2]) : `<span class="flag none" aria-hidden="true">${esc(c)}</span>`);
 
+// Photos with somebody else at the right edge: show the left part only.
+const LEFT = new Set(['/photos/player-d4d2a1c0f12b.jpg']);
+// The player of the match, with small stumps and a ball standing in the corner of the photo.
+function star(m) {
+  const p = m.photo, bat = m.teams.map((t) => t.bat).find((b) => m.best && b.startsWith(m.best))?.slice(m.best.length).trim();
+  const stumps = '<img class="stumps" src="/live/stumps.webp" alt="" width="256" height="280" loading="lazy" decoding="async">';
+  if (!m.best) return `<div class="star bare">${stumps}</div>`;
+  const name = `<figcaption><small>കളിയിലെ താരം</small><b>${esc(m.best)}</b>${bat ? `<span>${esc(bat)}</span>` : ''}</figcaption>`;
+  return `<div class="star${p ? '' : ' bare'}"><figure>${p ? `<div class="print"><div class="shot${LEFT.has(p.src) ? ' left' : ''}"><img src="${esc(p.src)}" alt="${esc(m.best)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></div>${stumps}</div>` : stumps}${name}</figure>${p ? `<p class="by">ഫയൽ ചിത്രം: <a href="${esc(p.page)}" rel="noopener">${esc(p.credit)}</a>, ${p.licenseUrl ? `<a href="${esc(p.licenseUrl)}" rel="noopener license">${esc(p.license)}</a>` : esc(p.license)}</p>` : ''}</div>`;
+}
+
 export function cricketBox({ last, next }, now) {
   next = next.filter((m) => (m.ends || `${m.endDay}T23:59:59Z`) > now.toISOString());
   if (!last && !next.length) return '';
   const won = last && ENGLISH[last.result.match(/^(.+?)(?: [Ww]omen)? won by/)?.[1]];
   const src = (last || next[0]).source;
-  return `<aside class="cricket" aria-labelledby="cricket"><h3 id="cricket">ക്രിക്കറ്റ് സ്കോർബോർഡ്</h3><div class="pitch">${film('ball', 440, 440, 'ക്രിക്കറ്റ് പന്തും സ്റ്റമ്പും')}
-${last ? `<div class="scores"><p class="meta">${kind(last)}, ${CITY[last.venue] || esc(last.venue)}, ${day(last.day)}</p>${last.teams.map((t) => `<p class="side${t.code === won ? ' won' : ''}">${mark(t.code)}<span class="tn">${esc(team(t.code)[0])}</span><span class="runs">${t.inns.map((n) => `<b data-count>${esc(n.r)}</b>`).join(' &amp; ')}${t.inns.length === 1 && t.inns[0].o ? `<small>${esc(t.inns[0].o)} ഓവർ</small>` : ''}</span>${t.bat ? `<span class="bat">${esc(t.bat)}</span>` : ''}</p>`).join('')}<p class="stamp"><span>${esc(result(last.result))}</span></p>${last.best ? `<p class="best">കളിയിലെ താരം <b>${esc(last.best)}</b></p>` : ''}</div>` : ''}</div>
+  return `<aside class="cricket" aria-labelledby="cricket"><h3 id="cricket">ക്രിക്കറ്റ് സ്കോർബോർഡ്</h3><div class="pitch">${last ? star(last) : ''}
+${last ? `<div class="scores"><p class="meta">${kind(last)}, ${CITY[last.venue] || esc(last.venue)}, ${day(last.day)}</p>${last.teams.map((t) => `<p class="side${t.code === won ? ' won' : ''}">${mark(t.code)}<span class="tn">${esc(team(t.code)[0])}</span><span class="runs">${t.inns.map((n) => `<b data-count>${esc(n.r)}</b>`).join(' &amp; ')}${t.inns.length === 1 && t.inns[0].o ? `<small>${esc(t.inns[0].o)} ഓവർ</small>` : ''}</span>${t.bat ? `<span class="bat">${esc(t.bat)}</span>` : ''}</p>`).join('')}<p class="stamp"><span>${esc(result(last.result))}</span></p></div>` : ''}</div>
 ${next.length ? `<div class="next"><h4>അടുത്ത മത്സരങ്ങൾ</h4><ul>${next.map((m) => { const o = m.teams.find((t) => t.code !== 'IND')?.code; return `<li data-from="${m.at || m.day}" data-to="${m.ends || m.endDay}"${m.at ? ' data-timed' : ''}>${mark(o)}<span>${esc(team(o)[0])} <small>${kind(m)}, ${CITY[m.venue] || esc(m.venue)}</small></span><a${safeUrl(m.card) ? ` href="${esc(m.card)}" rel="noopener nofollow"` : ''}>${m.at ? day(m.at, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : day(m.day)}</a></li>`; }).join('')}</ul></div>` : ''}
 <p class="note">വിവരങ്ങൾ: <a href="${esc(src)}" rel="noopener">Wikipedia</a>${last && safeUrl(last.card) ? `. <a href="${esc(last.card)}" rel="noopener nofollow">പൂർണ സ്കോർകാർഡ്</a>` : ''}</p></aside>`;
 }

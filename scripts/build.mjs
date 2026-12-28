@@ -44,7 +44,7 @@ const fixed = count(OUT) + c.sections.length * 40 + c.districts.length * 40 + pa
 posts = preview ? posts.slice(0, 36) : keepWithin(posts, (c.maxFiles || 19000) - fixed, (p) => picture(p)?.src);
 if (existsSync(PHOTOS)) {
   mkdirSync(join(OUT, 'photos'), { recursive: true });
-  for (const src of new Set(posts.map((p) => picture(p)?.src))) if (src?.startsWith('/photos/') && existsSync(join(ROOT, 'static', src))) cpSync(join(ROOT, 'static', src), join(OUT, src));
+  for (const src of new Set([...posts.map((p) => picture(p)?.src), readJson(join(content, 'cricket.json'), {}).last?.photo?.src])) if (src?.startsWith('/photos/') && existsSync(join(ROOT, 'static', src))) cpSync(join(ROOT, 'static', src), join(OUT, src));
 }
 
 const stamp = (d) => {
@@ -108,6 +108,9 @@ const shown = new Set();
 const fresh = (list, n) => { const out = []; for (const p of list) { if (out.length === n) break; if (shown.has(p.id) || [...out].some((o) => similarity(o.title, p.title) > 0.5)) continue; out.push(p); } out.forEach((p) => shown.add(p.id)); return out; };
 const ranked = posts.slice(0, 80).sort((a, b) => (Date.parse(b.date) + b.importance * 5 * 36e5) - (Date.parse(a.date) + a.importance * 5 * 36e5));
 const lead = fresh(ranked, 8);
+// The top place needs a photo: if the first story has none, the next one that is about as important and has one goes up.
+const top = lead.findIndex((p) => picture(p) && p.importance >= lead[0].importance - 1);
+if (top > 0) lead.unshift(...lead.splice(top, 1));
 const heads = readJson(join(content, 'headlines.json'), null);
 const headlines = heads ? heads.items.filter((h) => safeUrl(h.url) && now - Date.parse(h.at) < 2 * 864e5) : [];
 const headline = (h) => `<li><a href="${esc(h.url)}" rel="noopener nofollow">${esc(h.title)}</a> <span>${esc(h.site)}, ${time(h.at)}</span></li>`;

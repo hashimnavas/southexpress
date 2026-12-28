@@ -34,7 +34,17 @@
   "venue": "Pune",
   "best": "Vaibhav Sooryavanshi",
   "card": "https://www.cricinfo.com/series/sri-lanka-in-india-2026-27-1529220/india-vs-sri-lanka-3rd-t20i-1529240/live-cricket-score",
-  "source": "https://en.wikipedia.org/wiki/Sri_Lankan_cricket_team_in_India_in_2026%E2%80%9327"
+  "source": "https://en.wikipedia.org/wiki/Sri_Lankan_cricket_team_in_India_in_2026%E2%80%9327",
+  "photo": {
+   "of": "Vaibhav Sooryavanshi",
+   "src": "/photos/player-d4d2a1c0f12b.jpg",
+   "w": 407,
+   "h": 577,
+   "page": "https://commons.wikimedia.org/wiki/File:Vaibhav_Suryavanshi_meets_PM_Modi.jpg",
+   "credit": "Prime Minister's Office",
+   "license": "GODL-India",
+   "licenseUrl": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf"
+  }
  },
  "next": [
   {

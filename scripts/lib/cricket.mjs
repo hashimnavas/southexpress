@@ -46,6 +46,7 @@ export function matches(text, { title = '', url = '' } = {}) {
       result: plain(f.result), day: new Date(when.start).toISOString().slice(0, 10), endDay: new Date(when.end).toISOString().slice(0, 10),
       at: at && new Date(at).toISOString(), ends: at && type !== 'Test' ? new Date(at + HOURS[type] * 36e5).toISOString() : null,
       venue: plain((f.venue || '').split(',').at(-1)), best: plain(f.motm).replace(/\s*\([^)]*\)$/, ''),
+      bestPage: (f.motm || '').match(/\[\[([^\]|]+)/)?.[1].trim() || '',
       card: (f.report || '').match(/https:\/\/[^\s\]]+/)?.[0] || '', source: url,
     });
   }
