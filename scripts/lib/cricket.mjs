@@ -17,7 +17,7 @@ export const plain = (s = '') => {
   return s.replace(/<br\s*\/?>[\s\S]*/i, '').replace(/<[^>]+>|'{2,}/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 };
 export function dates(text) {
-  const s = plain(text).toLowerCase(), year = +s.match(/\b(20\d\d)\b/)?.[1];
+  const s = plain(text).toLowerCase(), year = +(s.match(/\b20\d\d\b/g)?.at(-1) || 0);
   const days = [...s.replace(/\b20\d\d\b/g, '').matchAll(/\b(\d{1,2})\b/g)].map((m) => +m[1]);
   const months = [...s.matchAll(new RegExp(MONTHS.join('|'), 'g'))].map((m) => MONTHS.indexOf(m[0]));
   if (!year || !days.length || !months.length) return null;
@@ -55,7 +55,7 @@ export function matches(text, { title = '', url = '' } = {}) {
 // The article names of India's tours, from the list of the season's international cricket.
 export function tours(text) {
   const out = [];
-  for (const part of text.split(/^(?=={2,4}[^=])/m)) if (/\{\{\s*cr\w*(?:-rt)?\s*\|\s*IND\b/.test(part)) for (const m of part.matchAll(/\{\{\s*(?:main|main article)\s*\|\s*([^}|]+)/gi)) out.push(m[1].trim());
+  for (const part of text.split(/^(?=={2,4}[^=])/m)) if (/^=+[^=\n]*\bIndia\b/.test(part) || /\{\{\s*cr\w*(?:-rt)?\s*\|\s*IND\b/.test(part)) for (const m of part.matchAll(/\{\{\s*(?:main|main article)\s*\|\s*([^}|]+)/gi)) out.push(m[1].trim());
   return [...new Set(out)];
 }
 export const seasons = (now) => { const y = now.getUTCFullYear(), s = (a) => `International cricket in ${a}–${String(a + 1).slice(2)}`; return [s(y - 1), `International cricket in ${y}`, s(y)]; };

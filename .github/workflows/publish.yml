@@ -48,6 +48,9 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: npm run collect
+      - name: Refresh gold, currency and cricket
+        continue-on-error: true
+        run: npm run live
       - run: npm run build
       - name: Save new stories
         if: ${{ github.event_name != 'push' }}

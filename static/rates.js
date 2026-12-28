@@ -12,3 +12,5 @@ export const yesterday = (m) => { const today = m.at.slice(0, 10); return m.days
 export const arrow = (pc) => (pc > 0 ? 'up' : pc < 0 ? 'down' : 'same');
 export const moved = (pc) => (pc ? `${pc > 0 ? '▲' : '▼'} ${Math.abs(pc).toFixed(2)}%` : 'മാറ്റമില്ല');
 export const sane = (m) => m && m.gold > 500 && m.gold < 50000 && m.silver > 5 && m.silver < 1000 && ['INR', ...GULF.slice(1).map((g) => g[0])].every((c) => m.fx?.[c] > 0) && m.fx.INR > 40 && m.fx.INR < 250;
+// What 1,000 dirhams bring today, and the difference from yesterday in rupees.
+export const send = (m) => { const y = yesterday(m), now = Math.round(1000 * toRupees(m, 'AED')), d = y ? now - Math.round(1000 * toRupees(y, 'AED')) : 0; return { now: `₹${now.toLocaleString('en-IN')}`, way: arrow(d), words: d ? `ഇന്നലത്തേക്കാൾ ₹${Math.abs(d)} ${d > 0 ? 'കൂടുതൽ' : 'കുറവ്'}` : 'ഇന്നലത്തെ അതേ നിരക്ക്' }; };
