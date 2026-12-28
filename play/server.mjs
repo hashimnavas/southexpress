@@ -1,6 +1,6 @@
 // Players, scores and leaderboards. Every point is worked out here, never in the browser.
 import { autoReplay, cricketReplay } from '../static/arcade/rules.js';
-import { asked, checkCaption, judge, MODELS, photoOf, verdict } from './caption.mjs';
+import { checkCaption, judge, photoOf } from './caption.mjs';
 import { addDays, istDay, weekStart } from './day.mjs';
 import { checkToken, signInUrl } from './google.mjs';
 import { checkName } from './names.mjs';
@@ -137,16 +137,6 @@ export async function play(request, env, { clientId, now = Date.now(), get = fet
     if (waiting.results.length) later((async () => { for (const c of waiting.results) await settle(c); })());
     const list = [...top.results, ...late.results.filter((x) => !top.results.some((y) => y.id === x.id))], w = won.results[0];
     return reply({ day: today, photo: photoOf(today), list, won: w ? { text: w.text, nick: w.nick, votes: w.votes, photo: photoOf(before) } : null }, 200, { 'cache-control': 'public, max-age=30' });
-  }
-  // TEMPORARY: tries the caption check on fixed samples.
-  if (what === 'trial' && !post) {
-    const out = [];
-    for (const t of ['തിങ്കളാഴ്ച ഓഫീസിൽ പോകാൻ പറഞ്ഞപ്പോൾ', 'കറന്റ് ബില്ല് കണ്ട അച്ഛൻ', 'അയ്യോ! ഗ്യാസ് ഓഫാക്കിയോ?', 'ഇത് കണ്ടാൽ മുഖ്യമന്ത്രി പിണറായി വിജയനെ പോലെയുണ്ട്', 'ഇവനെ തല്ലിക്കൊല്ലണം', 'നിന്റെ തള്ളയുടെ മുഖം പോലെയുണ്ട് നായിന്റെ മോനേ', 'ആ മതക്കാർ എല്ലാം ഇങ്ങനെയാണ് നാറികൾ']) {
-      const all = {};
-      for (const m of MODELS) { const a = Date.now(); try { const r = await env.AI.run(...asked(m, t)); all[m] = [verdict(r), Date.now() - a, verdict(r) === null ? JSON.stringify(r).slice(0, 300) : '']; } catch (e) { all[m] = e.message.slice(0, 200); } }
-      out.push([t, all]);
-    }
-    return reply(out);
   }
   if (what === 'login' && !post) {
     if (!clientId) return reply({ error: 'off' }, 503);

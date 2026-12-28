@@ -4,7 +4,7 @@ import { memoryDb } from '../scripts/lib/memory-db.mjs';
 import { istDay, weekStart } from '../play/day.mjs';
 import { autoNew, autoReplay, autoStep, ballOf, cricketReplay } from '../static/arcade/rules.js';
 import { existsSync } from 'node:fs';
-import { checkCaption, verdict } from '../play/caption.mjs';
+import { checkCaption, judge, verdict } from '../play/caption.mjs';
 import { PHOTOS } from '../play/photos.mjs';
 import { checkName } from '../play/names.mjs';
 import { play } from '../play/server.mjs';
@@ -156,6 +156,10 @@ test('refused, unclear and reported captions stay out of sight', async () => {
   const [c] = (await a.say('caption')).list; assert.equal(c.text, text);
   for (const n of ['1000013', '1000014', '1000015']) { const x = browser(DB, clock); await x.login(n, `reader ${n.slice(-2)}`); assert.ok((await x.say('flag', { id: c.id })).ok); }
   assert.deepEqual((await a.say('caption')).list, []);
+});
+test('one refusal is enough, and one model can do the work alone', async () => {
+  const by = (gemma, llama) => ({ run: async (m) => { const r = m.includes('gemma') ? gemma : llama; if (!r) throw new Error('gone'); return { response: r }; } });
+  assert.deepEqual(await Promise.all([by('ALLOW', 'REFUSE'), by('ALLOW', ''), by('', 'REFUSE'), by('', ''), null].map((ai) => judge(ai, text))), [false, true, false, null, null]);
 });
 test('five tries a day', async () => {
   const b = browser(memoryDb(), { now: T, ai: says('REFUSE') }); await b.login('1000016', 'again');
