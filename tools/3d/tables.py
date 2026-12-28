@@ -1,0 +1,122 @@
+from drinks import *
+def setup(name,rough=.5):
+    m,t,p=mat(name,Roughness=rough);return m,t,p,node(t,'ShaderNodeTexCoord').outputs['Object']
+def N(t,v,s,d=5.,r=.6,dis=0.,sc=None):
+    if sc: mp=node(t,'ShaderNodeMapping',{0:v});mp.inputs['Scale'].default_value=sc;v=mp.outputs[0]
+    return node(t,'ShaderNodeTexNoise',{'Vector':v},Scale=float(s),Detail=float(d),Roughness=float(r),Distortion=float(dis)).outputs[0]
+def ramp(t,f,*st_):
+    r=node(t,'ShaderNodeValToRGB',{0:f});e=r.color_ramp.elements
+    while len(e)<len(st_): e.new(.5)
+    for q,(pos,c) in zip(e,st_): q.position=pos;q.color=(*(c if hasattr(c,'__len__') else (c,)*3),1)
+    return r.outputs[0]
+def mx(t,f,a,b,mode='MIX'):
+    q=node(t,'ShaderNodeMix',data_type='RGBA',blend_type=mode)
+    for s,v in ((0,f),(6,a),(7,b)):
+        if hasattr(v,'links') or hasattr(v,'is_output'): t.links.new(v,q.inputs[s])
+        else: q.inputs[s].default_value=v if s==0 else (*v,1)
+    return q.outputs[2]
+def bump(t,p,*hs):
+    n=None
+    for h,s,d in hs: b=node(t,'ShaderNodeBump',{'Height':h,**({'Normal':n} if n else {})},Strength=float(s),Distance=float(d));n=b.outputs[0]
+    t.links.new(n,p.inputs['Normal'])
+def rough(t,p,f,a,b): r=node(t,'ShaderNodeMapRange',{0:f});r.inputs[3].default_value=a;r.inputs[4].default_value=b;t.links.new(r.outputs[0],p.inputs['Roughness'])
+def boards(name,dark,mid,light,width=.17,gap=.0016,turn=False,ro=(.30,.58),shift=0.):
+    """Planed boards; grain runs along them and every board differs a little."""
+    def make():
+        m,t,p,v=setup(name);mp0=node(t,'ShaderNodeMapping',{0:v});mp0.inputs['Rotation'].default_value[2]=math.pi/2 if turn else 0;mp0.inputs['Location'].default_value=(0,shift,0);v=mp0.outputs[0];s=node(t,'ShaderNodeSeparateXYZ',{0:v})
+        d=node(t,'ShaderNodeMath',{0:s.outputs[1]},operation='DIVIDE');d.inputs[1].default_value=width;fl=node(t,'ShaderNodeMath',{0:d.outputs[0]},operation='FLOOR');wn=node(t,'ShaderNodeTexWhiteNoise',noise_dimensions='1D');t.links.new(fl.outputs[0],wn.inputs['W'])
+        sc=node(t,'ShaderNodeVectorMath',{0:wn.outputs[1]},operation='SCALE');sc.inputs['Scale'].default_value=7.;ad=node(t,'ShaderNodeVectorMath',{0:v,1:sc.outputs[0]},operation='ADD');q=ad.outputs[0]
+        a=N(t,q,1.7,6,.6,.8,(1.5,13,1));fib=N(t,q,2.2,9,.72,0,(5,170,1));mpw=node(t,'ShaderNodeMapping',{0:q});mpw.inputs['Scale'].default_value=(1.2,11,1);wv=node(t,'ShaderNodeTexWave',{'Vector':mpw.outputs[0]},Scale=.7,Distortion=9.,Detail=4.,bands_direction='Y').outputs[1]
+        f1=node(t,'ShaderNodeMix',data_type='FLOAT');f1.inputs[0].default_value=.30;t.links.new(a,f1.inputs[2]);t.links.new(wv,f1.inputs[3]);f2=node(t,'ShaderNodeMix',data_type='FLOAT');f2.inputs[0].default_value=.5;t.links.new(f1.outputs[0],f2.inputs[2]);t.links.new(fib,f2.inputs[3])
+        c=ramp(t,f2.outputs[0],(.27,dark),(.5,mid),(.73,light));hv=node(t,'ShaderNodeMapRange',{0:wn.outputs[0]});hv.inputs[3].default_value=.78;hv.inputs[4].default_value=1.18;c=mx(t,1.,c,ramp(t,hv.outputs[0],(0,0),(1,1)),'MULTIPLY')
+        fr=node(t,'ShaderNodeMath',{0:s.outputs[1]},operation='PINGPONG');fr.inputs[1].default_value=width/2;g=node(t,'ShaderNodeMapRange',{0:fr.outputs[0]});g.inputs[2].default_value=gap;t.links.new(mx(t,g.outputs[0],(.006,.004,.003),c),p.inputs['Base Color']);rough(t,p,fib,*ro);bump(t,p,(fib,.22,.0012),(g.outputs[0],.8,.003));return m
+    return make
+def rock():
+    m,t,p,v=setup('rock',.72);big=N(t,v,5,8,.62,.4);med=N(t,v,28,8,.66);fine=N(t,v,170,6,.7);cr=node(t,'ShaderNodeTexVoronoi',{'Vector':v},Scale=430.).outputs[1];g=node(t,'ShaderNodeRGBToBW',{0:cr}).outputs[0]
+    c=ramp(t,g,(0,(.035,.034,.036)),(.16,(.12,.118,.115)),(.5,(.24,.232,.22)),(.86,(.40,.385,.36)),(1,(.58,.56,.52)));c=mx(t,.85,c,ramp(t,med,(.3,(.52,.50,.48)),(.72,(1.0,.98,.95))),'MULTIPLY');c=mx(t,.9,c,ramp(t,big,(.32,(.55,.49,.42)),(.62,(1,1,1))),'MULTIPLY')
+    li=N(t,v,11,9,.72,.8);lm=ramp(t,li,(.60,0),(.66,1));lf=ramp(t,fine,(.42,0),(.55,1));k=mx(t,1.,lm,lf,'MULTIPLY');c=mx(t,k,c,(.30,.32,.20));t.links.new(c,p.inputs['Base Color'])
+    ck=node(t,'ShaderNodeTexVoronoi',{'Vector':mx(t,.12,v,node(t,'ShaderNodeTexNoise',{'Vector':v},Scale=9.,Detail=6.).outputs[1])},Scale=2.3,feature='DISTANCE_TO_EDGE').outputs[0];cm=ramp(t,ck,(0,0),(.010,1))
+    bump(t,p,(big,1.,.022),(med,.9,.006),(cm,.9,.004),(fine,.8,.0011));return m
+def concrete():
+    m,t,p,v=setup('concrete',.8);big=N(t,v,3.2,7,.6,.5);med=N(t,v,24,7,.62);fine=N(t,v,420,5,.75);tr=N(t,v,2.,6,.6,.4,(3,26,1))
+    c=ramp(t,big,(.28,(.200,.196,.186)),(.52,(.275,.270,.258)),(.76,(.345,.338,.322)));c=mx(t,.7,c,ramp(t,med,(.3,(.78,.77,.75)),(.7,(1.08,1.08,1.07))),'MULTIPLY');c=mx(t,.5,c,ramp(t,fine,(.32,(.6,.6,.6)),(.62,(1.08,1.08,1.08))),'MULTIPLY')
+    ho=node(t,'ShaderNodeTexVoronoi',{'Vector':v},Scale=95.);pm=ramp(t,ho.outputs[0],(.07,0),(.13,1));hs=ramp(t,node(t,'ShaderNodeRGBToBW',{0:ho.outputs[1]}).outputs[0],(.66,1),(.70,0));pit=mx(t,hs,pm,(1,1,1))
+    ck=node(t,'ShaderNodeTexVoronoi',{'Vector':mx(t,.16,v,node(t,'ShaderNodeTexNoise',{'Vector':v},Scale=5.,Detail=5.,Roughness=.5).outputs[1])},Scale=1.05,feature='DISTANCE_TO_EDGE').outputs[0];cm=ramp(t,ck,(.0004,0),(.0022,1))
+    c=mx(t,1.,c,mx(t,.75,(1,1,1),pit),'MULTIPLY');c=mx(t,1.,c,mx(t,.7,(1,1,1),cm),'MULTIPLY');t.links.new(c,p.inputs['Base Color']);bump(t,p,(tr,.35,.004),(med,.35,.003),(fine,.5,.0006),(pit,.9,.0018),(cm,.8,.002));return m
+def bench():
+    """Old tea shop bench: painted planks, worn down to grey wood where people sit."""
+    m,t,p,v=setup('bench',.5);s=node(t,'ShaderNodeSeparateXYZ',{0:v});fib=N(t,v,2.2,9,.74,0,(5,150,1));gr=N(t,v,1.8,7,.62,.9,(1.6,14,1))
+    wood=ramp(t,mx(t,.5,gr,fib),(.30,(.060,.042,.028)),(.5,(.165,.120,.082)),(.7,(.300,.232,.165)));sh=N(t,v,6,5);paint=ramp(t,sh,(.3,(.026,.105,.112)),(.7,(.058,.175,.172)));paint=mx(t,.5,paint,ramp(t,fib,(.3,(.62,.62,.62)),(.7,(1.08,1.08,1.08))),'MULTIPLY')
+    pp=node(t,'ShaderNodeMath',{0:s.outputs[1]},operation='PINGPONG');pp.inputs[1].default_value=.0925;ed=node(t,'ShaderNodeMapRange',{0:pp.outputs[0]});ed.inputs[1].default_value=.002;ed.inputs[2].default_value=.022;ed.inputs[3].default_value=.24;ed.inputs[4].default_value=0
+    wear=N(t,v,5.5,10,.74,.5,(1.,2.6,1));w=node(t,'ShaderNodeMath',{0:wear,1:ed.outputs[0]},operation='ADD');w2=node(t,'ShaderNodeMath',{0:w.outputs[0],1:node(t,'ShaderNodeMapRange',{0:fib}).outputs[0]},operation='ADD');w2.inputs[1].links[0].from_node.inputs[3].default_value=-.09;w2.inputs[1].links[0].from_node.inputs[4].default_value=.09
+    k=ramp(t,w2.outputs[0],(.555,0),(.575,1));c=mx(t,k,paint,wood);dirt=N(t,v,14,8,.7);c=mx(t,.6,c,ramp(t,dirt,(.3,(.55,.5,.44)),(.62,(1,1,1))),'MULTIPLY');g=node(t,'ShaderNodeMapRange',{0:pp.outputs[0]});g.inputs[1].default_value=.0022;g.inputs[2].default_value=.0042
+    t.links.new(mx(t,g.outputs[0],(.004,.003,.002),c),p.inputs['Base Color']);rough(t,p,k,.34,.74);inv=ramp(t,w2.outputs[0],(.555,1),(.580,0));bump(t,p,(fib,.35,.0014),(inv,.7,.0007),(g.outputs[0],1.,.006));return m
+# ---------- things on the table
+def spot(portrait): return (.050,.345) if portrait else (-.415,.232)
+def steel_plate(x,y,R=.082):
+    m,t,p,v=setup('steel',.2);p.inputs['Metallic'].default_value=1;p.inputs['Base Color'].default_value=(.62,.61,.59,1);n=N(t,v,60,4);rough(t,p,n,.16,.34)
+    o=lathe('plate',[(.0001,.0016),(R*.72,.0016),(R*.80,.0030),(R*.90,.0125),(R*.93,.0140),(R,.0146),(R*1.012,.0138),(R*1.0,.0128),(R*.94,.0120),(R*.82,.0004),(.0001,.0002)],m,160);o.location=(x,y,0);return o
+def banana_leaf(x,y,R,a=0.,z=.0030):
+    m=leaf_mat((.055,.200,.028),(.13,.32,.07),34.,.34);o=leaf(R*2.2,R*1.55,m,.0,fold=.02,wavy=.035);c,s=np.cos(a),np.sin(a);put(o,(x-R*1.1*c,y-R*1.1*s,z),(0,0,a));return o
+def crust(name,cols,scale=1.):
+    m,t,p,v=setup(name,.45);a=N(t,v,60*scale,7,.66,.6);b=N(t,v,420*scale,5,.7);c=ramp(t,a,*cols);c=mx(t,.55,c,ramp(t,b,(.3,(.62,.55,.48)),(.65,(1.12,1.1,1.05))),'MULTIPLY');t.links.new(c,p.inputs['Base Color']);rough(t,p,a,.55,.26);p.inputs['Subsurface Weight'].default_value=.18;p.inputs['Subsurface Radius'].default_value=(1,.5,.2);p.inputs['Subsurface Scale'].default_value=.002;p.inputs['Coat Weight'].default_value=.25;p.inputs['Coat Roughness'].default_value=.2;bump(t,p,(a,.5,.0016),(b,.6,.0006));return m
+def ball(nu=220,nv=110):
+    u=np.linspace(0,2*np.pi,nu,endpoint=False);v=np.linspace(0,np.pi,nv);uu,vv=np.meshgrid(u,v);P=np.stack([np.sin(vv)*np.cos(uu),np.sin(vv)*np.sin(uu),np.cos(vv)],-1).reshape(-1,3);F=[(j*nu+i,(j+1)*nu+i,(j+1)*nu+(i+1)%nu,j*nu+(i+1)%nu) for j in range(nv-1) for i in range(nu)];return P,F
+def fritter(seed,m,L=.118,W=.036,T_=.017):
+    """Pazham pori: a long slice of ripe banana in puffed golden batter."""
+    P,F=ball();s=seed*3.7;V=np.sign(P)*np.abs(P)**np.array([.72,.8,.8])*np.array([L/2,W/2,T_/2]);out=[]
+    for q,n in zip(V,P):
+        k=MN.fractal(Vector(q*70)+Vector((s,0,0)),1.,2.,4)*.0026+max(0,MN.noise(Vector(q*230)+Vector((0,s,0))))*.0015;b=.09*(q[0]/(L/2))**2*W*2.2;w=1-.24*(q[0]/(L/2))*(1 if seed%2 else -1);frill=.0022*max(0,1-abs(q[2])/.0035)*(1+MN.noise(Vector((q[0]*110+s,q[1]*110,0))));o=q*np.array([1,w,1])+n*(k+frill*np.array([1,1,0]));out.append((o[0],o[1]+b,o[2]))
+    return mesh('pori',out,F,m)
+def pori(portrait):
+    x,y=spot(portrait);steel_plate(x,y,.086);m=crust('batter',((.30,(.27,.085,.014)),(.47,(.50,.215,.035)),(.68,(.66,.36,.075))))
+    for i,(dx,dy,z,rz,rx,ry) in enumerate(((-.006,-.031,.0115,.10,.05,0),(.004,.006,.0115,-.06,-.04,0),(-.004,.040,.0115,.05,.04,0),(.008,-.008,.0265,.72,.05,.03))): put(fritter(i+1,m),(x+dx,y+dy,z),(rx,ry,rz+.25))
+def patty(seed,R=.0285,T_=.0165):
+    """Parippuvada: split lentils pressed into a disc and fried hard, with curry leaf and red chilli."""
+    P,F=ball(260,130);rng=np.random.default_rng(seed);s=seed*5.1;V=np.sign(P)*np.abs(P)**np.array([.85,.85,.75])*np.array([R,R,T_/2]);out=[];col=[]
+    for q,n in zip(V,P):
+        d,_=MN.voronoi(Vector(q*250)+Vector((s,s,0)));g=min(1,d[0]/.55);k=MN.fractal(Vector(q*75)+Vector((s,0,0)),1.,2.,4)*.0030;h=.0021*(1-g*g)*1.;rag=1+.09*MN.noise(Vector((n[0]*2.2+s,n[1]*2.2,0)));o=q*np.array([rag,rag,1])+n*(k+h);out.append(o);col.append(1-g)
+    return out,F,col
+def vada(portrait):
+    x,y=spot(portrait);steel_plate(x,y,.086);banana_leaf(x,y,.066,.5)
+    m,t,p,v=setup('vada',.5);at=node(t,'ShaderNodeAttribute',attribute_name='g').outputs['Fac'];a=N(t,v,90,7,.7);b=N(t,v,500,4,.7);c=ramp(t,at,(.05,(.085,.026,.007)),(.4,(.27,.105,.022)),(.95,(.56,.30,.065)));c=mx(t,.75,c,ramp(t,a,(.3,(.42,.30,.22)),(.62,(1.12,1.08,1.0))),'MULTIPLY');t.links.new(c,p.inputs['Base Color']);rough(t,p,a,.6,.3);p.inputs['Coat Weight'].default_value=.2;bump(t,p,(b,.6,.0006))
+    gm=leaf_mat((.035,.085,.014),(.08,.15,.035),8.,.35);rm,_,_=mat('chilli',Base_Color=(.36,.018,.008,1),Roughness=.25);rng=np.random.default_rng(8)
+    for i,(dx,dy,z,rx,ry) in enumerate(((-.033,-.018,.0125,.03,.02),(.030,-.024,.0125,-.04,.02),(.001,.034,.0125,.02,-.05),(.002,-.002,.0270,.10,.06))):
+        V,F,g=patty(i+1);o=mesh('vada',V,F,m);l=o.data.attributes.new('g','FLOAT','POINT');l.data.foreach_set('value',np.array(g,np.float32));put(o,(x+dx,y+dy,z),(rx,ry,i*1.3))
+        for k in range(5):
+            r=.021*np.sqrt(rng.random());b_=rng.random()*6.28;zz=z+.0165/2*(1-.25*(r/.0285)**2)+.0016
+            if k<3: put(leaf(.011,.0045,gm,.6,seed=k),(x+dx+r*np.cos(b_),y+dy+r*np.sin(b_),zz),(rng.normal(0,.25),rng.normal(0,.2),rng.random()*6.28))
+            else: put(lathe('ch',[(.0009,-.0006),(.0021,-.0005),(.0023,0),(.0021,.0005),(.0009,.0006)],rm,24),(x+dx+r*np.cos(b_),y+dy+r*np.sin(b_),zz+.0004),(rng.normal(0,.5),rng.normal(0,.5),0))
+def marigold(R,m,seed):
+    rng=np.random.default_rng(seed);V=[];F=[];k=0;n=150
+    for i in range(n):
+        q=(i+.5)/n;a=i*2.39996;el=np.pi/2-q**.62*2.0;L=R*(.32+.55*q**.5);w=R*(.20+.17*q);ca,sa=np.cos(a),np.sin(a);d=np.array([np.cos(el)*ca,np.cos(el)*sa,np.sin(el)]);la=np.array([-sa,ca,0]);up=np.cross(d,la);b0=np.array([0,0,-R*.12])+d*R*.18
+        for u in np.linspace(0,1,6):
+            for s in (-1,-.5,0,.5,1): V.append(b0+d*L*u*(1-.10*abs(s)*u)+la*s*w*(.35+.65*u**.8)+up*(-.16*R*u*u+.07*R*np.sin(s*5+i+u*2)*u+.05*R*s*s))
+        for iu in range(5):
+            for j in range(4): F.append((k+iu*5+j,k+iu*5+j+1,k+(iu+1)*5+j+1,k+(iu+1)*5+j))
+        k+=30
+    return mesh('mg',V,F,m,sub=1)
+def vase(portrait):
+    x,y=(.045,.330) if portrait else (-.398,.212);m,t,p,v=setup('ceramic',.16);n=N(t,v,20,5);c=ramp(t,n,(.3,(.030,.085,.150)),(.7,(.055,.140,.220)));sp=N(t,v,900,2);c=mx(t,ramp(t,sp,(.68,0),(.72,1)),c,(.5,.48,.42));t.links.new(c,p.inputs['Base Color']);p.inputs['Coat Weight'].default_value=.6
+    o=lathe('vase',[(.0001,0),(.026,0),(.030,.003),(.040,.024),(.0435,.045),(.039,.068),(.028,.088),(.0235,.098),(.0265,.110),(.0255,.1115),(.0215,.099),(.026,.086),(.0001,.080)],m,140);o.location=(x,y,0)
+    rng=np.random.default_rng(12);gm=leaf_mat((.030,.115,.020),(.09,.22,.055),8.,.45);sm_,_,_=mat('stem',Base_Color=(.05,.13,.03,1),Roughness=.6)
+    def petal(a,b):
+        m,t,p,v=setup('petals',.55);n=N(t,v,70,4);t.links.new(ramp(t,n,(.3,a),(.7,b)),p.inputs['Base Color']);p.inputs['Subsurface Weight'].default_value=.3;p.inputs['Subsurface Radius'].default_value=(1,.5,.1);p.inputs['Subsurface Scale'].default_value=.002;return m
+    pm=[petal((.62,.15,.004),(.80,.29,.012)),petal((.74,.36,.010),(.86,.52,.035)),petal((.70,.66,.55),(.84,.81,.72))]
+    top=np.array([x,y,.108])
+    for i,(a,r,z,R,c) in enumerate(((.4,.046,.060,.027,0),(1.7,.050,.052,.025,1),(2.9,.044,.064,.026,0),(4.1,.052,.050,.024,2),(5.3,.048,.058,.026,1),(0,.004,.084,.027,0),(3.5,.070,.034,.019,2),(.95,.074,.030,.018,2))):
+        d=np.array([r*np.cos(a),r*np.sin(a),z]);e=top+d;o=marigold(R,pm[c],i);put(o,e,(-.55*np.sin(a)*(r>.01)*-1*-1,.55*np.cos(a)*(r>.01),a))
+        cu=bpy.data.curves.new('st','CURVE');cu.dimensions='3D';cu.bevel_depth=.0013;sp=cu.splines.new('BEZIER');sp.bezier_points.add(1);A_,B_=sp.bezier_points;A_.co=top-np.array([0,0,.02]);B_.co=e-np.array([0,0,R*.3]);A_.handle_left_type=A_.handle_right_type=B_.handle_left_type=B_.handle_right_type='AUTO';cu.materials.append(sm_);bpy.context.scene.collection.objects.link(bpy.data.objects.new('st',cu))
+    for i in range(16): a=i*2.4+rng.normal(0,.2);r=.030+.028*rng.random();put(leaf(.052+.018*rng.random(),.021,gm,.8,.12,i),(x+r*.55*np.cos(a),y+r*.55*np.sin(a),.112+.022*rng.random()),(rng.normal(0,.3),-.25+rng.normal(0,.25),a))
+none=lambda portrait:None
+def small(make,k,at=None):
+    def go(portrait):
+        old=set(bpy.data.objects);make(portrait);new=[o for o in set(bpy.data.objects)-old if o.parent is None];x,y=at(portrait) if at else spot(portrait)
+        e=bpy.data.objects.new('g',None);bpy.context.scene.collection.objects.link(e);e.scale=(k,k,k);e.location=(x*(1-k),y*(1-k),0)
+        for o in new: o.parent=e
+    return go
+TABLES={'wood':(wood_mat,none),'rock':(rock,none),'bench':(bench,none),'concrete':(concrete,none),
+ 'vase':(boards('oak',(.205,.112,.050),(.330,.200,.098),(.440,.290,.158),.21,.0011,False,(.34,.6),.03),small(vase,.80,lambda p:(.045,.330) if p else (-.398,.212))),
+ 'pori':(boards('rosewood',(.018,.0075,.0045),(.050,.019,.010),(.105,.042,.020),.24,.0012,False,(.16,.40),.10),small(pori,.84)),
+ 'vada':(boards('teak',(.115,.070,.040),(.215,.142,.086),(.320,.225,.145),.125,.0020,True,(.40,.68),.02),small(vada,.84))}

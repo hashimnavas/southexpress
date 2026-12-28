@@ -75,9 +75,12 @@ def tea():
 def mesh_ico():
     import bmesh;b=bmesh.new();bmesh.ops.create_icosphere(b,subdivisions=2,radius=1);b.verts.ensure_lookup_table();r=(np.array([v.co[:] for v in b.verts]),np.array([[v.index for v in f.verts] for f in b.faces]));b.free();return r
 def cloth():
-    m,t,p=mat('cloth',Base_Color=(.70,.665,.60,1),Roughness=.92);p.inputs['Sheen Weight'].default_value=.25;uv=node(t,'ShaderNodeTexCoord').outputs['UV']
-    w=node(t,'ShaderNodeTexWave',{'Vector':uv},Scale=110.,bands_direction='X');w2=node(t,'ShaderNodeTexWave',{'Vector':uv},Scale=130.,bands_direction='Y');a=node(t,'ShaderNodeMath',{0:w.outputs[1],1:w2.outputs[1]},operation='ADD')
-    b=node(t,'ShaderNodeBump',{'Height':a.outputs[0]},Strength=.25,Distance=.0006);t.links.new(b.outputs[0],p.inputs['Normal']);return m
+    """Blue and white striped cotton."""
+    m,t,p=mat('cloth',Roughness=.95);p.inputs['Sheen Weight'].default_value=.15;p.inputs['Specular IOR Level'].default_value=.2;uv=node(t,'ShaderNodeTexCoord').outputs['UV'];sx=node(t,'ShaderNodeSeparateXYZ',{0:uv})
+    k=node(t,'ShaderNodeMath',{0:sx.outputs[0]},operation='MULTIPLY');k.inputs[1].default_value=44.;f=node(t,'ShaderNodeMath',{0:k.outputs[0]},operation='FRACT');r=node(t,'ShaderNodeValToRGB',{0:f.outputs[0]});e=r.color_ramp.elements;r.color_ramp.interpolation='CONSTANT';e[0].color=(.60,.60,.57,1);e[1].position=.62;e[1].color=(.115,.20,.36,1)
+    n=node(t,'ShaderNodeTexNoise',{'Vector':uv},Scale=160.,Detail=3.);mx=node(t,'ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY');mx.inputs[0].default_value=.35;t.links.new(r.outputs[0],mx.inputs[6]);t.links.new(n.outputs[0],mx.inputs[7]);t.links.new(mx.outputs[2],p.inputs['Base Color'])
+    w=node(t,'ShaderNodeTexWave',{'Vector':uv},Scale=90.,bands_direction='X');w2=node(t,'ShaderNodeTexWave',{'Vector':uv},Scale=140.,bands_direction='Y');a=node(t,'ShaderNodeMath',{0:w.outputs[1],1:w2.outputs[1]},operation='ADD')
+    b=node(t,'ShaderNodeBump',{'Height':a.outputs[0]},Strength=.3,Distance=.0005);n2=node(t,'ShaderNodeTexNoise',{'Vector':uv},Scale=9.,Detail=4.,Distortion=1.2);b2=node(t,'ShaderNodeBump',{'Height':n2.outputs[0],'Normal':b.outputs[0]},Strength=.7,Distance=.006);t.links.new(b2.outputs[0],p.inputs['Normal']);return m
 class Sleeve:
     N,K=72,110
     def __init__(s,name,m,seed):

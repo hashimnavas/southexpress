@@ -1,4 +1,4 @@
-import sys,re;sys.path.insert(0,'/tmp/3d')
+import sys,re;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import numpy as np
 from mhp import load
 H,A,_=load('base.pack');T,TA,_=load('targets.pack')

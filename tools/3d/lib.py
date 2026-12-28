@@ -1,17 +1,17 @@
-import sys;sys.path.insert(0,'/tmp/3d')
+import sys;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import bpy,math,base64,re,os,numpy as np
 from mathutils import Matrix,Vector
 PK='/tmp/3d/pk/'
 def reset(samples=48,w=1280,h=720):
     bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene
     s.render.engine='CYCLES';c=s.cycles;c.device='CPU';c.samples=samples;c.use_adaptive_sampling=True;c.adaptive_threshold=.03
-    c.use_denoising=True;c.denoiser='OPENIMAGEDENOISE';c.max_bounces=8;c.transmission_bounces=8;c.transparent_max_bounces=8;c.caustics_refractive=False;c.caustics_reflective=False;c.sample_clamp_indirect=4
+    c.use_denoising=True;c.denoiser='OPENIMAGEDENOISE';c.max_bounces=14;c.transmission_bounces=14;c.transparent_max_bounces=10;c.diffuse_bounces=3;c.glossy_bounces=4;c.caustics_refractive=False;c.caustics_reflective=False;c.sample_clamp_indirect=4
     s.render.use_persistent_data=True;s.render.resolution_x=w;s.render.resolution_y=h;s.render.resolution_percentage=100;s.view_settings.view_transform='AgX'
     try: s.view_settings.look='AgX - Medium High Contrast'
     except Exception as e: print(e)
     return s
 def hdri(name):
-    f=f'/tmp/3d/{name}.exr'
+    f=f'/tmp/{name}.exr'
     if not os.path.exists(f):
         t=open(PK+f'pmndrs-assets-1.7.0/package/hdri/{name}.exr.js').read();m=re.search(r'base64,([A-Za-z0-9+/=]+)',t);open(f,'wb').write(base64.b64decode(m[1]))
     return f
