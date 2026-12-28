@@ -1,7 +1,7 @@
 // Turns content/ into a finished website in dist/. Use --preview for a small copy with relative links.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { clip, esc, safeUrl, similarity, wholeVowels } from './lib/text.mjs';
 import { keepWithin, loadConfig, loadFolder, loadOwnPosts, readJson, ROOT } from './lib/store.mjs';
