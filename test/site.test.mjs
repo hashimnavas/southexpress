@@ -150,3 +150,9 @@ test('a brief names a leader only when a headline does', async () => {
   assert.deepEqual(unnamedLeaders('മുഖ്യമന്ത്രി പിണറായി വിജയൻ', 'Keralam CM orders police probe'), ['പിണറായി']);
   assert.deepEqual(unnamedLeaders('പിണറായി വിജയൻ', 'Pinarayi Vijayan replies'), []);
 });
+
+test('a vowel sign without a letter becomes a full vowel', async () => {
+  const { wholeVowels } = await import('../scripts/lib/text.mjs');
+  assert.equal(wholeVowels('50-\u0d3eം സ്ഥാനം, 15\u0d3eമത്'), '50-ആം സ്ഥാനം, 15ആമത്');
+  assert.equal(wholeVowels('കൊച്ചി 81-ലേക്ക് https://a.in/50-\u0d3eം'), 'കൊച്ചി 81-ലേക്ക് https://a.in/50-\u0d3eം');
+});

@@ -1,7 +1,7 @@
 // Turns content/ into a finished website in dist/. Use --preview for a small copy with relative links.
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { clip, esc, safeUrl, similarity } from './lib/text.mjs';
+import { clip, esc, safeUrl, similarity, wholeVowels } from './lib/text.mjs';
 import { keepWithin, loadConfig, loadFolder, loadOwnPosts, readJson, ROOT } from './lib/store.mjs';
 import { stockFor } from './lib/photos.mjs';
 import fixedPages from './lib/pages.mjs';
@@ -97,7 +97,7 @@ function save(path, html) {
     html = html.replace(/ (href|src|action|srcset|poster)="\/(?!\/)([^"]*)"/g, (m, a, p) => ` ${a}="${up}${p.replace(/(^|\/)$/, '$1index.html')}"`).replace(/ crossorigin/g, '').replace('<html ', `<html data-root="${up}" `);
   }
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, html);
+  writeFileSync(file, wholeVowels(html));
 }
 
 const img = (p, lazy = true) => { const i = picture(p); return i ? `<img src="${esc(i.src)}" alt=""${i.w ? ` width="${i.w}" height="${i.h}"` : ''}${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : '<span class="nophoto"></span>'; };
