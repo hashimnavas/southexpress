@@ -70,9 +70,8 @@ function story(g, s, x, y, w, size, { h = 0, cols = 1, body = 6, img, room = 139
 async function print(width) {
   const fonts = [head(60), '700 17px Anek', serif(19)].flatMap((f) => [document.fonts.load(f, 'കേരളം'), document.fonts.load(f, 'News 1')]);
   await Promise.allSettled(fonts);
-  const all = [...news.one, ...news.two, ...news.three];
-  const pics = new Map(await Promise.all(all.map(async (s) => [s, await photo(s.i)])));
-  const logo = await photo('/logo-ink.png');
+  const pics = new Map(), fetchAll = (list) => Promise.all(list.map(async (s) => pics.set(s, await photo(s.i))));
+  const [, logo] = await Promise.all([fetchAll(news.one), photo('/logo-ink.png')]);
   const img = (s) => pics.get(s);
   const folio = (g, n, name) => { rule(g, 40, 62, 920, 2); g.font = '700 20px Anek'; g.fillText(n, 40, 50); g.textAlign = 'center'; g.fillText(name, 500, 50); g.textAlign = 'right'; g.fillText(news.day, 960, 50); g.textAlign = 'left'; };
   const front = press(width, (g) => {
@@ -95,7 +94,8 @@ async function print(width) {
     let y = story(g, a, 40, 72, 920, 56, { h: 380, img: img(a), cols: 3, body: 6 }); rule(g, 40, y, 920, 2); const y0 = y + 6;
     for (let c = 0; c < 3; c++) { y = y0; if (c) rule(g, 40 + c * 313 - 11, y0 + 8, 1.2, 1380 - y0 - 8); rest.filter((_, i) => i % 3 === c).forEach((s, i) => { if (i && y < 1290) rule(g, 40 + c * 313, y, 293); y = story(g, s, 40 + c * 313, y, 293, 29, { h: i ? 0 : 172, img: img(s), body: 6 }) + 4; }); }
   });
-  return [front, inside(news.two, '2', 'സൗത്ത് എക്സ്പ്രസ്സ്'), inside(news.three, '3', 'സൗത്ത് എക്സ്പ്രസ്സ്')];
+  // The inner pages are printed once the front page is on the table.
+  return { front, inner: async () => { await fetchAll([...news.two, ...news.three]); return [inside(news.two, '2', 'സൗത്ത് എക്സ്പ്രസ്സ്'), inside(news.three, '3', 'സൗത്ത് എക്സ്പ്രസ്സ്')]; } };
 }
 
 // ---------- drawing
@@ -120,7 +120,7 @@ void main(){
 vec2 q=vec2(uv.x*ratio,uv.y);float sway=.05*sin(time*.55)+.03*sin(time*.93+1.);float l=fbm(q*2.4+vec2(sway,time*.012)+fbm(q*3.+sway)*.5);float sh=smoothstep(.48,.78,l)*.20*shade;
 // steam: thin curling sheets that leave the whole surface, draw together, then spread and thin out
 vec2 s=(uv-cup)*vec2(ratio,1.)/size;float up=clamp(s.y/5.6,0.,1.),d=0.;
-for(int k=0;k<3;k++){float q=float(k),t=time*(.34+.05*q)+q*17.;
+if(steam>.001&&s.y>-.3&&s.y<5.6&&abs(s.x)<9.)for(int k=0;k<3;k++){float q=float(k),t=time*(.34+.05*q)+q*17.;
 float lean=(fbm(vec2(s.y*.42-t*1.15,q*9.+time*.07))-.48)*(.5+3.1*up)*smoothstep(0.,.5,up+.12)+(q-1.)*.34*(1.-up)+(ratio<1.?-1.5:.3)*up;float w=mix(.52,.34,smoothstep(0.,.25,up))+1.15*up*up+.25*up;
 float x=(s.x-lean)/w;vec2 c=vec2(x*.95+q*5.,s.y*.50-t*1.7);vec2 curl=vec2(fbm(c*1.25+vec2(0.,time*.16)),fbm(c*1.25+vec2(5.2,1.3-time*.12)))-.5;
 float f=fbm(c+curl*2.3);float line=1.-abs(2.*fbm(c*vec2(1.5,.8)+curl*3.1+3.7)-1.);
@@ -128,14 +128,19 @@ d+=exp(-x*x*1.9)*(smoothstep(.36,.80,f)*.52+pow(clamp(line,0.,1.),7.)*.50*smooth
 d*=smoothstep(-.30,.55,s.y)*pow(1.-up,1.25)*.95*steam;d=1.-exp(-d*1.25);
 o=vec4(vec3(1.,.97,.92)*d,1.-(1.-sh)*(1.-d));}`;
 
+// The steam and shadows are soft, so they are worked out on a small picture and stretched over the big one. This keeps the graphics card free for the news tickers.
+const FS_SOFT = `#version 300 es
+precision mediump float;in vec2 sc;uniform sampler2D air;out vec4 o;void main(){o=texture(air,sc);}`;
+
 function engine(canvas, cams, pages, tall) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'low-power' });
   if (!gl) return null;
   const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.bindAttribLocation(p, 0, v === VS_FULL ? 'p' : 'v'); gl.bindAttribLocation(p, 1, 't'); gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
-  const A = prog(VS_FULL, FS_FRAME), B = prog(VS_PAGE, FS_PAGE), C = prog(VS_FULL, FS_AIR);
+  const A = prog(VS_FULL, FS_FRAME), B = prog(VS_PAGE, FS_PAGE), C = prog(VS_FULL, FS_AIR), D = prog(VS_FULL, FS_SOFT);
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   const tex = (src, mip) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); if (src) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); if (mip) { gl.generateMipmap(gl.TEXTURE_2D); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8); } } return t; };
-  const [p1, p2, p3] = pages.map((c) => tex(c, true)), frame = tex(null);
+  const blank = document.createElement('canvas'); blank.width = blank.height = 4; { const g = blank.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 4, 4); }
+  const p1 = tex(pages.front, true); let p2 = tex(blank, true), p3 = tex(blank, true); const frame = tex(null), mist = tex(null), small = gl.createFramebuffer(); let mw = 0, mh = 0, misty = -1;
   const quad = gl.createVertexArray(); gl.bindVertexArray(quad); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const count = (NS + 1) * (NT + 1), st = new Float32Array(count * 2), ix = []; let n = 0;
   for (let j = 0; j <= NT; j++) for (let i = 0; i <= NS; i++) { st[n++] = i / NS; st[n++] = j / NT; if (i < NS && j < NT) { const a = j * (NS + 1) + i; ix.push(a, a + 1, a + NS + 2, a, a + NS + 2, a + NS + 1); } }
@@ -150,6 +155,7 @@ function engine(canvas, cams, pages, tall) {
   const cam4 = (m) => { const [a, b, c, x, d, e, f, y, g, h, i, z] = m; return new Float32Array([a, b, c, 0, d, e, f, 0, g, h, i, 0, -(a * x + d * y + g * z), -(b * x + e * y + h * z), -(c * x + f * y + i * z), 1]); };
   return {
     size,
+    inner([a, b]) { gl.activeTexture(gl.TEXTURE1); p2 = tex(a, true); p3 = tex(b, true); },
     load(i, { m, cup }) { gl.bindTexture(gl.TEXTURE_2D, frame); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, m); if (cup) gl.texSubImage2D(gl.TEXTURE_2D, 0, cams[i].b[0], cams[i].b[1], gl.RGB, gl.UNSIGNED_BYTE, cup); shown = i; sheet(cams[i].p, cover); },
     draw(time, air) {
       if (shown < 0) return;
@@ -164,7 +170,15 @@ function engine(canvas, cams, pages, tall) {
       // steam and leaf shadows are alive even when nobody scrolls
       const [x, y, z] = k.t, e = (a, b, c) => { const q = [0, 1, 2].map((r) => M[r] * a + M[4 + r] * b + M[8 + r] * c + M[12 + r]); return [lens[0] * q[0] / -q[2] * 0.5 + 0.5, lens[1] * q[1] / -q[2] * 0.5 + 0.5, -q[2]]; };
       const cup = e(x, y, z + 0.078);
-      gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(C.p); gl.uniform4fv(C.u.fit, fit); gl.uniform1f(C.u.time, time); gl.uniform1f(C.u.steam, air.steam); gl.uniform1f(C.u.shade, air.shade); gl.uniform1f(C.u.ratio, ratio); gl.uniform2f(C.u.cup, cup[0], cup[1]); gl.uniform1f(C.u.size, 0.031 * lens[1] / cup[2] * 0.5); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.disable(gl.DEPTH_TEST);
+      if (Math.abs(time - misty) > 0.03) { // thirty times a second is enough for steam
+        misty = time; const q = 400 / Math.max(canvas.width, canvas.height), w = Math.max(1, Math.round(canvas.width * q)), h = Math.max(1, Math.round(canvas.height * q));
+        gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, mist); gl.bindFramebuffer(gl.FRAMEBUFFER, small);
+        if (w !== mw || h !== mh) { mw = w; mh = h; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mist, 0); }
+        gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.useProgram(C.p); gl.uniform4fv(C.u.fit, fit); gl.uniform1f(C.u.time, time); gl.uniform1f(C.u.steam, air.steam); gl.uniform1f(C.u.shade, air.shade); gl.uniform1f(C.u.ratio, ratio); gl.uniform2f(C.u.cup, cup[0], cup[1]); gl.uniform1f(C.u.size, 0.031 * lens[1] / cup[2] * 0.5); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, mist); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(D.p); gl.uniform1i(D.u.air, 3); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
   };
 }
@@ -254,6 +268,7 @@ async function begin() {
     cue.style.opacity = 1 - ss(pos / 0.06);
     document.body.classList.toggle('reading', pos > 0.9);
   };
+  let drawn = 0, seen = -1;
   function tick(now) {
     if (!run) { sound.rustle(0); pos = go(); reveal(); return; }
     const goal = go(), dt = Math.min(50, now - last || 16); last = now;
@@ -267,11 +282,14 @@ async function begin() {
     const p = cams[at].p, fast = Math.abs(step) * 1000 / dt;
     sound.rustle(p > 0.01 && p < 0.99 ? fast * 0.35 : 0);
     const cool = clamp((Date.now() - poured) / LONG); if (cool === 1 && !finished) finish();
+    if (at !== seen || now - drawn > (calm ? 250 : 31)) { drawn = now; seen = at;
     e.draw(calm ? 7 : now / 1000, { steam: drink === 'empty' ? 0 : heat * (1 - 0.65 * cool) * (1 - ss((pos - 0.24) / 0.12)), shade: 1 - 0.75 * ss((pos - 0.8) / 0.2) });
+    }
     reveal();
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
+  pages.inner().then((x) => { e.inner(x); seen = -1; }).catch(() => {});
   // the rest arrive quietly: a few across the whole movement first, then everything
   const order = [...new Set([16, 8, 4, 2, 1].flatMap((s) => Array.from({ length: Math.ceil(N / s) }, (_, i) => i * s)))].filter((i) => i < N); let q = 0;
   const pull = async () => { while (q < order.length) await get(order[q++]); };

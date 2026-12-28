@@ -51,6 +51,9 @@ jobs:
       - name: Refresh gold, currency and cricket
         continue-on-error: true
         run: npm run live
+      - name: Tool for light copies of photos
+        continue-on-error: true
+        run: pip install -q pillow
       - run: npm run build
       - name: Save new stories
         if: ${{ github.event_name != 'push' }}

@@ -1,7 +1,7 @@
-// Chooses today's table and drink before the first picture loads, never the same as last time. /?scene=rock-lemon shows a chosen pair.
+// Chooses today's table and drink before the first picture loads, never the same as last time. /?scene=pori-lemon shows a chosen pair.
 (() => {
-  const tables = { wood: '#6b4128', rock: '#77716b', bench: '#2f6a68', concrete: '#98948d', vase: '#a97a4f', pori: '#3a1d16', vada: '#8f7059' };
-  const drinks = ['chai', 'black', 'coffee', 'chamomile', 'milk', 'lemon'];
+  const tables = { pori: '#3a1d16', vada: '#8f7059' };
+  const drinks = ['chai', 'black', 'lemon', 'chamomile'];
   const desk = document.querySelector('.desk'), pin = desk.querySelector('.pin'), root = document.documentElement.dataset.root || '/';
   let last = [];
   try { last = (localStorage.getItem('scene') || '').split('-'); } catch { /* not kept */ }

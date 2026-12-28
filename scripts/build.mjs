@@ -1,4 +1,5 @@
 // Turns content/ into a finished website in dist/. Use --preview for a small copy with relative links.
+import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { clip, esc, safeUrl, similarity, wholeVowels } from './lib/text.mjs';
@@ -49,7 +50,10 @@ posts = preview ? posts.slice(0, 36) : keepWithin(posts, (c.maxFiles || 19000) -
 if (existsSync(PHOTOS)) {
   mkdirSync(join(OUT, 'photos'), { recursive: true });
   for (const src of new Set([...posts.map((p) => picture(p)?.src), readJson(join(content, 'cricket.json'), {}).last?.photo?.src])) if (src?.startsWith('/photos/') && existsSync(join(ROOT, 'static', src))) cpSync(join(ROOT, 'static', src), join(OUT, src));
+  // Light copies need Python with Pillow. Without it the site simply shows the full photos.
+  if (!preview) spawnSync('python3', [join(ROOT, 'tools/small.py'), OUT], { stdio: 'inherit' });
 }
+const light = (src) => { const s = src?.startsWith('/photos/') && src.replace('/photos/', '/photos/s/').replace(/\.\w+$/, '.webp'); return s && existsSync(join(OUT, s)) ? s : null; };
 
 const stamp = (d) => {
   const f = (o) => new Intl.DateTimeFormat('ml-IN', { ...o, timeZone: 'Asia/Kolkata', numberingSystem: 'latn' }).format(new Date(d));
@@ -102,7 +106,7 @@ function save(path, html) {
   writeFileSync(file, wholeVowels(html));
 }
 
-const img = (p, lazy = true) => { const i = picture(p); return i ? `<img src="${esc(i.src)}" alt=""${i.w ? ` width="${i.w}" height="${i.h}"` : ''}${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : '<span class="nophoto"></span>'; };
+const img = (p, lazy = true) => { const i = picture(p); const s = i && light(i.src); return i ? `<img src="${esc(i.src)}"${s ? ` srcset="${s} 900w, ${esc(i.src)} ${i.w || 1280}w" sizes="(max-width:640px) 60vw, 420px"` : ''} alt=""${i.w ? ` width="${i.w}" height="${i.h}"` : ''}${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : '<span class="nophoto"></span>'; };
 const credit = (i) => `${i.title ? `${esc(clip(i.title.replace(/\.jpe?g$/i, '').trim(), 60))}. ` : ''}<a href="${esc(i.page)}" rel="noopener">${esc(i.credit)}</a>, ${i.licenseUrl ? `<a href="${esc(i.licenseUrl)}" rel="noopener license">${esc(i.license)}</a>` : esc(i.license)}`;
 const kicker = (p) => `<p class="meta"><a href="${labelPath(p)}">${label(p)}</a> ${time(p.date)}</p>`;
 const card = (p, { h = 3, sum = true } = {}) => `<article class="card"><a class="ph" href="${p.path}" tabindex="-1" aria-hidden="true">${img(p)}</a><div><h${h}><a href="${p.path}">${esc(p.title)}</a></h${h}>${sum && p.summary ? `<p>${esc(clip(p.summary, 150))}</p>` : ''}${kicker(p)}</div></article>`;
@@ -141,7 +145,7 @@ const piece = (p, { h = 3, photo = true, room = 330, cls = '', first = false } =
   const all = words(p), i = photo && onPage(p), more = all.length > room + 60;
   return `<article class="piece ${cls}"><p class="meta"><a href="${labelPath(p)}">${label(p)}</a> ${time(p.date)}</p><h${h}><a href="${p.path}">${esc(p.title)}</a></h${h}>${i ? `<figure><a href="${p.path}" tabindex="-1" aria-hidden="true">${img(p, !first)}</a>${i.own ? '' : `<figcaption>ഫയൽ ചിത്രം: ${credit(i)}</figcaption>`}</figure>` : ''}<p class="body">${esc(more ? clip(all, room) : all)}${more ? ` <a class="more" href="${p.path}">തുടർന്ന് വായിക്കാം</a>` : ''}</p></article>`;
 };
-const print = (p, n) => ({ t: p.title, s: clip(words(p), n), l: label(p), i: onPaper(p)?.src });
+const print = (p, n) => ({ t: p.title, s: clip(words(p), n), l: label(p), i: ((x) => light(x) || x)(onPaper(p)?.src) });
 const [a1, a2, a3, a4, a5, ...inner] = lead;
 const spare = [...inner, ...blocks.flatMap((b) => b.list)].sort((a, b) => !(a.photo || a.image) - !(b.photo || b.image));
 const proof = { day: gregorian(now), era: `കൊല്ലവർഷം ${kollavarsham(now).text}`, one: [a1, a2, a3, a4, a5].filter(Boolean).map((p) => print(p, 420)), two: spare.slice(0, 8).map((p) => print(p, 560)), three: spare.slice(8, 16).map((p) => print(p, 560)) };

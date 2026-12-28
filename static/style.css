@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tick>div{flex:1;display:flex;overflow:hidden}.tick ul{flex:none;display:flex;align-items:center;white-space:nowrap}
 .tick li{padding-inline:22px;position:relative}.tick li::after{content:"";position:absolute;right:-3px;top:50%;width:6px;height:6px;background:#e23a4e;rotate:45deg;translate:0 -50%}
 .tick em{font-style:normal;font-weight:700;color:#ffb3a8;margin-right:9px}
-.tick.run ul{animation:roll var(--d,60s) linear infinite}.tick.slow.run ul{animation-direction:reverse}.tick:hover ul,.tick:focus-within ul,.tick.stop ul{animation-play-state:paused!important}
+.tick.run ul{will-change:transform;animation:roll var(--d,60s) linear infinite}.tick.slow.run ul{animation-direction:reverse}.tick:hover ul,.tick:focus-within ul,.tick.stop ul{animation-play-state:paused!important}
 .tick:not(.run)>div{overflow-x:auto}
 .tick button{flex:none;width:44px;border:0;background:#1c0e08;display:grid;place-items:center}.tick svg{width:18px;fill:currentColor}.b{display:none}.stop .a{display:none}.stop .b{display:inline}
 .tick.live{position:fixed;inset:auto 0 0;height:var(--tick);background:#c20e28;color:#fff;font-size:18px;font-weight:600;z-index:20;box-shadow:0 -6px 24px #1c0e0866}
