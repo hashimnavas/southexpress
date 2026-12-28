@@ -43,7 +43,12 @@ export async function play(request, env, { quiz, clientId, now = Date.now(), get
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply({ error: 'json' }, 400);
   }
 
-  const setup = async () => { if (!ready.has(db)) { await db.batch(SCHEMA.map((s) => db.prepare(s))); ready.add(db); } };
+  // The tables are made once, on the very first request.
+  const setup = async () => {
+    if (ready.has(db)) return;
+    try { await db.prepare('SELECT 1 FROM sessions LIMIT 1').first(); } catch (e) { if (!/no such table/i.test(e.message)) throw e; await db.batch(SCHEMA.map((s) => db.prepare(s))); }
+    ready.add(db);
+  };
   const jar = cookies(request);
   const who = async () => {
     const t = jar['__Host-play'];
