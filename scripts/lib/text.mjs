@@ -68,4 +68,5 @@ export function unsupportedNumbers(summary, source) {
 export const tidy = (s) => plain(s).replace(/([\u0d3e-\u0d4c])\1+/g, '$1');
 
 // True when letters from another script are mixed in, such as Tamil inside a Malayalam word.
-export const mixedScript = (s) => /[^\P{L}\p{Script=Malayalam}\p{Script=Latin}]/u.test(s);
+// No Malayalam word begins with ള or ഴ; one that does is a slip.
+export const mixedScript = (s) => (/[^\P{L}\p{Script=Malayalam}\p{Script=Latin}]/u.test(s)) || /(^|[\s(‘“'"])[ളഴ]/u.test(s);

@@ -94,6 +94,7 @@ test('repairs doubled vowel signs and refuses letters from another script', () =
   assert.equal(tidy('ഒത്തുുകളി'), 'ഒത്തുകളി');
   assert.equal(mixedScript('പദ്ധ\u0ba4ി'), true);
   assert.equal(mixedScript('പദ്ധതി 2027 AI'), false);
+  assert.equal(mixedScript('വൈസ് ചെയർമാൻ ളായെൻ'), true);
   assert.match(check({ ...good, title: `${good.title} \u0ba4` }, 'Abu Dhabi 2027', config), /another script/);
 });
 
