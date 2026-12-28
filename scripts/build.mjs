@@ -6,6 +6,7 @@ import { keepWithin, loadConfig, loadFolder, loadOwnPosts, readJson, ROOT } from
 import { stockFor } from './lib/photos.mjs';
 import fixedPages from './lib/pages.mjs';
 import { gregorian, hijri, kollavarsham } from '../static/calendar.js';
+import { calendarBox, cricketBox, goldBox, moneyBoard, quizBox, weatherBox } from './lib/boxes.mjs';
 
 const preview = process.argv.includes('--preview');
 const c = loadConfig();
@@ -69,7 +70,7 @@ function layout({ title, description, path, body, active, type = 'website', imag
 <link rel="canonical" href="${url}">${noindex || c.testing ? '<meta name="robots" content="noindex">' : '<meta name="robots" content="max-image-preview:large">'}${prev ? `<link rel="prev" href="${prev}">` : ''}${next ? `<link rel="next" href="${next}">` : ''}
 <meta property="og:type" content="${type}"><meta property="og:site_name" content="${esc(c.name)}"><meta property="og:title" content="${esc(title || c.name)}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:image" content="${c.url}${image || '/share.png'}"><meta property="og:locale" content="ml_IN"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#5b3420"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest"><link rel="alternate" type="application/rss+xml" title="${esc(c.name)}" href="/feed.xml">
-<link rel="preload" href="/fonts/anek-ml.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}</head>
+<link rel="preload" href="/fonts/anek-ml.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">${path === '/' ? '<link rel="stylesheet" href="/live.css">' : ''}${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}</head>
 <body${path === '/' ? ' class="home"' : ''}><a class="skip" href="#main">ഉള്ളടക്കത്തിലേക്ക്</a>
 ${path === '/' ? '' : `<header class="mast"><div class="wrap top"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p></div>
 <div class="wrap brand"><a class="logo${LOGO ? ' img' : ''}" href="/" aria-label="${esc(c.name)}, ഹോം">${wordmark}</a><form role="search" action="/search/"><label class="hide" for="q">വാർത്ത തിരയുക</label><input id="q" name="q" type="search" placeholder="വാർത്ത തിരയുക" autocomplete="off"><button>തിരയുക</button></form></div></header>`}
@@ -77,7 +78,7 @@ ${path === '/' ? '' : `${worldTick()}
 <nav class="sections" aria-label="വിഭാഗങ്ങൾ"><div class="wrap">${[{ id: '', name: 'ഹോം' }, { id: 'headlines', name: 'തലക്കെട്ടുകൾ' }, ...c.sections].map((s) => `<a href="${s.id ? `/${s.id}/` : '/'}"${active === s.id ? ' aria-current="page"' : ''}>${s.name}</a>`).join('')}</div></nav>`}
 ${path === '/' ? body : `<main id="main"><div class="page${bare ? '' : ' wrap'}">${body}</div></main>`}
 ${breakingTick()}${path === '/' ? '' : `<footer><div class="wrap"><div><p class="fname">${esc(c.name)}</p><p>ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a></p></div><nav aria-label="സൈറ്റ് വിവരങ്ങൾ">${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join('')}</nav></div></footer>`}
-<script type="module" src="/site.js"></script>${path === '/' ? '<script type="module" src="/paper.js"></script><noscript><link rel="stylesheet" href="/flat.css"></noscript>' : ''}</body></html>`;
+<script type="module" src="/site.js"></script>${path === '/' ? '<script type="module" src="/paper.js"></script><script type="module" src="/live.js"></script><noscript><link rel="stylesheet" href="/flat.css"></noscript>' : ''}</body></html>`;
 }
 
 const stop = '<button type="button" aria-label="ടിക്കർ നിർത്തുക" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="b" d="M8 5l12 7-12 7z"/></svg></button>';
@@ -91,7 +92,7 @@ function save(path, html) {
   if (preview && file.endsWith('.html')) {
     html = html.replace(/<link rel="(manifest|alternate)"[^>]*>/g, '').replace('<a href="/feed.xml">RSS</a>', '');
     const up = '../'.repeat(path.split('/').length - 2) || './';
-    html = html.replace(/ (href|src|action|srcset)="\/(?!\/)([^"]*)"/g, (m, a, p) => ` ${a}="${up}${p.replace(/(^|\/)$/, '$1index.html')}"`).replace(/ crossorigin/g, '').replace('<html ', `<html data-root="${up}" `);
+    html = html.replace(/ (href|src|action|srcset|poster)="\/(?!\/)([^"]*)"/g, (m, a, p) => ` ${a}="${up}${p.replace(/(^|\/)$/, '$1index.html')}"`).replace(/ crossorigin/g, '').replace('<html ', `<html data-root="${up}" `);
   }
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
@@ -126,17 +127,36 @@ const print = (p, n) => ({ t: p.title, s: clip(words(p), n), l: label(p), i: onP
 const [a1, a2, a3, a4, a5, ...inner] = lead;
 const spare = [...inner, ...blocks.flatMap((b) => b.list)].sort((a, b) => !(a.photo || a.image) - !(b.photo || b.image));
 const proof = { day: gregorian(now), era: `കൊല്ലവർഷം ${kollavarsham(now).text}`, one: [a1, a2, a3, a4, a5].filter(Boolean).map((p) => print(p, 420)), two: spare.slice(0, 8).map((p) => print(p, 560)), three: spare.slice(8, 16).map((p) => print(p, 560)) };
+// Live boxes fill the gaps the stories leave: gold after the front stories, currency in Kerala, cricket beside a short section.
+const market = readJson(join(content, 'market.json'), null), game = readJson(join(content, 'cricket.json'), null);
+const gold = market ? goldBox(market, stamp) : '', money = market ? moneyBoard(market, stamp) : '', cricket = game ? cricketBox(game, now) : '';
+const sky = readJson(join(content, 'weather.json'), null);
+const weather = sky && now - Date.parse(sky.at) < 30 * 36e5 ? weatherBox(sky) : '', calendar = calendarBox(now), quiz = quizBox(readJson(join(content, 'quiz.json'), null), now);
+if (weather) save('/weather.json', JSON.stringify(sky.places));
+const longest = blocks.find((b) => b.s.id === 'kerala' && b.list.length > 2) || blocks.find((b) => b.list.length > 4) || blocks[0];
+const short = blocks.find((b) => b !== longest && b.list.length === 2) || blocks.find((b) => b !== longest && b.list.length === 1) || blocks.find((b) => b !== longest && b.s.id === 'sports') || blocks.at(-1);
+const roomy = blocks.filter((b) => b !== longest && b !== short && b.list.length > 2), find = (id, not) => roomy.find((b) => b.s.id === id && b !== not) || roomy.find((b) => b !== not);
+const forWeather = weather && find('districts'), forCalendar = calendar && find('gulf', forWeather);
+const withBox = (b, items) => {
+  if (b === short && cricket) items.splice(b === longest ? items.length : 1, 0, cricket);
+  if (b === longest && money) items.push(money);
+  if (b === forWeather) items.push(weather);
+  if (b === forCalendar) items.push(calendar);
+  return items;
+};
 const home = lead.length ? `<section class="desk" aria-label="മേശപ്പുറത്തെ പത്രം"><div class="pin"><picture><source media="(max-aspect-ratio: 95/100)" srcset="/table/tall/still.jpg"><img src="/table/wide/still.jpg" alt="മരമേശയിൽ ആവി പറക്കുന്ന ചായയും ഇന്നത്തെ സൗത്ത് എക്സ്പ്രസ്സ് പത്രവും" fetchpriority="high"></picture><canvas aria-hidden="true"></canvas>
 ${worldTick()}
 <a class="cue" href="#main"><span>പത്രം തുറക്കാൻ താഴേക്ക് നീക്കുക</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
 <main id="main" class="broad"><header class="plate"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p><h1><img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347"></h1>
-<nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
-<section class="front" aria-label="പ്രധാന വാർത്തകൾ">${lead.map((p, i) => piece(p, { h: 2, cls: i ? 'side' : 'lead', room: i ? 260 : 700, first: !i })).join('')}</section>
-${blocks.map(({ s, list }) => `<section class="sec" id="${s.id}" aria-labelledby="s-${s.id}"><h2 id="s-${s.id}">${s.name}<a href="/${s.id}/">എല്ലാ വാർത്തകളും</a></h2><div class="cols n${Math.min(list.length, 4)}">${list.map((p, i) => piece(p, { cls: i ? '' : 'big', photo: i < 4, room: i ? 280 : 620 })).join('')}</div></section>`).join('')}
+<nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}${quiz ? '<a href="#quiz">ക്വിസ്</a>' : ''}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
+<section class="front" aria-label="പ്രധാന വാർത്തകൾ">${lead.map((p, i) => piece(p, { h: 2, cls: i ? 'side' : 'lead', room: i ? 260 : 700, first: !i })).join('')}${gold}</section>
+${blocks.map((b) => ({ ...b, items: withBox(b, b.list.map((p, i) => piece(p, { cls: i ? '' : 'big', photo: i < 4, room: i ? 280 : 620 }))) })).map(({ s, list, items }) => `<section class="sec" id="${s.id}" aria-labelledby="s-${s.id}"><h2 id="s-${s.id}">${s.name}<a href="/${s.id}/">എല്ലാ വാർത്തകളും</a></h2><div class="cols n${items.length > list.length && list.length < 3 ? 2 : Math.min(items.length, 4)}">${items.join('')}</div></section>`).join('')}
+${quiz}
 ${headlines.length ? `<section class="sec" id="others" aria-labelledby="el"><h2 id="el">മറ്റു മാധ്യമങ്ങളിൽ<a href="/headlines/">എല്ലാം കാണാം</a></h2><div class="else"><ul>${headlines.slice(0, 24).map(headline).join('')}</ul>${gdelt}</div></section>` : ''}
 <section class="sec mydist" aria-labelledby="md"><h2 id="md">നിങ്ങളുടെ ജില്ല</h2><div class="dl">${c.districts.map((d) => `<a href="/districts/${d.id}/" data-d="${d.id}">${d.name}</a>`).join('')}</div></section>
 <div class="imprint"><p><b>${esc(c.name)}</b> ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a> ${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join(' ')}</p></div></main>
 <p class="tools"><button type="button" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9z"/><path class="on" d="M16 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>കിളിനാദം കേൾക്കാം</span></button></p>
+${market ? `<script type="application/json" id="market">${JSON.stringify({ ...market, days: market.days.slice(-3) })}</script>` : ''}
 <script type="application/json" id="print">${JSON.stringify(proof).replace(/</g, '\\u003c')}</script>`
   : '<main id="main"><h1>വാർത്തകൾ ഉടൻ എത്തും</h1></main>';
 save('/', layout({ path: '/', active: '', bare: true, body: home, jsonld: { '@context': 'https://schema.org', '@type': 'NewsMediaOrganization', name: c.nameEn, alternateName: c.name, url: c.url, email: c.email, sameAs: [c.whatsapp, c.instagram] } }));
@@ -192,7 +212,7 @@ if (!preview) {
   save('/robots.txt', `User-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: ${c.url}/sitemap.xml\nSitemap: ${c.url}/news-sitemap.xml\n`);
   const old = { kerala: 'kerala', 'ആരോഗ്യം': 'health', 'ജില്ലാ-വാർത്തകൾ': 'districts', 'തൊഴിൽ-വാർത്തകൾ': 'jobs', 'പൊതു-വാർത്തകൾ': 'kerala', 'മന്ത്രിസഭാ-തീരുമാനങ്ങൾ': 'kerala', 'വിദ്യഭ്യാസം': 'education', 'സർക്കാർ-ഉത്തരവുകൾ': 'kerala', 'സാംസ്കാരികം': 'culture' };
   save('/_redirects', [...Object.entries(old).map(([a, b]) => `/category/${encodeURI(a)}/* /${b}/ 301`), ...pages.filter((p) => p.old).map((p) => `/${encodeURI(p.old)}/ /${p.slug}/ 301`), ...readJson(join(content, 'old-links.json'), []).map((x) => `/${encodeURI(x)}/ / 301`), '/live/ / 302', '/feed/ /feed.xml 301', '/wp-sitemap.xml /sitemap.xml 301'].join('\n') + '\n');
-  save('/_headers', `/*\n  X-Content-Type-Options: nosniff\n${c.testing ? '  X-Robots-Tag: noindex\n' : ''}  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; media-src 'self'; form-action 'self'; frame-ancestors 'none'\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/table/*\n  Cache-Control: public, max-age=604800\n`);
+  save('/_headers', `/*\n  X-Content-Type-Options: nosniff\n${c.testing ? '  X-Robots-Tag: noindex\n' : ''}  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; media-src 'self'; form-action 'self'; frame-ancestors 'none'\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/table/*\n  Cache-Control: public, max-age=604800\n/live/*\n  Cache-Control: public, max-age=86400\n/flags/*\n  Cache-Control: public, max-age=604800\n`);
 }
 if (preview) {
   const used = new Set(posts.map((p) => picture(p)?.src));

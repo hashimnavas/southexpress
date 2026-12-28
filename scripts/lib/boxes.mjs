@@ -1,0 +1,81 @@
+// The live boxes on the front page. Figures are printed at build time; static/live.js refreshes and animates them.
+import { esc, safeUrl } from './text.mjs';
+import { arrow, change, GULF, LANDS, metals, moved, send, toRupees, yesterday } from '../../static/rates.js';
+import { PLACES } from './weather.mjs';
+import { kollavarsham, hijri } from '../../static/calendar.js';
+import { coming, daysLeft, istDate, left, on } from '../../static/days.js';
+
+export const flag = (code, name = '') => `<span class="flag f-${code}"${name ? ` role="img" aria-label="${name}"` : ' aria-hidden="true"'}>${'<i></i>'.repeat(10)}</span>`;
+const when = (d, stamp) => `<time datetime="${d}">${stamp(d)}</time>`;
+
+// A short silent loop on the paper's own colour, with soft edges. It plays only while in view, and can be stopped.
+const film = (name, w, h, alt) => `<div class="film ${name}pic"><video src="/live/${name}.mp4" poster="/live/${name}.jpg" width="${w}" height="${h}" muted loop playsinline preload="none" role="img" aria-label="${alt}"></video><button type="button" class="stop" aria-label="ചലനം തുടങ്ങുക അല്ലെങ്കിൽ നിർത്തുക" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="b" d="M8 5l12 7-12 7z"/></svg></button></div>`;
+
+function line(days) {
+  const v = days.map((d) => d.gold), lo = Math.min(...v), hi = Math.max(...v), W = 600, H = 90;
+  const at = v.map((g, i) => [(i / (v.length - 1) * (W - 12) + 6).toFixed(1), (H - 8 - (g - lo) / (hi - lo || 1) * (H - 16)).toFixed(1)]);
+  return `<svg class="line" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="M${at.map((p) => p.join(' ')).join('L')}L${W - 6} ${H}L6 ${H}z"/><path class="ink" pathLength="1" d="M${at.map((p) => p.join(' ')).join('L')}"/></svg>`;
+}
+
+export function goldBox(m, stamp) {
+  const y = yesterday(m), g = change(m.gold, y?.gold), s = change(m.silver, y?.silver), month = change(m.gold, m.days[0]?.gold);
+  return `<aside class="gold" aria-labelledby="gold">${film('gold', 800, 460, 'സ്വർണക്കട്ടികളും വെള്ളിക്കട്ടിയും കറങ്ങുന്ന സ്വർണനാണയവും')}
+<div class="goldtext"><h2 id="gold">ഇന്നത്തെ സ്വർണം, വെള്ളി</h2><p class="moves">സ്വർണം <b class="${arrow(g)}" data-move="gold">${moved(g)}</b> വെള്ളി <b class="${arrow(s)}" data-move="silver">${moved(s)}</b> <span>ഇന്നലത്തെ വിലയിൽ നിന്ന്</span></p>
+<table><thead><tr><td></td><th scope="col">പവൻ <small>22K, 8 ഗ്രാം</small></th><th scope="col">ഗ്രാം <small>22K</small></th><th scope="col">ഗ്രാം <small>24K</small></th><th scope="col">വെള്ളി <small>ഗ്രാം</small></th></tr></thead><tbody>${LANDS.map(([c, f, name, sign]) => `<tr><th scope="row">${flag(f)}<span>${name}</span></th>${metals(m, c, sign).map((v, i) => `<td data-metal="${c} ${i}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
+${m.days.length > 5 ? `<figure class="month">${line(m.days)}<figcaption>ഒരു മാസത്തെ സ്വർണവില <b class="${arrow(month)}">${moved(month)}</b></figcaption></figure>` : ''}
+<p class="note">അന്താരാഷ്ട്ര വിപണിവില. ഇന്ത്യയിലെ കടകളിൽ ഇറക്കുമതി തീരുവ, GST, പണിക്കൂലി എന്നിവ കൂടി ചേരുന്നതിനാൽ വില ഇതിലും കൂടും. ${when(m.at, stamp)}. <a href="https://xaus.com" rel="noopener">xaus.com</a></p></div></aside>`;
+}
+
+export function moneyBoard(m, stamp) {
+  const y = yesterday(m), t = send(m);
+  return `<aside class="board" aria-labelledby="money"><h3 id="money">ഇന്ന് എത്ര രൂപ കിട്ടും?</h3><ul>${GULF.map(([c, f, name]) => { const v = toRupees(m, c), pc = change(v, y && toRupees(y, c)); return `<li>${flag(f)}<span class="cur"><b>1 ${c}</b>${name}</span><span class="flaps" data-rate="${c}">${v.toFixed(2)}</span><em class="${arrow(pc)}" data-move="${c}">${moved(pc)}</em></li>`; }).join('')}</ul><div class="send ${t.way}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 9h-5v9H9v-9H4z"/></svg><span>1,000 ദിർഹം ഇന്ന് നാട്ടിലേക്ക് അയച്ചാൽ <b data-send="now">${t.now}</b><span data-send="words">${t.words}</span></span></div><p>${when(m.at, stamp)}. മാറ്റം ഇന്നലത്തേതിൽ നിന്ന്. ബാങ്കുകളും എക്സ്ചേഞ്ചുകളും നൽകുന്ന നിരക്ക് അല്പം കുറയും.</p></aside>`;
+}
+
+// name, "to X" as in "a win to India", flag
+const TEAM = { IND: ['ഇന്ത്യ', 'ഇന്ത്യക്ക്', 'in'], SL: ['ശ്രീലങ്ക', 'ശ്രീലങ്കയ്ക്ക്', 'lk'], ZIM: ['സിംബാബ്‌വെ', 'സിംബാബ്‌വെയ്ക്ക്', 'zw'], AUS: ['ഓസ്ട്രേലിയ', 'ഓസ്ട്രേലിയക്ക്', 'au'], NZ: ['ന്യൂസിലൻഡ്', 'ന്യൂസിലൻഡിന്', 'nz'], SA: ['ദക്ഷിണാഫ്രിക്ക', 'ദക്ഷിണാഫ്രിക്കയ്ക്ക്', 'za'], RSA: ['ദക്ഷിണാഫ്രിക്ക', 'ദക്ഷിണാഫ്രിക്കയ്ക്ക്', 'za'], ENG: ['ഇംഗ്ലണ്ട്', 'ഇംഗ്ലണ്ടിന്', 'gb-eng'], PAK: ['പാകിസ്താൻ', 'പാകിസ്താന്', 'pk'], BAN: ['ബംഗ്ലാദേശ്', 'ബംഗ്ലാദേശിന്', 'bd'], AFG: ['അഫ്ഗാനിസ്താൻ', 'അഫ്ഗാനിസ്താന്', 'af'], IRE: ['അയർലൻഡ്', 'അയർലൻഡിന്', 'ie'], WIN: ['വെസ്റ്റ് ഇൻഡീസ്', 'വെസ്റ്റ് ഇൻഡീസിന്', ''], WI: ['വെസ്റ്റ് ഇൻഡീസ്', 'വെസ്റ്റ് ഇൻഡീസിന്', ''], SCO: ['സ്കോട്ട്ലൻഡ്', 'സ്കോട്ട്ലൻഡിന്', 'gb-sct'], NED: ['നെതർലൻഡ്സ്', 'നെതർലൻഡ്സിന്', 'nl'], NEP: ['നേപ്പാൾ', 'നേപ്പാളിന്', 'np'], USA: ['യുഎസ്എ', 'യുഎസ്എക്ക്', 'us'], UAE: ['യുഎഇ', 'യുഎഇക്ക്', 'ae'], NAM: ['നമീബിയ', 'നമീബിയക്ക്', 'na'], OMA: ['ഒമാൻ', 'ഒമാന്', 'om'] };
+const ENGLISH = { India: 'IND', 'Sri Lanka': 'SL', Zimbabwe: 'ZIM', Australia: 'AUS', 'New Zealand': 'NZ', 'South Africa': 'SA', England: 'ENG', Pakistan: 'PAK', Bangladesh: 'BAN', Afghanistan: 'AFG', Ireland: 'IRE', 'West Indies': 'WIN', Scotland: 'SCO', Netherlands: 'NED', Nepal: 'NEP', 'United States': 'USA', 'United Arab Emirates': 'UAE', Namibia: 'NAM', Oman: 'OMA' };
+const CITY = { Pune: 'പൂനെ', Kolkata: 'കൊൽക്കത്ത', Hyderabad: 'ഹൈദരാബാദ്', Mumbai: 'മുംബൈ', Nagpur: 'നാഗ്പൂർ', Chennai: 'ചെന്നൈ', Guwahati: 'ഗുവാഹത്തി', Bengaluru: 'ബെംഗളൂരു', Ahmedabad: 'അഹമ്മദാബാദ്', Rajkot: 'രാജ്കോട്ട്', Cuttack: 'കട്ടക്ക്', Delhi: 'ഡൽഹി', 'New Delhi': 'ഡൽഹി', Visakhapatnam: 'വിശാഖപട്ടണം', Thiruvananthapuram: 'തിരുവനന്തപുരം', Kochi: 'കൊച്ചി', Lucknow: 'ലഖ്നൗ', Ranchi: 'റാഞ്ചി', Indore: 'ഇൻഡോർ', Dubai: 'ദുബായ്', 'Abu Dhabi': 'അബുദാബി', Sharjah: 'ഷാർജ', Colombo: 'കൊളംബോ', Potchefstroom: 'പോച്ചെഫ്സ്ട്രൂം', London: 'ലണ്ടൻ' };
+const TYPE = { T20I: 'ട്വന്റി20', ODI: 'ഏകദിനം', Test: 'ടെസ്റ്റ്' };
+const team = (c) => TEAM[c] || [c, c, ''];
+
+export function result(text) {
+  const s = text.replace(/\s*\(.*$/, ''), dls = /DLS|D\/L/.test(text) ? ' (മഴനിയമം)' : '';
+  const win = s.match(/^(.+?)(?: [Ww]omen)? won by (?:an )?(?:(innings) and )?(\d+) (run|wicket)s?/);
+  if (win && ENGLISH[win[1]]) return `${team(ENGLISH[win[1]])[1]} ${win[2] ? 'ഇന്നിങ്സിനും ' : ''}${win[3]} ${win[4] === 'run' ? `റൺസ്${win[2] ? 'സിനും' : ''}` : 'വിക്കറ്റ്'} ജയം${dls}`.replace('റൺസ്സിനും', 'റൺസിനും');
+  if (/drawn/i.test(s)) return 'മത്സരം സമനിലയിൽ';
+  const over = s.match(/tied.*?\b(.+?) won the super over/i);
+  if (/tied/i.test(s)) return over && ENGLISH[over[1].trim()] ? `${team(ENGLISH[over[1].trim()])[1]} സൂപ്പർ ഓവർ ജയം` : 'മത്സരം ടൈ';
+  if (/no result|abandon/i.test(s)) return 'മത്സരം ഉപേക്ഷിച്ചു';
+  return text;
+}
+const kind = (m) => `${m.women ? 'വനിതാ ' : ''}${m.no ? `${m.no}-ാം ` : ''}${TYPE[m.type]}`;
+const day = (d, o = { day: 'numeric', month: 'long' }) => new Intl.DateTimeFormat('ml-IN', { ...o, timeZone: 'Asia/Kolkata', numberingSystem: 'latn' }).format(new Date(d));
+const mark = (c) => (team(c)[2] ? flag(team(c)[2]) : `<span class="flag none" aria-hidden="true">${esc(c)}</span>`);
+
+export function cricketBox({ last, next }, now) {
+  next = next.filter((m) => (m.ends || `${m.endDay}T23:59:59Z`) > now.toISOString());
+  if (!last && !next.length) return '';
+  const won = last && ENGLISH[last.result.match(/^(.+?)(?: [Ww]omen)? won by/)?.[1]];
+  const src = (last || next[0]).source;
+  return `<aside class="cricket" aria-labelledby="cricket"><h3 id="cricket">ക്രിക്കറ്റ് സ്കോർബോർഡ്</h3><div class="pitch">${film('ball', 440, 440, 'ക്രിക്കറ്റ് പന്തും സ്റ്റമ്പും')}
+${last ? `<div class="scores"><p class="meta">${kind(last)}, ${CITY[last.venue] || esc(last.venue)}, ${day(last.day)}</p>${last.teams.map((t) => `<p class="side${t.code === won ? ' won' : ''}">${mark(t.code)}<span class="tn">${esc(team(t.code)[0])}</span><span class="runs">${t.inns.map((n) => `<b data-count>${esc(n.r)}</b>`).join(' &amp; ')}${t.inns.length === 1 && t.inns[0].o ? `<small>${esc(t.inns[0].o)} ഓവർ</small>` : ''}</span>${t.bat ? `<span class="bat">${esc(t.bat)}</span>` : ''}</p>`).join('')}<p class="stamp"><span>${esc(result(last.result))}</span></p>${last.best ? `<p class="best">കളിയിലെ താരം <b>${esc(last.best)}</b></p>` : ''}</div>` : ''}</div>
+${next.length ? `<div class="next"><h4>അടുത്ത മത്സരങ്ങൾ</h4><ul>${next.map((m) => { const o = m.teams.find((t) => t.code !== 'IND')?.code; return `<li data-from="${m.at || m.day}" data-to="${m.ends || m.endDay}"${m.at ? ' data-timed' : ''}>${mark(o)}<span>${esc(team(o)[0])} <small>${kind(m)}, ${CITY[m.venue] || esc(m.venue)}</small></span><a${safeUrl(m.card) ? ` href="${esc(m.card)}" rel="noopener nofollow"` : ''}>${m.at ? day(m.at, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : day(m.day)}</a></li>`; }).join('')}</ul></div>` : ''}
+<p class="note">വിവരങ്ങൾ: <a href="${esc(src)}" rel="noopener">Wikipedia</a>${last && safeUrl(last.card) ? `. <a href="${esc(last.card)}" rel="noopener nofollow">പൂർണ സ്കോർകാർഡ്</a>` : ''}</p></aside>`;
+}
+
+// The district and the hour are filled in by the browser from /weather.json.
+export function weatherBox(w) {
+  const known = PLACES.filter(([id]) => w.places[id]);
+  return `<aside class="weather" aria-labelledby="wx" hidden><h3 id="wx">ഇന്നത്തെ കാലാവസ്ഥ</h3><div class="sky"><canvas aria-hidden="true"></canvas><label><span class="hide">സ്ഥലം തിരഞ്ഞെടുക്കുക</span><select>${known.map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}</select></label><p class="deg"><b></b><span></span></p></div><p class="rainy" role="status"></p><ol class="hours"></ol><p class="note">പ്രവചനം: <a href="https://www.met.no/en" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a></p></aside>`;
+}
+
+export function calendarBox(now) {
+  const today = istDate(now), f = (o) => new Intl.DateTimeFormat('ml-IN', { ...o, timeZone: 'Asia/Kolkata', numberingSystem: 'latn' }).format(now), k = kollavarsham(now), next = coming(today);
+  if (!next.length) return '';
+  return `<aside class="cal" aria-labelledby="cal"><h3 id="cal">ഇന്നത്തെ കലണ്ടർ</h3><div class="leafs"><div class="leaf" data-day="${today}"><p class="top"><b>${f({ month: 'long' })}</b> ${f({ year: 'numeric' })}</p><p class="num">${+today.slice(8)}</p><p class="wd">${f({ weekday: 'long' })}</p><p class="ml">${k.month} ${k.day} <small>കൊല്ലവർഷം ${k.year}</small></p><p class="hj">ഹിജ്റ ${hijri(now)}</p><p class="fest">${on(today).map((x) => x[1]).join(', ')}</p></div></div><h4>വരുന്ന വിശേഷദിനങ്ങൾ</h4><ul>${next.map((x) => `<li${x[2] ? ' class="off"' : ''}><span>${day(x[0], { day: 'numeric', month: 'short' })}</span><b>${x[1]}${x[3] ? '*' : ''}</b><em>${daysLeft(left(x[0], today))}</em></li>`).join('')}</ul><p class="note">ചുവപ്പ്: പൊതു അവധി.${next.some((x) => x[3]) ? ' * മാസപ്പിറവി അനുസരിച്ച് മാറാം.' : ''}</p></aside>`;
+}
+
+export function quizBox(quiz, now) {
+  if (!quiz?.questions?.length || left(istDate(now), quiz.day) > 1) return '';
+  return `<section class="sec quiz" id="quiz" aria-labelledby="qz" hidden><h2 id="qz">ഇന്നത്തെ 5 ചോദ്യങ്ങൾ</h2><div class="qbox"></div><script type="application/json" id="quizdata">${JSON.stringify(quiz).replace(/</g, '\\u003c')}</script></section>`;
+}

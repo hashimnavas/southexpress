@@ -5,6 +5,7 @@ A Malayalam news site built as plain files. No server, no database, no packages 
 | Command | What it does |
 |---|---|
 | `npm run collect` | Reads the news sources and writes new stories (needs `GEMINI_API_KEY`) |
+| `npm run live` | Refreshes gold, currency, cricket and weather |
 | `npm run build` | Builds the site into `dist/` |
 | `npm run serve` | Shows it at http://localhost:8080 |
 | `npm test` | Checks the code |
@@ -35,7 +36,17 @@ The front page is a 3D scene: scrolling moves a hand that takes the tea away and
 
 `tools/3d` holds the scene. To render it again: `pip install bpy==5.3.1`, unpack the npm packages `ara3d-data@1.4.0` and `@pmndrs/assets@1.7.0`, set the paths at the top of `lib.py` and `mhp.py`, then run `run.py`, `pack.py` and `bundle.py`.
 
+## Live boxes
+`npm run live` saves `market.json`, `cricket.json` and `weather.json` in `content/`; a source that fails keeps its last good values. `scripts/lib/boxes.mjs` prints the boxes into the gaps on the front page and `static/live.js` moves them.
+- Gold, silver, currency: xaus.com (free, commercial use allowed), and the daily CC0 currency-api as fallback and for the month's line. `functions/api/market.js` gives open pages a fresh price every five minutes. These are world prices, before Indian duty and GST.
+- Cricket: India's tour articles on Wikipedia, so results come after the match, not ball by ball.
+- Weather: MET Norway (CC BY 4.0), 14 districts and 8 Gulf cities.
+- Calendar: `static/days.js` holds the holidays. **Add the 2028 list at the end of 2027**; without it the box disappears by itself.
+- Quiz: five questions a day written by Gemini from the site's own stories in `npm run collect`. A question whose answer is not word for word in its story is dropped.
+- The gold and ball films are rendered from `tools/3d/gold.py` and `ball.py`, then packed with `film.py`.
+
 ## Credits
+- Flags: flag-icons (MIT).
 - Hands: MakeHuman data (CC0), from `ara3d-data`. Sky light: `@pmndrs/assets` (CC0).
 - Birdsong: kvgarlic, freesound.org/s/156826 (CC0), from the Blanket app.
 - News photos: Wikimedia Commons, free licences only. Each one keeps its photographer and licence beside it and is labelled as a file photo. Real events are never pictured with generated images.
