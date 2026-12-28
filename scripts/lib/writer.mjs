@@ -74,6 +74,18 @@ async function ask(model, key, { rules, prompt, shape, think }, fetcher) {
   return JSON.parse(text);
 }
 
+// Google retires models every year or so. This adds newer Flash models to the end of the list, so the news goes on without a change here.
+export async function withNewModels(models, key, fetcher = fetch) {
+  try {
+    const r = await fetcher(`${API.slice(0, -1)}?pageSize=1000`, { headers: { 'x-goog-api-key': key }, signal: AbortSignal.timeout(20000) });
+    if (!r.ok) return models;
+    const version = (n) => Number(n.match(/^gemini-(\d+(?:\.\d+)?)-flash(?:-preview)?$/)?.[1] || 0);
+    const names = ((await r.json()).models || []).filter((m) => m.supportedGenerationMethods?.includes('generateContent')).map((m) => m.name.replace('models/', '')).filter((n) => version(n) >= 3).sort((a, b) => version(b) - version(a));
+    const known = models.filter((m) => names.includes(m));
+    return names.length ? [...known, ...names.filter((n) => !known.includes(n)).slice(0, 4)] : models;
+  } catch { return models; }
+}
+
 // Tries each model in turn, so a used-up or retired model does not stop the news.
 export function createWriter({ key, models, config, wait, fetcher = fetch }) {
   const usable = [...models];

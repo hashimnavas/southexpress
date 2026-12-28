@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { parsePage, parseRss, parseWp } from '../scripts/lib/feeds.mjs';
 import { esc, mixedScript, paragraphs, safeUrl, similarity, tidy, unsupportedNumbers } from '../scripts/lib/text.mjs';
 import { checkBrief, cleanTitle, parseGkg, toBrief } from '../scripts/lib/headlines.mjs';
-import { check, createWriter } from '../scripts/lib/writer.mjs';
-import { loadConfig, parseOwnPost } from '../scripts/lib/store.mjs';
+import { check, createWriter, withNewModels } from '../scripts/lib/writer.mjs';
+import { keepWithin, loadConfig, parseOwnPost } from '../scripts/lib/store.mjs';
 import { choose, stockFor, thumbOf, tooWide } from '../scripts/lib/photos.mjs';
 import { kollavarsham } from '../static/calendar.js';
 const config = loadConfig();
@@ -88,7 +88,7 @@ test('takes only freely licensed photos that match every word', () => {
   assert.deepEqual(choose(list, 'Marine Drive Kochi').map((p) => [p.title, p.credit]), [['Marine Drive Kochi.jpg', 'Asha']]);
   assert.deepEqual(choose(list, 'Kochi').map((p) => p.title), ['Marine Drive Kochi.jpg']);
 });
-test('asks for the ready-made copy of a photo', () => assert.equal(thumbOf('https://upload.wikimedia.org/wikipedia/commons/a/ab/K_1.jpg?utm=1'), 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/K_1.jpg/1280px-K_1.jpg'));
+test('asks for the ready-made copy of a photo', () => assert.equal(thumbOf('https://upload.wikimedia.org/wikipedia/commons/a/ab/K_1.jpg?utm=1'), 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/K_1.jpg/960px-K_1.jpg'));
 
 test('repairs doubled vowel signs and refuses letters from another script', () => {
   assert.equal(tidy('ഒത്തുുകളി'), 'ഒത്തുകളി');
@@ -128,4 +128,15 @@ test('a state or country name alone is too wide to find a photo', () => {
   assert.equal(tooWide('Kerala'), true);
   assert.equal(tooWide('Jammu and Kashmir'), true);
   assert.equal(tooWide('Sabarimala Kerala'), false);
+});
+test('a full site drops its oldest AI stories and keeps all others', () => {
+  const posts = [{ id: 1, ai: true, i: '/photos/a' }, { id: 2, ai: true, i: '/photos/a' }, { id: 3, ai: true, i: '/photos/b' }, { id: 4, ai: true }, { id: 5, i: '/legacy/x' }];
+  assert.deepEqual(keepWithin(posts, 4, (p) => p.i).map((p) => p.id), [1, 2, 5]);
+  assert.equal(keepWithin(posts, 100, (p) => p.i).length, 5);
+});
+test('adds newer Flash models and drops retired ones', async () => {
+  const m = (name) => ({ name: `models/${name}`, supportedGenerationMethods: ['generateContent'] });
+  const f = async () => ({ ok: true, json: async () => ({ models: ['gemini-3.8-flash', 'gemini-4.2-flash', 'gemini-4.2-flash-lite', 'gemini-4-flash-image', 'gemini-2.5-flash'].map(m) }) });
+  assert.deepEqual(await withNewModels(['gemini-3.8-flash', 'gemini-3.6-flash'], 'k', f), ['gemini-3.8-flash', 'gemini-4.2-flash']);
+  assert.deepEqual(await withNewModels(['a'], 'k', async () => { throw new Error('x'); }), ['a']);
 });

@@ -12,10 +12,10 @@ const CACHE = join(ROOT, 'content/photos.json');
 const FREE = /^(cc0|cc[ -]by([ -]sa)?[ -]\d|public domain|pd\b)/i;
 const NOT_PHOTO = /\b(map|logo|flag|coat of arms|emblem|seal|diagram|chart|graph|poster|stamp|painting|drawing|engraving|montage|collage|screenshot|plan|banner|icon|signature|locator|satellite|greenhouse|botanical|flower|flora|insect|bird|food|dish)\b/i;
 
-// The library's own 1280-pixel copy of a file.
+// The library's own 960-pixel copy of a file.
 export function thumbOf(url) {
   const u = String(url).split('?')[0];
-  return u.replace('/wikipedia/commons/', '/wikipedia/commons/thumb/') + `/1280px-${u.split('/').pop()}`;
+  return u.replace('/wikipedia/commons/', '/wikipedia/commons/thumb/') + `/960px-${u.split('/').pop()}`;
 }
 
 // A place named after a person is not a photo of that person.
@@ -34,7 +34,7 @@ export function choose(pages, query) {
 }
 
 export async function api(what) {
-  const q = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', ...what, prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '1280' });
+  const q = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', ...what, prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '960' });
   let problem;
   // The library is shared and sometimes busy: wait as long as it asks, a little longer each time.
   for (let n = 0; n < 5; n++) {

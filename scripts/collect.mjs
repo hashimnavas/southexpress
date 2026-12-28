@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { get, parsePage, readSource } from './lib/feeds.mjs';
 import { similarity } from './lib/text.mjs';
 import { BRIEF_RULES, briefPrompt, briefSchema, checkBrief, dedupe, readHeadlines, toBrief } from './lib/headlines.mjs';
-import { createWriter, QuotaError } from './lib/writer.mjs';
+import { createWriter, QuotaError, withNewModels } from './lib/writer.mjs';
 import { findPhoto } from './lib/photos.mjs';
 import { loadConfig, loadFolder, readJson, ROOT, writeJson } from './lib/store.mjs';
 
@@ -45,7 +45,7 @@ for (const source of settings.sources) {
 const queue = [];
 while (queues.some((q) => q.length)) for (const q of queues) if (q.length) queue.push(q.shift());
 
-const writer = key && createWriter({ key, models: settings.models, config, wait });
+const writer = key && createWriter({ key, models: await withNewModels(settings.models, key), config, wait });
 if (!key && !dry) console.log('GEMINI_API_KEY is not set, so no stories were written.');
 let written = 0, asked = 0;
 const usedPhotos = new Set(recent.map((p) => p.photo?.title).filter(Boolean));

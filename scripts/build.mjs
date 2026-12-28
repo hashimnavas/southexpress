@@ -2,7 +2,7 @@
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { clip, esc, safeUrl, similarity } from './lib/text.mjs';
-import { loadConfig, loadFolder, loadOwnPosts, readJson, ROOT } from './lib/store.mjs';
+import { keepWithin, loadConfig, loadFolder, loadOwnPosts, readJson, ROOT } from './lib/store.mjs';
 import { stockFor } from './lib/photos.mjs';
 import fixedPages from './lib/pages.mjs';
 import { gregorian, hijri, kollavarsham } from '../static/calendar.js';
@@ -18,7 +18,9 @@ const LOGO = existsSync(join(ROOT, 'static/logo-ink.png'));
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
-cpSync(join(ROOT, 'static'), OUT, { recursive: true });
+// Photos are copied further down, once it is known which stories stay.
+const PHOTOS = join(ROOT, 'static/photos');
+cpSync(join(ROOT, 'static'), OUT, { recursive: true, filter: (f) => f !== PHOTOS });
 
 const content = process.env.CONTENT_DIR || join(ROOT, 'content');
 let posts = [
@@ -26,7 +28,24 @@ let posts = [
   ...loadOwnPosts(join(content, 'my-posts')).map((p) => ({ ...p, path: `/news/${p.slug}/` })),
   ...loadFolder(join(content, 'legacy')).map((p) => ({ ...p, path: `/${preview ? p.id : p.legacySlug}/` })),
 ].filter((p) => Date.parse(p.date) <= now.getTime() + 6e5 && sectionName[p.section])
-  .sort((a, b) => b.date.localeCompare(a.date)).slice(0, preview ? 36 : c.maxArticlePages);
+  .sort((a, b) => b.date.localeCompare(a.date));
+
+// Every story gets a picture: its own, a file photo, or one for its district or section.
+const stock = readJson(join(content, 'stock-photos.json'), {});
+const picture = (p) => {
+  if (p.image) return { src: p.image, w: p.imageWidth, h: p.imageHeight, own: true };
+  if (p.photo && safeUrl(p.photo.page)) return p.photo;
+  return stockFor(p, stock);
+};
+
+// Cloudflare's free plan holds 20,000 files. When the space is full the oldest AI stories leave the site; other stories always stay.
+const count = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).length;
+const fixed = count(OUT) + c.sections.length * 40 + c.districts.length * 40 + pages.length + 50;
+posts = preview ? posts.slice(0, 36) : keepWithin(posts, (c.maxFiles || 19000) - fixed, (p) => picture(p)?.src);
+if (existsSync(PHOTOS)) {
+  mkdirSync(join(OUT, 'photos'), { recursive: true });
+  for (const src of new Set(posts.map((p) => picture(p)?.src))) if (src?.startsWith('/photos/') && existsSync(join(ROOT, 'static', src))) cpSync(join(ROOT, 'static', src), join(OUT, src));
+}
 
 const stamp = (d) => {
   const f = (o) => new Intl.DateTimeFormat('ml-IN', { ...o, timeZone: 'Asia/Kolkata', numberingSystem: 'latn' }).format(new Date(d));
@@ -79,13 +98,6 @@ function save(path, html) {
   writeFileSync(file, html);
 }
 
-// Every story gets a picture: its own, a file photo, or one for its district or section.
-const stock = readJson(join(content, 'stock-photos.json'), {});
-const picture = (p) => {
-  if (p.image) return { src: p.image, w: p.imageWidth, h: p.imageHeight, own: true };
-  if (p.photo && safeUrl(p.photo.page)) return p.photo;
-  return stockFor(p, stock);
-};
 const img = (p, lazy = true) => { const i = picture(p); return i ? `<img src="${esc(i.src)}" alt=""${i.w ? ` width="${i.w}" height="${i.h}"` : ''}${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : '<span class="nophoto"></span>'; };
 const credit = (i) => `${i.title ? `${esc(clip(i.title.replace(/\.jpe?g$/i, '').trim(), 60))}. ` : ''}<a href="${esc(i.page)}" rel="noopener">${esc(i.credit)}</a>, ${i.licenseUrl ? `<a href="${esc(i.licenseUrl)}" rel="noopener license">${esc(i.license)}</a>` : esc(i.license)}`;
 const kicker = (p) => `<p class="meta"><a href="${labelPath(p)}">${label(p)}</a> ${time(p.date)}</p>`;
@@ -145,11 +157,11 @@ for (const s of c.sections) listing(`/${s.id}/`, s.name, posts.filter((p) => p.s
 for (const d of c.districts) listing(`/districts/${d.id}/`, d.name, posts.filter((p) => p.district === d.id), 'districts', chips(d.id));
 
 // Articles
+const first = (list, n, ok) => { const out = []; for (const x of list) { if (out.length === n) break; if (ok(x)) out.push(x); } return out; };
 posts.forEach((p) => {
   const url = c.url + encodeURI(p.path);
-  const others = posts.filter((x) => x.id !== p.id);
-  const near = others.filter((x) => (p.district && x.district === p.district) || x.section === p.section).slice(0, 5);
-  const related = [...near, ...others.filter((x) => !near.includes(x))].slice(0, 5);
+  const near = first(posts, 5, (x) => x.id !== p.id && ((p.district && x.district === p.district) || x.section === p.section));
+  const related = [...near, ...first(posts, 5, (x) => x.id !== p.id && !near.includes(x))].slice(0, 5);
   const pic = picture(p);
   const src = p.source && safeUrl(p.source.url);
   const share = encodeURIComponent(`${p.title}\n${url}`);
@@ -182,10 +194,10 @@ if (!preview) {
 }
 if (preview) {
   const used = new Set(posts.map((p) => picture(p)?.src));
-  for (const d of ['legacy', 'photos']) if (existsSync(join(OUT, d))) for (const f of readdirSync(join(OUT, d))) if (!used.has(`/${d}/${f}`)) rmSync(join(OUT, d, f));
+  for (const d of ['legacy']) if (existsSync(join(OUT, d))) for (const f of readdirSync(join(OUT, d))) if (!used.has(`/${d}/${f}`)) rmSync(join(OUT, d, f));
   rmSync(join(OUT, 'logo.png'), { force: true });
   for (const f of ['manifest.webmanifest', '404.html', 'fonts/OFL-Anek.txt', 'fonts/OFL-NotoSerif.txt', 'share.png']) rmSync(join(OUT, f), { force: true });
 }
-const files = readdirSync(OUT, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).length;
-if (files > 19500) throw new Error(`${files} files; Cloudflare's free plan allows 20,000. Lower maxArticlePages in config.json.`);
+const files = count(OUT);
+if (files > 19500) throw new Error(`${files} files; Cloudflare's free plan allows 20,000. Lower maxFiles in config.json.`);
 console.log(`Built ${posts.length} stories, ${files} files in ${preview ? 'preview' : 'dist'}/`);

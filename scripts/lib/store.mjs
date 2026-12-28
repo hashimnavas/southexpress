@@ -28,3 +28,19 @@ export function loadOwnPosts(dir) {
     try { return [parseOwnPost(f.slice(0, -3), readFileSync(join(dir, f), 'utf8'))]; } catch (e) { console.warn(`Skipped ${e.message}`); return []; }
   });
 }
+
+// Newest AI stories fill the room that is left after every other story. A photo shared by stories counts once.
+export function keepWithin(posts, room, photoOf) {
+  const seen = new Set();
+  const cost = (p) => { const src = photoOf(p), add = src?.startsWith('/photos/') && !seen.has(src); if (add) seen.add(src); return add ? 2 : 1; };
+  let left = room;
+  for (const p of posts) if (!p.ai) left -= cost(p);
+  let full = false;
+  return posts.filter((p) => {
+    if (!p.ai) return true;
+    if (full) return false;
+    left -= cost(p);
+    full = left < 0;
+    return !full;
+  });
+}

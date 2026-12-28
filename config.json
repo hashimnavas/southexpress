@@ -7,7 +7,7 @@
   "email": "southexpressnews@gmail.com",
   "whatsapp": "https://whatsapp.com/channel/0029VbBYyx56mYPVlYuIrF1J",
   "instagram": "https://www.instagram.com/southexpressnews",
-  "maxArticlePages": 15000,
+  "maxFiles": 19000,
   "perPage": 30,
   "sections": [
     { "id": "kerala", "name": "കേരളം" },
