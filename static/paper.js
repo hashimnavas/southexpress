@@ -217,18 +217,18 @@ const sound = (() => {
 // ---------- scrolling
 async function begin() {
   const canvas = stage.querySelector('canvas'), broad = document.querySelector('.broad'), cue = stage.querySelector('.cue');
-  const { dir } = stage.dataset, tall = dir.includes('/tall/');
+  const { dir, v } = stage.dataset, tall = dir.includes('/tall/');
   let { drink } = stage.dataset;
-  const [{ cams, cups }, pages] = await Promise.all([fetch(`${dir}cam.json`).then((r) => r.json()), print(tall ? 1100 : Math.min(devicePixelRatio, 2) > 1.2 ? 1500 : 1100)]);
+  const [{ cams, cups }, pages] = await Promise.all([fetch(`${dir}cam.json${v}`).then((r) => r.json()), print(tall ? 1100 : Math.min(devicePixelRatio, 2) > 1.2 ? 1500 : 1100)]);
   const N = cams.length, e = engine(canvas, cams, pages, tall); if (!e) return false;
   const files = new Array(N), miss = [], ready = new Map(); let want = 0, at = -1, pos = 0, last = 0, run = true;
   // Ten pictures come in each file.
-  const packs = [], pack = (g) => packs[g] ??= fetch(`${dir}p${g}.webp`).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); });
+  const packs = [], pack = (g) => packs[g] ??= fetch(`${dir}p${g}.webp${v}`).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); });
   const get = (i) => files[i] ??= pack(Math.floor(i / 10)).then((b) => { let from = 0; for (let k = i - i % 10; k < i; k++) from += cams[k].n; return b.slice(from, from + cams[i].n, 'image/webp'); }).catch(() => { packs[Math.floor(i / 10)] = undefined; miss[i] = (miss[i] || 0) + 1; if (miss[i] < 3) files[i] = undefined; });
   // The pictures show milk tea; every other drink is a small patch over the glass.
   const glass = {}, pour = async (i, kind) => {
     const long = cups[kind]?.[i]; if (!long) return null;
-    glass[kind] ??= fetch(`${dir}${kind}.webp`).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); });
+    glass[kind] ??= fetch(`${dir}${kind}.webp${v}`).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); });
     try { const from = cups[kind].slice(0, i).reduce((a, n) => a + n, 0); return await createImageBitmap((await glass[kind]).slice(from, from + long, 'image/webp')); } catch { glass[kind] = undefined; return undefined; }
   };
   const drop = (i, x) => { x.m.close(); x.cup?.close(); ready.delete(i); };

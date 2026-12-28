@@ -11,11 +11,12 @@
   const table = ready.includes(asked[0]) ? asked[0] : one(ready, last[0]), drink = drinks.includes(asked[1]) ? asked[1] : one(drinks, last[1]);
   try { localStorage.setItem('scene', `${table}-${drink}`); } catch { /* not kept */ }
   const dir = `${root}table/${innerWidth / innerHeight < 0.95 ? 'tall' : 'wide'}/${table}/`;
-  Object.assign(desk.dataset, { dir, drink });
+  const v = `?v=${pin.dataset.v}`; // new pictures get a new address, so a browser never shows old ones
+  Object.assign(desk.dataset, { dir, drink, v });
   pin.style.background = tables[table];
   // a phone shows the paper from edge to edge, so it needs no table around it
   document.body.style.background = innerWidth > 640 ? `${tables[table]} url(${root}table/${table}.jpg) center top/1200px auto` : tables[table];
   const img = new Image();
-  img.fetchPriority = 'high'; img.alt = pin.dataset.alt; img.src = `${dir}still-${drink}.jpg`;
+  img.fetchPriority = 'high'; img.alt = pin.dataset.alt; img.src = `${dir}still-${drink}.jpg${v}`;
   pin.prepend(img);
 })();
