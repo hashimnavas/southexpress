@@ -701,5 +701,89 @@
    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
    "credit": "Amarjit Chandan"
   }
+ ],
+ "havana": [
+  {
+   "title": "Havana - Cuba - Man giving a V sign - 1326.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Havana_-_Cuba_-_Man_giving_a_V_sign_-_1326.jpg/960px-Havana_-_Cuba_-_Man_giving_a_V_sign_-_1326.jpg",
+   "w": 960,
+   "h": 640,
+   "page": "https://commons.wikimedia.org/wiki/File:Havana_-_Cuba_-_Man_giving_a_V_sign_-_1326.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "credit": "Jorge Royan"
+  },
+  {
+   "title": "Havana - Havana Street.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Havana_-_Havana_Street.jpg/960px-Havana_-_Havana_Street.jpg",
+   "w": 960,
+   "h": 613,
+   "page": "https://commons.wikimedia.org/wiki/File:Havana_-_Havana_Street.jpg",
+   "license": "Public domain",
+   "licenseUrl": null,
+   "credit": "Carlos Jordi, Havana (publisher)"
+  },
+  {
+   "title": "Havana - Havana Riviera Hotell 02.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Havana_-_Havana_Riviera_Hotell_02.jpg/960px-Havana_-_Havana_Riviera_Hotell_02.jpg",
+   "w": 960,
+   "h": 603,
+   "page": "https://commons.wikimedia.org/wiki/File:Havana_-_Havana_Riviera_Hotell_02.jpg",
+   "license": "Public domain",
+   "licenseUrl": null,
+   "credit": "Unknown author"
+  },
+  {
+   "title": "Havana FL downtown03.JPG",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Havana_FL_downtown03.JPG/960px-Havana_FL_downtown03.JPG",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Havana_FL_downtown03.JPG",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "credit": "Ebyabe"
+  }
+ ],
+ "nepal supreme court": [
+  {
+   "title": "Supreme Court of Nepal 03.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Supreme_Court_of_Nepal_03.jpg/960px-Supreme_Court_of_Nepal_03.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Supreme_Court_of_Nepal_03.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Sandeep Raut"
+  },
+  {
+   "title": "Supreme Court of Nepal 02.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Supreme_Court_of_Nepal_02.jpg/960px-Supreme_Court_of_Nepal_02.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Supreme_Court_of_Nepal_02.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Sandeep Raut"
+  },
+  {
+   "title": "Supreme Court of Nepal 04.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Supreme_Court_of_Nepal_04.jpg/960px-Supreme_Court_of_Nepal_04.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Supreme_Court_of_Nepal_04.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Sandeep Raut"
+  },
+  {
+   "title": "Supreme Court of Nepal 01.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Supreme_Court_of_Nepal_01.jpg/960px-Supreme_Court_of_Nepal_01.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Supreme_Court_of_Nepal_01.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Sandeep Raut"
+  }
  ]
 }
