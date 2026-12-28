@@ -34,7 +34,7 @@ Each one links to its sources and says AI helped. A story is thrown away if it h
 ## The newspaper on the table
 The front page is a 3D scene: scrolling moves a hand that takes the tea away and a hand that opens the paper. `static/table/wide` (computers) and `static/table/tall` (phones) hold the 100 rendered pictures of the movement, ten to a file (`cam.json` has each length), each with a mask that shows where bare paper is visible. `static/paper.js` prints today's stories onto the moving pages, so the pictures never need rendering again. Steam and leaf shadows are drawn live. People who ask their device for less motion get the newspaper directly.
 
-`tools/3d` holds the scene. To render it again: `pip install bpy==5.3.1`, unpack the npm packages `ara3d-data@1.4.0` and `@pmndrs/assets@1.7.0`, set the paths at the top of `lib.py` and `mhp.py`, then run `run.py`, `pack.py` and `bundle.py`.
+`tools/3d` holds the scene: 7 tables and 6 drinks, one random pair on each visit (`static/pick.js`; `/?scene=rock-lemon` shows a chosen pair), and an empty glass after 15 minutes. To render it again, run the workflow "Render the table scene", fetch its `scene/*` branches into one folder, run `python tools/3d/pack.py <folder>` and delete the branches. `tools/3d/swatch.py` makes the table around the page.
 
 ## Live boxes
 `npm run live` saves `market.json`, `cricket.json` and `weather.json` in `content/`; a source that fails keeps its last good values. `scripts/lib/boxes.mjs` prints the boxes into the gaps on the front page and `static/live.js` moves them.
