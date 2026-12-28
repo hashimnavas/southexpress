@@ -138,7 +138,7 @@ function engine(canvas, cams, pages, tall) {
   const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.bindAttribLocation(p, 0, v === VS_FULL ? 'p' : 'v'); gl.bindAttribLocation(p, 1, 't'); gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
   const A = prog(VS_FULL, FS_FRAME), B = prog(VS_PAGE, FS_PAGE), C = prog(VS_FULL, FS_AIR), D = prog(VS_FULL, FS_SOFT);
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-  const tex = (src, mip) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); if (src) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); if (mip) { gl.generateMipmap(gl.TEXTURE_2D); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8); } } return t; };
+  const tex = (src, mip) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); if (src) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); if (mip) { gl.generateMipmap(gl.TEXTURE_2D); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8); } } return t; };
   const blank = document.createElement('canvas'); blank.width = blank.height = 4; { const g = blank.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 4, 4); }
   const p1 = tex(pages.front, true); let p2 = tex(blank, true), p3 = tex(blank, true); const frame = tex(null), mist = tex(null), small = gl.createFramebuffer(); let mw = 0, mh = 0, misty = -1;
   const quad = gl.createVertexArray(); gl.bindVertexArray(quad); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -156,7 +156,7 @@ function engine(canvas, cams, pages, tall) {
   return {
     size,
     inner([a, b]) { gl.activeTexture(gl.TEXTURE1); p2 = tex(a, true); p3 = tex(b, true); },
-    load(i, { m, cup }) { gl.bindTexture(gl.TEXTURE_2D, frame); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, m); if (cup) gl.texSubImage2D(gl.TEXTURE_2D, 0, cams[i].b[0], cams[i].b[1], gl.RGB, gl.UNSIGNED_BYTE, cup); shown = i; sheet(cams[i].p, cover); },
+    load(i, { m, cup }) { gl.bindTexture(gl.TEXTURE_2D, frame); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m); if (cup) gl.texSubImage2D(gl.TEXTURE_2D, 0, cams[i].b[0], cams[i].b[1], gl.RGBA, gl.UNSIGNED_BYTE, cup); shown = i; sheet(cams[i].p, cover); },
     draw(time, air) {
       if (shown < 0) return;
       const k = cams[shown], M = cam4(k.m), lens = [k.f, k.f * ratio];
