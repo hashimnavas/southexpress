@@ -63,6 +63,9 @@ Six boxes on `/daily/`, three of them on the front page in turn (`scripts/lib/da
 - Stored: a fingerprint of the Google account number, nickname, points, date joined, games of the last two weeks, guesses and reports of the last two months. No email, no real name.
 - To remove a bad nickname, in Cloudflare open the database, Console: `UPDATE players SET nick = NULL, nick_key = NULL WHERE nick = 'the name';`
 - "Me too" and guesses work without signing in, so a determined reader can cheat. Don't give prizes on this basis.
+- Challenges: after a game the player can send `/c/<id>` to a friend (`play/card.mjs`, `functions/c/`; it carries the WhatsApp preview and leads to `/play/?c=<id>`). The friend gets the same seed. These games can be practised, so they give no points. Challenges leave after 14 days.
+- District against district: signed-in players pick a district; the table adds up this week's points of each district's ten best players.
+- A new column goes into `SCHEMA` (last), `LATER` and `play/backup.mjs`.
 
 ## Your name in the paper
 `/mypaper/` makes a birthday, wedding or anniversary front page to share. The picture is drawn in the reader's browser (`static/mypaper-draw.js`), so names and photos never reach a server and it costs nothing.

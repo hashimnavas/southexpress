@@ -2,7 +2,7 @@
 export const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 export async function api(what, body) {
   try {
-    const r = await fetch(`/api/play/${what}`, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+    const r = await fetch(`/api/play/${what}`, body ? { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
     return await r.json();
   } catch { return { error: 'offline' }; }
 }

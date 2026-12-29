@@ -9,7 +9,7 @@ import { copy } from './backup.mjs';
 
 export const SCHEMA = [
   // sub: a fingerprint of the Google account number; empty for a guest. base: points from days before `day`.
-  `CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, sub TEXT UNIQUE, nick TEXT, nick_key TEXT UNIQUE, joined TEXT NOT NULL, base INTEGER NOT NULL DEFAULT 0, day TEXT NOT NULL DEFAULT '', day_points INTEGER NOT NULL DEFAULT 0, week TEXT NOT NULL DEFAULT '', week_points INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, sub TEXT UNIQUE, nick TEXT, nick_key TEXT UNIQUE, joined TEXT NOT NULL, base INTEGER NOT NULL DEFAULT 0, day TEXT NOT NULL DEFAULT '', day_points INTEGER NOT NULL DEFAULT 0, week TEXT NOT NULL DEFAULT '', week_points INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL DEFAULT 0, district TEXT)`,
   `CREATE INDEX IF NOT EXISTS by_day ON players (day, day_points DESC, at) WHERE nick IS NOT NULL`,
   `CREATE INDEX IF NOT EXISTS by_week ON players (week, week_points DESC, at) WHERE nick IS NOT NULL`,
   `CREATE INDEX IF NOT EXISTS by_total ON players (total DESC, at) WHERE nick IS NOT NULL`,
@@ -33,12 +33,23 @@ export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS editors (player TEXT PRIMARY KEY) WITHOUT ROWID`,
   `CREATE TABLE IF NOT EXISTS voices (report TEXT NOT NULL, voter TEXT NOT NULL, PRIMARY KEY (report, voter)) WITHOUT ROWID`,
   `CREATE INDEX IF NOT EXISTS voices_of ON voices (voter)`,
+  // A challenge: the same balls or the same road for a friend, and the score to beat. tries: each friend's best.
+  `CREATE TABLE IF NOT EXISTS challenges (id TEXT PRIMARY KEY, day TEXT NOT NULL, player TEXT NOT NULL, game TEXT NOT NULL, seed INTEGER NOT NULL, score INTEGER NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID`,
+  `CREATE INDEX IF NOT EXISTS challenges_by ON challenges (player, at)`,
+  `CREATE TABLE IF NOT EXISTS tries (challenge TEXT NOT NULL, player TEXT NOT NULL, score INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (challenge, player)) WITHOUT ROWID`,
+  `CREATE INDEX IF NOT EXISTS tries_by ON tries (player)`,
+  `CREATE INDEX IF NOT EXISTS by_home ON players (district, week, week_points DESC) WHERE district IS NOT NULL AND nick IS NOT NULL`,
   // How many times something was saved today, for the daily limits below.
   `CREATE TABLE IF NOT EXISTS limits (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, who)) WITHOUT ROWID`,
 ];
 // Daily limits, so that a robot can't use up the free database (100,000 written rows a day) for everybody.
 // Guests share theirs; when it is used up, readers who have signed in can still play.
 export const LIMITS = { newGuests: 2500, guests: 8000, member: 400, logins: 40 };
+// Columns that came later. On a new database the tables above already have them.
+const LATER = ['ALTER TABLE players ADD COLUMN district TEXT'];
+const CHALLENGE = /^[0-9a-f]{12}$/, KEEP = 14; // a challenge stays for two weeks
+const TOP = 10; // a district's score is that of its ten best players, so that a small district can win too
+export const findChallenge = async (db, id) => (CHALLENGE.test(id || '') ? db.prepare('SELECT c.*, p.nick FROM challenges c LEFT JOIN players p ON p.id = c.player WHERE c.id = ?').bind(id).first() : null);
 const ready = new WeakSet();
 const MEMBER = 90 * 864e5, GUEST = 8 * 864e5;
 
@@ -70,7 +81,11 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   // The tables are made once, on the very first request.
   const setup = async () => {
     if (ready.has(db)) return;
-    try { await db.prepare('SELECT 1 FROM limits LIMIT 1').first(); } catch (e) { if (!/no such table/i.test(e.message)) throw e; await db.batch(SCHEMA.map((s) => db.prepare(s))); }
+    try { await db.prepare('SELECT 1 FROM challenges LIMIT 1').first(); } catch (e) {
+      if (!/no such table/i.test(e.message)) throw e;
+      for (const s of LATER) try { await db.prepare(s).run(); } catch (x) { if (!/no such table|duplicate column/i.test(x.message)) throw x; }
+      await db.batch(SCHEMA.map((s) => db.prepare(s)));
+    }
     ready.add(db);
     later(copy(db, env.BACKUP, today, now));
   };
@@ -100,6 +115,8 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       db.prepare('DELETE FROM guesses WHERE day < ? OR player IN (SELECT id FROM players WHERE sub IS NULL AND joined < ?)').bind(addDays(today, -60), addDays(today, -8)),
       db.prepare('DELETE FROM answers WHERE day < ?').bind(addDays(today, -60)),
       db.prepare('DELETE FROM reports WHERE day < ? OR (status = 2 AND day < ?)').bind(addDays(today, -60), addDays(today, -14)),
+      db.prepare('DELETE FROM challenges WHERE day < ?').bind(addDays(today, -KEEP)),
+      db.prepare('DELETE FROM tries WHERE challenge NOT IN (SELECT id FROM challenges)'),
       db.prepare('DELETE FROM voices WHERE report NOT IN (SELECT id FROM reports)'),
       db.prepare('DELETE FROM plays WHERE player IN (SELECT id FROM players WHERE sub IS NULL AND joined < ?)').bind(addDays(today, -8)),
       db.prepare('DELETE FROM players WHERE sub IS NULL AND joined < ?').bind(addDays(today, -8)),
@@ -163,6 +180,21 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const [d, w, a] = await db.batch([top('day = ? AND', 'day_points', today), top('week = ? AND', 'week_points', week), top('', 'total')]);
     return reply({ day: d.results, week: w.results, all: a.results }, 200, { 'cache-control': 'public, max-age=60' });
   }
+  // District against district: this week's points of each district's best players.
+  if (what === 'districts' && !post) {
+    await setup();
+    const r = await db.batch(districts.map((d) => db.prepare(`SELECT COALESCE(SUM(p), 0) AS points, COUNT(*) AS players FROM (SELECT week_points AS p FROM players WHERE district = ? AND week = ? AND nick IS NOT NULL AND week_points > 0 ORDER BY week_points DESC LIMIT ${TOP})`).bind(d, week)));
+    const list = districts.map((id, i) => ({ id, ...r[i].results[0] })).sort((a, b) => b.points - a.points);
+    return reply({ list }, 200, { 'cache-control': 'public, max-age=120' });
+  }
+  if (what === 'challenge' && !post) {
+    await setup();
+    const c = await findChallenge(db, url.searchParams.get('id'));
+    if (!c) return reply({ error: 'gone' }, 404);
+    const p = await who();
+    const top = await db.prepare('SELECT p.nick, t.score FROM tries t LEFT JOIN players p ON p.id = t.player WHERE t.challenge = ? ORDER BY t.score DESC, t.at LIMIT 10').bind(c.id).all();
+    return reply({ id: c.id, game: c.game, score: c.score, nick: c.nick, mine: p?.id === c.player, tries: top.results });
+  }
   if (what === 'guess' && !post) {
     await setup(); await settle();
     const [counts, done] = await db.batch([
@@ -209,6 +241,9 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
         db.prepare('UPDATE OR IGNORE guesses SET player = ? WHERE player = ?').bind(p.id, guest.id),
         db.prepare('DELETE FROM guesses WHERE player = ?').bind(guest.id),
         db.prepare('UPDATE OR IGNORE voices SET voter = ? WHERE voter = ?').bind(p.id, guest.id),
+        db.prepare('UPDATE challenges SET player = ? WHERE player = ?').bind(p.id, guest.id),
+        db.prepare('UPDATE OR IGNORE tries SET player = ? WHERE player = ?').bind(p.id, guest.id),
+        db.prepare('DELETE FROM tries WHERE player = ?').bind(guest.id),
         db.prepare('DELETE FROM plays WHERE player = ?').bind(guest.id),
         db.prepare('DELETE FROM players WHERE id = ? AND sub IS NULL').bind(guest.id),
         addUp(p.id),
@@ -233,13 +268,14 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       const r = await db.batch([over('day = ? AND', 'day_points', points.day, today), over('week = ? AND', 'week_points', points.week, week), over('', 'total', points.all)]);
       ['day', 'week', 'all'].forEach((k, i) => { if (points[k]) place[k] = r[i].results[0].n + 1; });
     }
-    const [guesses, voices, reports, waiting] = await db.batch([
+    const [guesses, voices, reports, waiting, dares] = await db.batch([
       db.prepare('SELECT q, pick, points FROM guesses WHERE player = ? AND day >= ?').bind(p.id, addDays(today, -14)),
       db.prepare('SELECT report FROM voices WHERE voter = ?').bind(p.id),
       db.prepare('SELECT text, place, status FROM reports WHERE player = ? ORDER BY at DESC LIMIT 3').bind(p.id),
       db.prepare('SELECT COUNT(*) AS n FROM reports WHERE status = 0'),
+      db.prepare('SELECT c.id, c.game, c.score, t.score AS theirs, p.nick FROM (SELECT * FROM challenges WHERE player = ? ORDER BY at DESC LIMIT 3) c LEFT JOIN tries t ON t.challenge = c.id LEFT JOIN players p ON p.id = t.player ORDER BY c.at DESC, t.score DESC LIMIT 30').bind(p.id),
     ]);
-    return reply({ member: !!p.sub, nick: p.nick, points, place, games: Object.fromEntries(plays.map((x) => [x.game, x.points])), guesses: guesses.results, voices: voices.results.map((x) => x.report), reports: reports.results, ...(p.editor ? { waiting: waiting.results[0].n } : {}) });
+    return reply({ member: !!p.sub, nick: p.nick, points, place, games: Object.fromEntries(plays.filter((x) => !x.game.startsWith('c:')).map((x) => [x.game, x.points])), district: p.district, challenges: dares.results, guesses: guesses.results, voices: voices.results.map((x) => x.report), reports: reports.results, ...(p.editor ? { waiting: waiting.results[0].n } : {}) });
   }
   // The editor's desk. To everybody else it does not exist.
   if (what === 'desk') {
@@ -258,18 +294,36 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
 
   // Every game gets a fresh seed from here. Its moves come back, and are played again to find the score.
   if (Object.hasOwn(ARCADE, what)) {
+    // A challenge game has the challenger's seed. It can be practised, so it gives no points.
+    const c = body.c === undefined ? null : await findChallenge(db, body.c);
+    if (body.c !== undefined && c?.game !== what) return reply({ error: 'gone' }, 404);
     const extra = {}, p = await someone(extra);
     if (!p) return rest();
-    const old = await load(p.id, what), next = { seed: seedOf(), at: now, best: old?.state.best || 0 };
-    if (body.moves === undefined) return await save(p.id, what, old, next, old?.points || 0) ? reply({ seed: next.seed }, 200, extra) : reply({ error: 'again' }, 409, extra);
+    const key = c ? `c:${c.id}` : what, old = await load(p.id, key), next = { seed: c ? c.seed : seedOf(), at: now, best: old?.state.best || 0, last: old?.state.last };
+    if (c && !old) await db.prepare('DELETE FROM plays WHERE player = ? AND day < ?').bind(p.id, addDays(today, -KEEP)).run();
+    if (body.moves === undefined) return await save(p.id, key, old, next, old?.points || 0) ? reply({ seed: next.seed }, 200, extra) : reply({ error: 'again' }, 409, extra);
     if (!old || body.seed !== old.state.seed) return reply({ error: 'day' }, 409, extra);
     const r = ARCADE[what].replay(old.state.seed, body.moves);
     // Nobody finishes sooner than the game itself takes; three seconds are for clocks that differ.
     if (!r || r.steps * 1000 / 60 > now - old.state.at + 3000) return reply({ error: 'answer' }, 400, extra);
     next.best = Math.max(next.best, r.score);
-    const points = Math.max(old.points, ARCADE[what].points(r.score));
-    if (!await save(p.id, what, old, next, points)) return reply({ error: 'again' }, 409, extra);
-    return reply({ seed: next.seed, score: r.score, best: next.best, points, more: points > old.points, member: !!p.sub }, 200, extra);
+    // What this player may send to a friend: the game just finished.
+    next.last = { id: random().slice(0, 12), seed: old.state.seed, score: r.score };
+    const points = c ? 0 : Math.max(old.points, ARCADE[what].points(r.score));
+    if (!await save(p.id, key, old, next, points)) return reply({ error: 'again' }, 409, extra);
+    if (c && p.id !== c.player) await db.prepare('INSERT INTO tries (challenge, player, score, at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT DO UPDATE SET score = ?3, at = ?4 WHERE score < ?3').bind(c.id, p.id, r.score, now).run();
+    return reply({ seed: next.seed, dare: next.last.id, ...(c ? { beat: c.score } : {}), score: r.score, best: next.best, points, more: points > old.points, member: !!p.sub }, 200, extra);
+  }
+
+  // Sends the game just finished to friends. The same request twice changes nothing.
+  if (what === 'challenge') {
+    const p = await who(), key = body.c === undefined ? body.game : `c:${body.c}`;
+    if (!p || !Object.hasOwn(ARCADE, body.game) || typeof key !== 'string') return reply({ error: 'unknown' }, 400);
+    const last = (await load(p.id, key))?.state.last;
+    if (!last || last.id !== body.id) return reply({ error: 'gone' }, 409);
+    if (!(p.sub ? await take(p.id, LIMITS.member) : await take('guests', LIMITS.guests))) return rest();
+    await db.prepare('INSERT OR IGNORE INTO challenges (id, day, player, game, seed, score, at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(last.id, today, p.id, body.game, last.seed, last.score, now).run();
+    return reply({ ok: true });
   }
 
   if (what === 'guess') {
@@ -313,12 +367,19 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     try { await db.prepare('UPDATE players SET nick = ?, nick_key = ? WHERE id = ?').bind(n.nick, n.key, p.id).run(); } catch (e) { if (/UNIQUE/i.test(e.message)) return reply({ error: 'taken' }, 409); throw e; }
     return reply({ nick: n.nick });
   }
+  if (what === 'home') {
+    if (!p.sub || !p.nick) return reply({ error: 'member' }, 403);
+    if (!districts.includes(body.district)) return reply({ error: 'answer' }, 400);
+    if (!await take(p.id, LIMITS.member)) return rest();
+    await db.prepare('UPDATE players SET district = ? WHERE id = ?').bind(body.district, p.id).run();
+    return reply({ ok: true });
+  }
   if (what === 'logout') {
     await db.prepare('DELETE FROM sessions WHERE id = ?').bind(p.session).run();
     return reply({ ok: true }, 200, { 'set-cookie': cookie('play', '', 0) });
   }
   if (what === 'delete') {
-    await db.batch([db.prepare('DELETE FROM hearts WHERE voter = ? OR caption IN (SELECT id FROM captions WHERE player = ?)').bind(p.id, p.id), db.prepare('DELETE FROM captions WHERE player = ?').bind(p.id), db.prepare('DELETE FROM guesses WHERE player = ?').bind(p.id), db.prepare('DELETE FROM voices WHERE voter = ?1 OR report IN (SELECT id FROM reports WHERE player = ?1)').bind(p.id), db.prepare('DELETE FROM reports WHERE player = ?').bind(p.id), db.prepare('DELETE FROM editors WHERE player = ?').bind(p.id), db.prepare('DELETE FROM plays WHERE player = ?').bind(p.id), db.prepare('DELETE FROM sessions WHERE player = ?').bind(p.id), db.prepare('DELETE FROM players WHERE id = ?').bind(p.id)]);
+    await db.batch([db.prepare('DELETE FROM hearts WHERE voter = ? OR caption IN (SELECT id FROM captions WHERE player = ?)').bind(p.id, p.id), db.prepare('DELETE FROM captions WHERE player = ?').bind(p.id), db.prepare('DELETE FROM guesses WHERE player = ?').bind(p.id), db.prepare('DELETE FROM voices WHERE voter = ?1 OR report IN (SELECT id FROM reports WHERE player = ?1)').bind(p.id), db.prepare('DELETE FROM reports WHERE player = ?').bind(p.id), db.prepare('DELETE FROM editors WHERE player = ?').bind(p.id), db.prepare('DELETE FROM tries WHERE player = ?1 OR challenge IN (SELECT id FROM challenges WHERE player = ?1)').bind(p.id), db.prepare('DELETE FROM challenges WHERE player = ?').bind(p.id), db.prepare('DELETE FROM plays WHERE player = ?').bind(p.id), db.prepare('DELETE FROM sessions WHERE player = ?').bind(p.id), db.prepare('DELETE FROM players WHERE id = ?').bind(p.id)]);
     return reply({ ok: true }, 200, { 'set-cookie': cookie('play', '', 0) });
   }
   return reply({ error: 'unknown' }, 404);

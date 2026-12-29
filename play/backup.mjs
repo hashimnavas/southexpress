@@ -2,7 +2,7 @@
 // The first visitor of the week sets it off. Each piece is a JSON list of rows, up to SIZE rows; see README "Backup".
 import { addDays, weekStart } from './day.mjs';
 export const TABLES = {
-  players: ['id', 'sub', 'nick', 'nick_key', 'joined', 'base', 'day', 'day_points', 'week', 'week_points', 'total', 'at'],
+  players: ['id', 'sub', 'nick', 'nick_key', 'joined', 'base', 'day', 'day_points', 'week', 'week_points', 'total', 'at', 'district'],
   plays: ['player', 'day', 'game', 'state', 'points'],
   guesses: ['player', 'q', 'pick', 'day', 'at', 'points'],
   answers: ['q', 'answer', 'about', 'day', 'at'],

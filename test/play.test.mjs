@@ -9,7 +9,8 @@ import { checkReport } from '../play/report.mjs';
 import { market as readMarket } from '../scripts/lib/market.mjs';
 import { winner } from '../scripts/lib/cricket.mjs';
 import { checkName } from '../play/names.mjs';
-import { LIMITS, play } from '../play/server.mjs';
+import { card } from '../play/card.mjs';
+import { LIMITS, SCHEMA, play } from '../play/server.mjs';
 const SITE = 'https://southexpressnews.com', ID = 'test.apps.googleusercontent.com', T = Date.parse('2026-12-28T10:00:00Z');
 const b64 = (x) => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url');
 const pair = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
@@ -240,4 +241,39 @@ test('the weekly copy holds every row, once a week, for five weeks', async () =>
   for (let w = 1; w < 7; w++) assert.equal(await copy(DB, store, addDays('2026-12-28', w * 7), T + w * 7 * 864e5), true);
   assert.equal((await store.prepare("SELECT COUNT(*) AS n FROM copies WHERE name = 'done'").first()).n, 5);
   assert.equal(await copy(DB, undefined, '2026-12-28', T), false);
+});
+test('a challenge: the same balls for a friend, and the best try is kept', async () => {
+  const DB = memoryDb(), clock = { now: T }, a = browser(DB, clock), b = browser(DB, clock); await a.login('2000001', 'Achu');
+  const { seed } = await a.say('cricket', {}); clock.now += 9e4;
+  const end = await a.say('cricket', { seed, moves: sixes(seed, 3) });
+  assert.equal((await b.go(`challenge?id=${end.dare}`)).status, 404); // not sent yet
+  assert.equal((await b.go('challenge', { game: 'cricket', id: end.dare })).status, 400);
+  assert.equal((await a.go('challenge', { game: 'cricket', id: '0123456789ab' })).status, 409);
+  for (let i = 0; i < 2; i++) assert.equal((await a.say('challenge', { game: 'cricket', id: end.dare })).ok, true);
+  const c = end.dare, see = await b.say(`challenge?id=${c}`);
+  assert.deepEqual(see, { id: c, game: 'cricket', score: 18, nick: 'Achu', mine: false, tries: [] });
+  assert.equal((await b.go('auto', { c })).status, 404);
+  assert.equal((await b.go('cricket', { c: 'x' })).status, 404);
+  assert.equal((await b.say('cricket', { c })).seed, seed);
+  assert.equal((await b.go('cricket', { c, seed, moves: sixes(seed, 4) })).status, 400); // too soon
+  for (const n of [4, 1]) { clock.now += 9e4; const r = await b.say('cricket', { c, seed, moves: sixes(seed, n) }); assert.deepEqual([r.beat, r.score, r.points, r.seed], [18, n * 6, 0, seed]); }
+  assert.deepEqual((await a.say(`challenge?id=${c}`)).tries, [{ nick: null, score: 24 }]);
+  const me = await b.say('me'); assert.equal(me.points.day, 0); assert.deepEqual(me.games, {});
+  await b.login('2000002', 'Binu'); // a guest's try goes along
+  assert.deepEqual((await a.say('me')).challenges, [{ id: c, game: 'cricket', score: 18, theirs: 24, nick: 'Binu' }]);
+  const page = await (await card(DB, new URL(`${SITE}/c/${c}`))).text(); assert.match(page, /Achu: [^"]*18/); assert.ok(page.includes(`/play/?c=${c}`));
+  assert.doesNotMatch(await (await card(DB, new URL(`${SITE}/c/%22%3E%3Cscript%3E`))).text(), /<script/);
+  await a.say('delete', {}); assert.equal((await b.go(`challenge?id=${c}`)).status, 404);
+  assert.equal((await DB.prepare('SELECT COUNT(*) AS n FROM tries').first()).n, 0);
+});
+test('district against district, also on a database from before', async () => {
+  const DB = memoryDb(), clock = { now: T }, a = browser(DB, clock);
+  for (const s of SCHEMA.filter((x) => !/district, week|challenges|tries/.test(x))) await DB.prepare(s.replace(', district TEXT)', ')')).run();
+  await a.go('board'); assert.equal((await a.go('home', { district: 'kollam' })).status, 401);
+  await a.login('2000003'); assert.equal((await a.go('home', { district: 'kollam' })).status, 403);
+  await a.say('nick', { nick: 'Chandu' }); assert.equal((await a.go('home', { district: 'mars' })).status, 400);
+  assert.equal((await a.say('home', { district: 'kollam' })).ok, true); await bat(a, 5);
+  assert.equal((await a.say('me')).district, 'kollam');
+  assert.deepEqual((await a.say('districts')).list, [{ id: 'kollam', points: 15, players: 1 }]);
+  clock.now += 7 * 864e5; assert.deepEqual((await a.say('districts')).list, [{ id: 'kollam', points: 0, players: 0 }]);
 });
