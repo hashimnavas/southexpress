@@ -101,7 +101,7 @@ async function refresh() {
       if (el && (el.getAttribute('aria-label') || el.textContent) !== v) { if (cells.has(el)) flap(el, v); else el.textContent = v; }
       set(document.querySelector(`[data-move=${c}]`), change(+v, y && toRupees(y, c)));
     }
-    const t = send(m), box = document.querySelector('.send');
+    const t = send(m), box = document.querySelector('.board .send');
     if (box) { box.className = `send ${t.way}`; box.querySelector('[data-send=now]').textContent = t.now; box.querySelector('[data-send=words]').textContent = t.words; }
     for (const t of all('.gold time,.board time')) { t.dateTime = m.at; t.textContent = new Intl.DateTimeFormat('ml-IN-u-nu-latn', { hour: 'numeric', minute: '2-digit' }).format(new Date(m.at)); }
   } catch { /* offline */ }

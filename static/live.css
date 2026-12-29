@@ -37,9 +37,10 @@
 .flaps .t1{animation:turn1 .07s linear}.flaps .t2{animation:turn2 .07s linear}@keyframes turn1{0%{transform:rotateX(-70deg)}}@keyframes turn2{0%{transform:rotateX(-70deg)}}
 .board em{grid-column:3;font-style:normal;font-size:13px;text-align:right}.board .up{color:#86dfa8}.board .down{color:#ff9d90}.board .same{color:#c9beb0}.board>p{font-size:12.5px;line-height:1.45;color:#c9beb0;border-top:1px solid #ffffff1f;padding-top:8px;margin-top:2px}
 
-.send{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;border-top:1px solid #ffffff1f;padding:10px 0;font-size:15px;line-height:1.4}.send svg{width:44px;fill:#c9beb0}.send.up svg{fill:#86dfa8}.send.down svg{fill:#ff9d90;rotate:180deg}.send.same svg{rotate:90deg}.on .send svg{animation:nod 1.6s ease-in-out infinite}.send b{display:block;font-size:27px;line-height:1.2;color:#ffd774;font-variant-numeric:tabular-nums}.board .send.up,.board .send.down,.board .send.same{color:#f6efe4}
+.board .send{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;border-top:1px solid #ffffff1f;padding:10px 0;font-size:15px;line-height:1.4}.board .send svg{width:44px;fill:#c9beb0}.board .send.up svg{fill:#86dfa8}.board .send.down svg{fill:#ff9d90;rotate:180deg}.board .send.same svg{rotate:90deg}.on .send svg{animation:nod 1.6s ease-in-out infinite}.board .send b{display:block;font-size:27px;line-height:1.2;color:#ffd774;font-variant-numeric:tabular-nums}.board .send.up,.board .send.down,.board .send.same{color:#f6efe4}
 
 /* cricket */
+.board{container-type:inline-size}.cur b{white-space:nowrap}@container (max-width:300px){.board li{grid-template-columns:30px minmax(0,1fr) auto;gap:0 8px}.board .flag{width:30px;height:21px}.flaps{font-size:19px;line-height:29px;gap:1px}.flaps i{width:15px;height:29px}.flaps .dot{width:7px}}
 .cricket{break-inside:avoid;border-top:4px double var(--ink);border-bottom:4px double var(--ink);padding:12px 0;margin-bottom:16px;container-type:inline-size}.cols .cricket h3{font-size:28px;margin-bottom:6px}
 .pitch{display:grid;grid-template-columns:minmax(0,1fr) 40%;gap:0 20px;align-items:center}
 .star{order:2;text-align:center}.star figure{position:relative;padding:14px 12px 0;isolation:isolate}
