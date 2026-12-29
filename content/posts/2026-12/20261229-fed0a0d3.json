@@ -1,0 +1,36 @@
+{
+ "id": "fed0a0d3f6",
+ "slug": "20261229-fed0a0d3",
+ "ai": true,
+ "brief": true,
+ "title": "എസ്ബിഐ ഉപഭോക്താക്കളുടെ വിവരങ്ങൾ ഡാർക്ക് വെബിൽ ചോർന്നു",
+ "summary": "സ്റ്റേറ്റ് ബാങ്ക് ഓഫ് ഇന്ത്യയുടെ 4,280 ഉപഭോക്താക്കളുടെ വിവരങ്ങൾ ഡാർക്ക് വെബിൽ ചോർന്നതായി സർക്കാർ പാർലമെന്റിനെ അറിയിച്ചു. ബാങ്കുകൾക്ക് നേരെയുള്ള സൈബർ ആക്രമണങ്ങൾ തുടരുന്നതിനിടെയാണിത്.",
+ "body": [
+  "സ്റ്റേറ്റ് ബാങ്ക് ഓഫ് ഇന്ത്യയുടെ 4,280 ഉപഭോക്താക്കളുടെ വിവരങ്ങൾ ഡാർക്ക് വെബിൽ ചോർന്നതായി സർക്കാർ പാർലമെന്റിനെ അറിയിച്ചു. ബാങ്കുകൾക്ക് നേരെയുള്ള സൈബർ ആക്രമണങ്ങൾ തുടരുന്നതിനിടെയാണിത്."
+ ],
+ "section": "india",
+ "importance": 4,
+ "date": "2026-12-29T07:01:39.659Z",
+ "links": [
+  {
+   "name": "prokerala.com",
+   "url": "https://www.prokerala.com/news/articles/a1854776.html",
+   "title": "Data of 4,280 SBI customers affected in dark web exposure: Govt"
+  },
+  {
+   "name": "business-standard.com",
+   "url": "https://hindi.business-standard.com/personal-finance/banking/sbi-data-leak-4280-customers-affected-by-dark-web-data-exposure-government-informs-parliament-id-17950538700/",
+   "title": "डार्क वेब पर लीक हुआ SBI के 4,280 ग्राहकों का डेटा, सरकार ने संसद में दी जानकारी"
+  }
+ ],
+ "photo": {
+  "src": "/photos/be283a167171.jpg",
+  "w": 960,
+  "h": 720,
+  "title": "State Bank of India ATM, Khankul.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:State_Bank_of_India_ATM,_Khankul.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "WikiForRay"
+ }
+}

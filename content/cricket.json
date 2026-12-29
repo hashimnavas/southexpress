@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T05:18:47.047Z",
+ "at": "2026-12-29T07:06:18.736Z",
  "last": {
   "type": "T20I",
   "no": 3,
@@ -128,6 +128,136 @@
    "bestPage": "",
    "card": "https://www.cricinfo.com/series/zimbabwe-in-india-2026-27-1529223/india-vs-zimbabwe-1st-odi-1529241/live-cricket-score",
    "source": "https://en.wikipedia.org/wiki/Zimbabwean_cricket_team_in_India_in_2026%E2%80%9327"
+  }
+ ],
+ "results": [
+  {
+   "type": "T20I",
+   "no": 3,
+   "women": false,
+   "day": "2026-12-27",
+   "source": "https://en.wikipedia.org/wiki/Sri_Lankan_cricket_team_in_India_in_2026%E2%80%9327",
+   "teams": [
+    {
+     "code": "IND"
+    },
+    {
+     "code": "SL"
+    }
+   ],
+   "winner": "IND"
+  },
+  {
+   "type": "T20I",
+   "no": 1,
+   "women": true,
+   "day": "2026-12-26",
+   "source": "https://en.wikipedia.org/wiki/India_women's_cricket_team_in_South_Africa_in_2026%E2%80%9327",
+   "teams": [
+    {
+     "code": "SA"
+    },
+    {
+     "code": "IND"
+    }
+   ],
+   "winner": "IND"
+  },
+  {
+   "type": "T20I",
+   "no": 2,
+   "women": false,
+   "day": "2026-12-24",
+   "source": "https://en.wikipedia.org/wiki/Sri_Lankan_cricket_team_in_India_in_2026%E2%80%9327",
+   "teams": [
+    {
+     "code": "IND"
+    },
+    {
+     "code": "SL"
+    }
+   ],
+   "winner": "IND"
+  },
+  {
+   "type": "T20I",
+   "no": 1,
+   "women": false,
+   "day": "2026-12-22",
+   "source": "https://en.wikipedia.org/wiki/Sri_Lankan_cricket_team_in_India_in_2026%E2%80%9327",
+   "teams": [
+    {
+     "code": "SL"
+    },
+    {
+     "code": "IND"
+    }
+   ],
+   "winner": "IND"
+  },
+  {
+   "type": "ODI",
+   "no": 3,
+   "women": true,
+   "day": "2026-12-22",
+   "source": "https://en.wikipedia.org/wiki/India_women's_cricket_team_in_South_Africa_in_2026%E2%80%9327",
+   "teams": [
+    {
+     "code": "IND"
+    },
+    {
+     "code": "SA"
+    }
+   ],
+   "winner": "IND"
+  },
+  {
+   "type": "ODI",
+   "no": 2,
+   "women": true,
+   "day": "2026-12-19",
+   "source": "https://en.wikipedia.org/wiki/India_women's_cricket_team_in_South_Africa_in_2026%E2%80%9327",
+   "teams": [
+    {
+     "code": "IND"
+    },
+    {
+     "code": "SA"
+    }
+   ],
+   "winner": "IND"
+  },
+  {
+   "type": "ODI",
+   "no": 3,
+   "women": false,
+   "day": "2026-12-19",
+   "source": "https://en.wikipedia.org/wiki/Sri_Lankan_cricket_team_in_India_in_2026%E2%80%9327",
+   "teams": [
+    {
+     "code": "SL"
+    },
+    {
+     "code": "IND"
+    }
+   ],
+   "winner": "IND"
+  },
+  {
+   "type": "ODI",
+   "no": 1,
+   "women": true,
+   "day": "2026-12-16",
+   "source": "https://en.wikipedia.org/wiki/India_women's_cricket_team_in_South_Africa_in_2026%E2%80%9327",
+   "teams": [
+    {
+     "code": "IND"
+    },
+    {
+     "code": "SA"
+    }
+   ],
+   "winner": "IND"
   }
  ]
 }
