@@ -1,0 +1,16 @@
+// "Your name in the paper": the page where readers make a fun front page, and its box on the front page.
+import { GULF, OCCASIONS } from '../../static/mypaper-words.js';
+const err = (id) => `<small class="bad" id="${id}-e" role="status"></small>`;
+const text = (id, label, cls = '') => `<label class="${cls}"><span>${label}</span><input id="${id}" name="${id}" maxlength="60" autocomplete="off" aria-describedby="${id}-e">${err(id)}</label>`;
+const range = (name, label, min, max, v) => `<label><span>${label}</span><input type="range" name="${name}" min="${min}" max="${max}" step="0.01" value="${v}"></label>`;
+export const myPaperPage = (districts) => `<h1 class="ptitle">നിങ്ങളുടെ പേരും പത്രത്തിൽ</h1><p class="rules">പിറന്നാളിനും വിവാഹത്തിനും ഒരു ഒന്നാം പേജ് ഉണ്ടാക്കി പങ്കിടൂ. പേരും ഫോട്ടോയും നിങ്ങളുടെ ഫോണിൽ മാത്രം; ഞങ്ങൾക്ക് ലഭിക്കില്ല.</p><noscript><p>പേജ് ഉണ്ടാക്കാൻ JavaScript വേണം.</p></noscript>
+<div class="mine"><form class="mine-form" novalidate><fieldset><legend>എന്താണ് ആഘോഷം?</legend><div class="kinds">${Object.entries(OCCASIONS).map(([id, o], i) => `<label><input type="radio" name="kind" value="${id}"${i ? '' : ' checked'}><b>${o.name}</b></label>`).join('')}</div></fieldset>
+${text('name1', 'പേര്')}${text('name2', 'രണ്ടാമത്തെ പേര്', 'second').replace('<label class="second">', '<label class="second" hidden>')}
+<label><span>തലക്കെട്ട്</span><select name="head">${OCCASIONS.birthday.heads.map(([t], i) => `<option value="${i}">${t}</option>`).join('')}</select></label>
+<label class="half"><span>തീയതി</span><input type="date" name="date" min="1950-01-01" max="2099-12-31"></label><label class="half"><span>സ്ഥലം</span><select name="place"><option value="">വേണ്ട</option><optgroup label="കേരളം">${districts.map((d) => `<option>${d.name}</option>`).join('')}</optgroup><optgroup label="ഗൾഫ്">${GULF.map((p) => `<option>${p}</option>`).join('')}</optgroup></select></label>
+<label class="count"><span>${OCCASIONS.birthday.count}</span><input type="number" name="count" inputmode="numeric" min="1" max="120"></label>
+<label><span>ഫോട്ടോ (വേണമെങ്കിൽ)</span><input type="file" name="photo" accept="image/*"><small class="bad photo-e" role="status"></small></label>
+<div class="crop" hidden>${range('zoom', 'വലുപ്പം', 1, 3, 1)}${range('px', 'ഇടത്, വലത്', 0, 1, 0.5)}${range('py', 'മുകളിൽ, താഴെ', 0, 1, 0.3)}<button type="button" class="drop">ഫോട്ടോ ഒഴിവാക്കാം</button></div>
+${text('from', 'ആശംസിക്കുന്നത് ആര്? (വേണമെങ്കിൽ)')}</form>
+<div class="mine-view"><canvas role="img" width="1080" height="1350"></canvas><div class="mine-acts"><button type="button" class="mine-share">പങ്കിടാം</button><button type="button" class="mine-save">സേവ് ചെയ്യാം</button></div><p class="say" role="status"></p><p class="note">മറ്റൊരാളുടെ പേരോ ഫോട്ടോയോ അവരുടെ സമ്മതത്തോടെ മാത്രം ഉപയോഗിക്കുക.</p></div></div>`;
+export const myPaperBox = () => `<section class="sec" id="mypaper" aria-labelledby="mp"><h2 id="mp">നിങ്ങളുടെ പേരും പത്രത്തിൽ</h2><div class="mypromo"><a href="/mypaper/" tabindex="-1" aria-hidden="true"><img src="/mypaper.webp" alt="" width="540" height="675" loading="lazy"></a><div><p>പിറന്നാളിനും വിവാഹത്തിനും പ്രിയപ്പെട്ടവരുടെ പേരിൽ ഒരു ഒന്നാം പേജ് ഉണ്ടാക്കൂ. ഫോട്ടോയും ചേർക്കാം; WhatsApp-ൽ പങ്കിടാം.</p><a class="open" href="/mypaper/">പേജ് ഉണ്ടാക്കാം</a></div></div></section>`;

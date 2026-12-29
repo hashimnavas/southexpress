@@ -64,6 +64,11 @@ Six boxes on `/daily/`, three of them on the front page in turn (`scripts/lib/da
 - To remove a bad nickname, in Cloudflare open the database, Console: `UPDATE players SET nick = NULL, nick_key = NULL WHERE nick = 'the name';`
 - "Me too" and guesses work without signing in, so a determined reader can cheat. Don't give prizes on this basis.
 
+## Your name in the paper
+`/mypaper/` makes a birthday, wedding or anniversary front page to share. The picture is drawn in the reader's browser (`static/mypaper-draw.js`), so names and photos never reach a server and it costs nothing.
+- Readers type only names; headlines and jokes come from `static/mypaper-words.js`, so nobody can print made-up news under our name. "Fun page, not news" stands under the logo, on the photo and in the link line. Keep all of these.
+- `static/mypaper.webp` (front page) and `static/mypaper-share.jpg` (link picture) are samples made with the page itself.
+
 ## Guesses and local problems
 - Guesses (`play/predict.mjs`, `static/guess.js`): the winner of India's next match (25 points; closes at the start, or at midnight before the match day when the hour is unknown) and the price of a pavan on the next market day (50, 30 or 15 points within ₹100, ₹300 or ₹700). The questions and answers come from `content/cricket.json` (`next`, `results`) and `content/market.json` (`noon`: the first price after 12:00 in India each day). Points arrive with the first visit after the update that brings the answer. A match without a winner, or a day without a noon price, gives no points.
 - Local problems (`play/report.mjs`, `static/report.js`): signed-in readers send up to three a day; nothing shows before an editor allows it at `/approve/` (`static/approve.js`). The sender's nickname is never shown. Reports leave after 60 days.
