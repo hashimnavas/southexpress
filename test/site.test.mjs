@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { parsePage, parseRss, parseWp } from '../scripts/lib/feeds.mjs';
 import { esc, mixedScript, paragraphs, safeUrl, similarity, tidy, unsupportedNumbers } from '../scripts/lib/text.mjs';
 import { checkBrief, cleanTitle, parseGkg, toBrief } from '../scripts/lib/headlines.mjs';
@@ -153,4 +154,7 @@ test('a vowel sign without a letter becomes a full vowel', async () => {
   const { wholeVowels } = await import('../scripts/lib/text.mjs');
   assert.equal(wholeVowels('50-\u0d3eം സ്ഥാനം, 15\u0d3eമത്'), '50-ആം സ്ഥാനം, 15ആമത്');
   assert.equal(wholeVowels('കൊച്ചി 81-ലേക്ക് https://a.in/50-\u0d3eം'), 'കൊച്ചി 81-ലേക്ക് https://a.in/50-\u0d3eം');
+});
+test('no other part of the site styles the body of the front page by accident', () => {
+  for (const f of ['play', 'ask', 'live', 'daily', 'mypaper', 'ads']) assert.doesNotMatch(readFileSync(new URL(`../static/${f}.css`, import.meta.url), 'utf8'), /(^|[},]\s*)\.home\b/m, f);
 });
