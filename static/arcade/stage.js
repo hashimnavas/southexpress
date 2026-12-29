@@ -9,7 +9,8 @@ export function stage(host, game, { seed = async () => (Math.random() * 1e9) | 0
   const box = el('div', 'stage'), cv = el('canvas'), c = cv.getContext('2d'), hud = el('p', 'hud'), now = el('b', '', '0'), top = el('span'), keys = el('div', 'knobs'), card = el('div', 'card');
   const knob = (name, d, act) => { const b = el('button'); b.type = 'button'; b.append(icon(d)); b.ariaLabel = b.title = name; b.addEventListener('click', () => { b.blur(); act(); }); keys.append(b); return b; };
   hud.append(now, top); box.append(cv, hud, card, keys); host.append(box); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', game.title);
-  const key = `best ${game.id}`; let best = 0; try { best = +localStorage.getItem(key) || 0; } catch { /* not kept */ }
+  const key = `best2 ${game.id}`; // 2: the rules of 29 December 2026
+  let best = 0; try { best = +localStorage.getItem(key) || 0; } catch { /* not kept */ }
   let s = game.start(11), on = false, last = 0, left = 0, raf = 0, view = { l: 0, t: 0, r: W, b: H }, hold = null;
   const paint = () => game.draw(c, s, calm, view);
   // The picture is 480 x 640. A full screen shows more of the surroundings instead of black edges.
