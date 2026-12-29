@@ -5,7 +5,8 @@ import { get, parsePage, readSource } from './lib/feeds.mjs';
 import { similarity } from './lib/text.mjs';
 import { BRIEF_RULES, briefPrompt, briefSchema, checkBrief, dedupe, readHeadlines, toBrief } from './lib/headlines.mjs';
 import { createWriter, QuotaError, withNewModels } from './lib/writer.mjs';
-import { findPhoto } from './lib/photos.mjs';
+import { verify } from './lib/guard.mjs';
+import { checkedPhoto } from './lib/photos.mjs';
 import { loadConfig, loadFolder, readJson, ROOT, writeJson } from './lib/store.mjs';
 
 const dry = process.argv.includes('--dry');
@@ -49,7 +50,8 @@ const writer = key && createWriter({ key, models: await withNewModels(settings.m
 if (!key && !dry) console.log('GEMINI_API_KEY is not set, so no stories were written.');
 let written = 0, asked = 0;
 const usedPhotos = new Set(recent.map((p) => p.photo?.title).filter(Boolean));
-const photoFor = async (q) => { try { return (typeof q === 'string' && await findPhoto(q, usedPhotos)) || undefined; } catch (e) { console.log(`  no photo: ${e.message}`); } };
+const checked = readJson(join(ROOT, 'content/checked-photos.json'), []);
+const photoFor = (story) => checkedPhoto(story, checked, usedPhotos);
 const titles = recent.map((p) => p.title);
 const used = new Set();
 
@@ -77,15 +79,21 @@ try {
   if (writer && pick.length > 1) {
     const { answer, rejected } = await writer.request({ rules: BRIEF_RULES, think: 'low', shape: briefSchema(config), prompt: briefPrompt(pick, recent.sort((a, b) => b.date.localeCompare(a.date)).map((p) => p.title), h.maxBriefs) }, (a) => (Array.isArray(a) ? null : 'not a list'));
     if (rejected) console.log(`  briefs rejected: ${rejected}`);
-    for (const b of (answer || []).slice(0, h.maxBriefs)) {
+    const drafts = (answer || []).slice(0, h.maxBriefs).filter((b) => {
       const problem = checkBrief(b, pick, config);
-      if (problem) { console.log(`  brief dropped: ${problem}`); continue; }
+      if (problem) console.log(`  brief dropped: ${problem}`);
+      return !problem;
+    });
+    // A second look by the model, with only the headlines each brief is made from.
+    const doubts = await verify(drafts.map((b) => ({ text: `${b.title}\n${b.text}`, source: [...new Set(b.ids)].map((i) => pick[i - 1]?.title).filter(Boolean).join('\n') })), writer.request);
+    for (const [n, b] of drafts.entries()) {
+      if (doubts[n]) { console.log(`  brief dropped by the second check: ${b.title} (${doubts[n]})`); continue; }
       const { title, summary, links, urls } = toBrief(b, pick);
       if (titles.some((t) => similarity(t, title) > 0.5)) continue;
       const date = new Date(now).toISOString();
       const id = hash(urls[0]);
       const slug = `${date.slice(0, 10).replaceAll('-', '')}-${id.slice(0, 8)}`;
-      writeJson(join(ROOT, 'content/posts', date.slice(0, 7), `${slug}.json`), { id, slug, ai: true, brief: true, title, summary, body: [summary], section: b.section, district: b.district !== 'none' ? b.district : undefined, importance: Math.min(5, Math.max(1, Number(b.importance) || 2)), date, links, photo: await photoFor(b.photo) });
+      writeJson(join(ROOT, 'content/posts', date.slice(0, 7), `${slug}.json`), { id, slug, ai: true, brief: true, title, summary, body: [summary], section: b.section, district: b.district !== 'none' ? b.district : undefined, importance: Math.min(5, Math.max(1, Number(b.importance) || 2)), date, links, photo: photoFor({ title, summary, district: b.district }) });
       for (const u of urls) state.seen[hash(u)] = { at: date, done: true, tries: 1 };
       titles.push(title);
       written++;
@@ -113,7 +121,13 @@ for (const item of queue) {
   asked++;
   if (dry) { console.log(`  [dry] ${item.source.id} ${item.date} ${item.text.length} chars: ${item.title}`); continue; }
   let story;
-  try { story = await writer.write(item); } catch (e) {
+  try {
+    story = await writer.write(item);
+    if (!story.skip && !story.rejected) {
+      const [doubt] = await verify([{ text: [story.title, story.summary, ...story.body].join('\n'), source: `${item.title}\n${item.text.slice(0, 9000)}` }], writer.request);
+      if (doubt) story = { rejected: `second check: ${doubt}` };
+    }
+  } catch (e) {
     console.log(`Stopped writing: ${e instanceof QuotaError ? 'Gemini is busy or its free limit is used up; the next run tries again' : e.message}`);
     if (!(e instanceof QuotaError)) process.exitCode = 1;
     break;
@@ -128,7 +142,7 @@ for (const item of queue) {
   writeJson(join(ROOT, 'content/posts', date.slice(0, 7), `${slug}.json`), {
     id, slug, ai: true, title: story.title, summary: story.summary, body: story.body,
     section: item.district && story.section === 'kerala' ? 'districts' : story.section, district: item.district || district,
-    importance: Math.min(5, Math.max(1, Number(story.importance) || 2)), date, source: { name: item.sourceName, url: item.url }, sourceTitle: item.title, photo: await photoFor(story.photo),
+    importance: Math.min(5, Math.max(1, Number(story.importance) || 2)), date, source: { name: item.sourceName, url: item.url }, sourceTitle: item.title, photo: photoFor({ title: story.title, summary: story.summary, district: item.district || district }),
   });
   known.push(item.title);
   mark(true);

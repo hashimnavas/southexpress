@@ -27,10 +27,12 @@ Then open Actions, Publish, Run workflow.
 - `content/my-posts/`: your own stories (see the README there)
 - `scripts/lib/pages.mjs`: About, Privacy and the other fixed pages
 
-To remove a story, delete its file in `content/posts/`. The next update takes it offline and it will not be collected again.
+Photos come only from `content/checked-photos.json`: pictures somebody has looked at, each with the words a story must contain. A person's photo needs the name in the title. No match means no photo.
+
+To correct a story, edit its file and add `"corrected": { "at": "<time>", "note": "<what changed>" }`; the note shows under the story. To remove a story, delete its file in `content/posts/`. The next update takes it offline and it will not be collected again.
 
 ## How AI stories are kept in check
-Each one links to its sources and says AI helped. A story is thrown away if it has a number the source does not have, is not in Malayalam, or, for headline briefs, is not reported by two different sites. Mistakes can still get through.
+Each one links to its sources and says AI helped. Before it goes online a second request (`scripts/lib/guard.mjs`) looks for every name, place and "who did what" in the sources and must quote them; what is not found, or could not be checked, is not published. Fixed rules also stop crimes involving children and named private people in crime stories. A story is thrown away if it has a number the source does not have, is not in Malayalam, or, for headline briefs, is not reported by two different sites. Mistakes can still get through.
 
 ## The newspaper on the table
 The front page is a 3D scene: scrolling moves a hand that takes the tea away and a hand that opens the paper. `static/table/wide` (computers) and `static/table/tall` (phones) hold the 100 rendered pictures of the movement, ten to a file (`cam.json` has each length), each with a mask that shows where bare paper is visible. `static/paper.js` prints today's stories onto the moving pages, so the pictures never need rendering again. Steam and leaf shadows are drawn live. People who ask their device for less motion get the newspaper directly.

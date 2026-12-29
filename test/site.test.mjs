@@ -5,7 +5,7 @@ import { esc, mixedScript, paragraphs, safeUrl, similarity, tidy, unsupportedNum
 import { checkBrief, cleanTitle, parseGkg, toBrief } from '../scripts/lib/headlines.mjs';
 import { check, createWriter, withNewModels } from '../scripts/lib/writer.mjs';
 import { keepWithin, loadConfig, parseOwnPost } from '../scripts/lib/store.mjs';
-import { choose, stockFor, thumbOf, tooWide } from '../scripts/lib/photos.mjs';
+import { choose, stockFor, thumbOf } from '../scripts/lib/photos.mjs';
 import { kollavarsham } from '../static/calendar.js';
 const config = loadConfig();
 const good = { skip: false, title: 'അബുദാബിയിൽ പാഡൽ ടൂർണമെന്റ് 2027ൽ', summary: 'സീസണിലെ ആദ്യ ടൂർണമെന്റ് അബുദാബിയിൽ നടക്കും.', body: ['പ്രീമിയർ പാഡൽ സീസണിലെ ആദ്യ ടൂർണമെന്റിന് അബുദാബി വേദിയാകുമെന്ന് അബുദാബി മീഡിയ ഓഫീസ് അറിയിച്ചു.', 'പുതുതായി ഉൾപ്പെടുത്തിയ മൂന്ന് വേദികളിൽ ഒന്നാണിത്. മത്സരങ്ങൾ വൈകുന്നേരങ്ങളിൽ നടക്കും.'], section: 'sports', district: 'none', importance: 2 };
@@ -126,11 +126,6 @@ test('a match only in the description of a photo is not enough', () => {
   const p = pageOf('Village gate.jpg', 'CC0');
   p.imageinfo[0].extmetadata.ImageDescription = { value: 'Children in Uttar Pradesh' };
   assert.deepEqual(choose([p], 'uttar pradesh'), []);
-});
-test('a state or country name alone is too wide to find a photo', () => {
-  assert.equal(tooWide('Kerala'), true);
-  assert.equal(tooWide('Jammu and Kashmir'), true);
-  assert.equal(tooWide('Sabarimala Kerala'), false);
 });
 test('a full site drops its oldest stories and keeps hand-written ones', () => {
   const posts = [{ id: 1, i: '/photos/a' }, { id: 2, i: '/photos/a' }, { id: 3, i: '/photos/b' }, { id: 4 }, { id: 5, own: true, i: '/legacy/x' }];

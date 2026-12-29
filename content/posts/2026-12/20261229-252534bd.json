@@ -3,10 +3,10 @@
  "slug": "20261229-252534bd",
  "ai": true,
  "brief": true,
- "title": "മേഘാലയയിലെ ഖനി അപകടം: രക്ഷാപ്രവർത്തനം 16-ആം ദിവസത്തിലേക്ക്",
- "summary": "മേഘാലയയിലെ വെള്ളക്കെട്ടുള്ള ഖനിയിൽ കുടുങ്ങിക്കിടക്കുന്ന 20 തൊഴിലാളികൾക്കായുള്ള രക്ഷാപ്രവർത്തനം 16 ദിവസമായി തുടരുന്നു.",
+ "title": "ബംഗാളിലെ ഖനി അപകടം: രക്ഷാപ്രവർത്തനം 16-ആം ദിവസത്തിലേക്ക്",
+ "summary": "പശ്ചിമ ബംഗാളിലെ വെള്ളം കയറിയ ഖനിയിൽ കുടുങ്ങിയതായി കരുതുന്ന 20 പേർക്കായുള്ള രക്ഷാപ്രവർത്തനം 16-ആം ദിവസത്തിലേക്ക് കടന്നു.",
  "body": [
-  "മേഘാലയയിലെ വെള്ളക്കെട്ടുള്ള ഖനിയിൽ കുടുങ്ങിക്കിടക്കുന്ന 20 തൊഴിലാളികൾക്കായുള്ള രക്ഷാപ്രവർത്തനം 16 ദിവസമായി തുടരുന്നു."
+  "പശ്ചിമ ബംഗാളിലെ വെള്ളം കയറിയ ഖനിയിൽ കുടുങ്ങിയതായി കരുതുന്ന 20 പേർക്കായുള്ള രക്ഷാപ്രവർത്തനം 16-ആം ദിവസത്തിലേക്ക് കടന്നു."
  ],
  "section": "india",
  "importance": 3,
@@ -21,21 +21,10 @@
    "name": "thehindu.com",
    "url": "https://www.thehindu.com/news/national/west-bengal/bengal-mine-blast-rescue-operation-enters-16th-day-20-still-feared-trapped/article71867406.ece",
    "title": "Bengal mine blast: Rescue operation enters 16th day, 20 still feared trapped"
-  },
-  {
-   "name": "hindustantimes.com",
-   "url": "https://www.hindustantimes.com/editorials/unenforced-bans-behind-meghalaya-mine-tragedy-101798480417010.html",
-   "title": "Unenforced bans behind Meghalaya mine tragedy"
   }
  ],
- "photo": {
-  "src": "/photos/7ffa7445ab31.jpg",
-  "w": 960,
-  "h": 640,
-  "title": "Khrangsuri waterfall, Meghalaya 01 (edit).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Khrangsuri_waterfall,_Meghalaya_01_(edit).jpg",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "credit": "Original: Chirnzb Derivative work: UnpetitproleX"
+ "corrected": {
+  "at": "2026-12-29T11:56:00.000Z",
+  "note": "അപകടം നടന്നത് പശ്ചിമ ബംഗാളിലാണ്. മേഘാലയ എന്ന് ആദ്യം നൽകിയത് തെറ്റായിരുന്നു."
  }
 }

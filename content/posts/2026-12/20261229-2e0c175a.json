@@ -39,13 +39,13 @@
   }
  ],
  "photo": {
-  "src": "/photos/8980b335a2b8.jpg",
+  "src": "/photos/8659de14d485.jpg",
   "w": 960,
-  "h": 612,
-  "title": "Cuba - Cuban road.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Cuba_-_Cuban_road.jpg",
-  "license": "Public domain",
-  "licenseUrl": null,
-  "credit": "Unknown author"
+  "h": 650,
+  "title": "Santa Clara (Cuba).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Santa_Clara_(Cuba).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "Виктор Пинчук (автор фото и книги)"
  }
 }

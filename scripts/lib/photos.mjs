@@ -1,14 +1,14 @@
-// Finds a freely licensed file photo on Wikimedia Commons and keeps the credit with it.
+// File photos: the checked list, and fetching new ones from Wikimedia Commons with their credit.
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { crime, same } from './guard.mjs';
 import { plain, safeUrl } from './text.mjs';
-import { readJson, ROOT, writeJson } from './store.mjs';
+import { ROOT } from './store.mjs';
 
 const API = 'https://commons.wikimedia.org/w/api.php';
 const UA = process.env.SITE_UA || 'NewsSiteBuilder/1.0';
 const DIR = join(ROOT, 'static/photos');
-const CACHE = join(ROOT, 'content/photos.json');
 const FREE = /^(cc0|cc[ -]by([ -]sa)?[ -]\d|public domain|pd\b)/i;
 const NOT_PHOTO = /\b(map|logo|flag|coat of arms|emblem|seal|diagram|chart|graph|poster|stamp|painting|drawing|engraving|montage|collage|screenshot|plan|banner|icon|signature|locator|satellite|greenhouse|botanical|flower|flora|insect|bird|food|dish|man|woman|men|women|boy|girl|child|children|kid|kids|tourist|tourists|beggar|selfie)\b/i;
 
@@ -79,23 +79,19 @@ export async function photosByTitle(titles) {
   return out;
 }
 
-// The name of a whole state or country alone finds a photo of anything at all there.
-const WIDE = new Set('kerala keralam india indian jammu kashmir and karnataka tamil nadu uttar pradesh bihar uae oman saudi arabia qatar kuwait bahrain gulf bangladesh pakistan china israel iran lebanon snow snowfall'.split(' '));
-export const tooWide = (query) => query.toLowerCase().split(/[^a-z]+/).filter(Boolean).every((w) => WIDE.has(w));
-
-// "avoid" holds photos already used lately, so neighbours do not share one.
-export async function findPhoto(query, avoid = new Set()) {
-  const cache = readJson(CACHE, {});
-  const key = query.trim().toLowerCase();
-  if (!key || tooWide(key)) return null;
-  if (!cache[key]) {
-    cache[key] = choose(await api({ generator: 'search', gsrnamespace: '6', gsrlimit: '20', gsrsearch: `${key} filetype:bitmap` }), key).slice(0, 4).map(slim);
-    writeJson(CACHE, cache);
-  }
-  const p = cache[key].find((x) => !avoid.has(x.title));
-  if (!p) return null;
+// The photo of a story comes only from content/checked-photos.json, where a person or Claude has looked at every picture.
+// A person must be named in the title; a place may also be in the text. "also" asks for a second word, for common names.
+const has = (text, words) => words.some((w) => new RegExp(`(?<![\\u0d00-\\u0d7f])${same(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(text));
+export function checkedPhoto(story, list, avoid = new Set()) {
+  const title = same(story.title), all = `${title} ${same(story.summary || '')}`;
+  const fits = (x, text) => (x.district ? x.district === story.district : has(text, x.words)) && (!x.also || has(all, x.also));
+  // Beside news of an arrest, a face would look like the person arrested.
+  const found = [...(crime(story.title) ? [] : list.filter((x) => x.person && fits(x, title))), ...list.filter((x) => !x.person && fits(x, title)), ...list.filter((x) => !x.person && fits(x, all))];
+  const p = found.find((x) => !avoid.has(x.title)) || found[0];
+  if (!p) return undefined;
   avoid.add(p.title);
-  return save(p);
+  const { words, also, person, district, ...photo } = p;
+  return photo;
 }
 
 // A picked photo for the story's district or section. One that shows a named place is only for stories that name it.

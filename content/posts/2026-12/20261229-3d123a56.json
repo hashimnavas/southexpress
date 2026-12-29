@@ -30,13 +30,17 @@
   }
  ],
  "photo": {
-  "src": "/photos/2bf2be1a854d.jpg",
+  "src": "/photos/0e01db4b40de.jpg",
   "w": 960,
-  "h": 530,
-  "title": "D Jayakumar-2012.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:D_Jayakumar-2012.jpg",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "credit": "Krishraju"
+  "h": 673,
+  "title": "Jayakumar IAS at Kollam 2025 5.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Jayakumar_IAS_at_Kollam_2025_5.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "Fotokannan"
+ },
+ "corrected": {
+  "at": "2026-12-29T11:56:00.000Z",
+  "note": "ആദ്യം നൽകിയ ചിത്രം മറ്റു വ്യക്തികളുടേതായിരുന്നു. അത് മാറ്റി."
  }
 }

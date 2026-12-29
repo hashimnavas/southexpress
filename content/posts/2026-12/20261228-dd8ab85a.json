@@ -3,7 +3,7 @@
  "slug": "20261228-dd8ab85a",
  "ai": true,
  "brief": true,
- "title": "ക്യൂബയുമായുള്ള നയതന്ത്രബന്ധം വിച്ഛേദിച്ച് അമേരിക്ക",
+ "title": "അമേരിക്കയുമായുള്ള നയതന്ത്രബന്ധം വിച്ഛേദിച്ച് ക്യൂബ",
  "summary": "യുഎസ് ആക്രമണത്തിന് പിന്നാലെ അമേരിക്കയുമായുള്ള നയതന്ത്ര ബന്ധങ്ങൾ ക്യൂബ വിച്ഛേദിച്ചു. തിരിച്ചടിക്കുമെന്ന് ക്യൂബൻ വിദേശകാര്യ മന്ത്രാലയം വ്യക്തമാക്കി.",
  "body": [
   "യുഎസ് ആക്രമണത്തിന് പിന്നാലെ അമേരിക്കയുമായുള്ള നയതന്ത്ര ബന്ധങ്ങൾ ക്യൂബ വിച്ഛേദിച്ചു. തിരിച്ചടിക്കുമെന്ന് ക്യൂബൻ വിദേശകാര്യ മന്ത്രാലയം വ്യക്തമാക്കി."
@@ -29,13 +29,17 @@
   }
  ],
  "photo": {
-  "src": "/photos/b2f45913dc6b.jpg",
+  "src": "/photos/12f39e31f17c.jpg",
   "w": 960,
-  "h": 640,
-  "title": "Cuba, New Mexico.JPG",
-  "page": "https://commons.wikimedia.org/wiki/File:Cuba,_New_Mexico.JPG",
-  "license": "CC0",
-  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "credit": "Thomson200"
+  "h": 540,
+  "title": "Early Morning in Havana Harbour.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Early_Morning_in_Havana_Harbour.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "CosmicKanan"
+ },
+ "corrected": {
+  "at": "2026-12-29T11:56:00.000Z",
+  "note": "ബന്ധം വിച്ഛേദിച്ചത് ക്യൂബയാണ്. അമേരിക്ക എന്ന് തലക്കെട്ടിൽ നൽകിയത് തെറ്റായിരുന്നു."
  }
 }

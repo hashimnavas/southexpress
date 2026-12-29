@@ -3,7 +3,7 @@
  "slug": "20261229-a5074079",
  "ai": true,
  "brief": true,
- "title": "വടക്കുകിഴക്കൻ നഗരങ്ങളിൽ അതിശൈത്യവും കനത്ത മൂടൽമഞ്ഞും; റെഡ് അലർട്ട്",
+ "title": "വടക്കേ ഇന്ത്യയിൽ അതിശൈത്യവും കനത്ത മൂടൽമഞ്ഞും; റെഡ് അലർട്ട്",
  "summary": "പഞ്ചാബ്, ഹരിയാന, പശ്ചിമ ഉത്തർപ്രദേശ് ഉൾപ്പെടെയുള്ള പ്രദേശങ്ങളിൽ വരും ദിവസങ്ങളിൽ കനത്ത മൂടൽമഞ്ഞും അതിശൈത്യവും തുടരുമെന്ന് കാലാവസ്ഥാ വകുപ്പ് മുന്നറിയിപ്പ് നൽകി. വടക്കൻ സംസ്ഥാനങ്ങളിൽ റെഡ് അലർട്ട് പ്രഖ്യാപിച്ചിട്ടുണ്ട്.",
  "body": [
   "പഞ്ചാബ്, ഹരിയാന, പശ്ചിമ ഉത്തർപ്രദേശ് ഉൾപ്പെടെയുള്ള പ്രദേശങ്ങളിൽ വരും ദിവസങ്ങളിൽ കനത്ത മൂടൽമഞ്ഞും അതിശൈത്യവും തുടരുമെന്ന് കാലാവസ്ഥാ വകുപ്പ് മുന്നറിയിപ്പ് നൽകി. വടക്കൻ സംസ്ഥാനങ്ങളിൽ റെഡ് അലർട്ട് പ്രഖ്യാപിച്ചിട്ടുണ്ട്."
@@ -23,14 +23,8 @@
    "title": "Weather Today, December 29: IMD issues fog alert in Delhi-NCR, UP, Bihar; Rain, snowfall to continue in hill states"
   }
  ],
- "photo": {
-  "src": "/photos/0192c2983ea2.jpg",
-  "w": 960,
-  "h": 439,
-  "title": "Trees in fog on the northern side of Loch Tay, Scottish Highlands, Scotland.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Trees_in_fog_on_the_northern_side_of_Loch_Tay,_Scottish_Highlands,_Scotland.jpg",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "credit": "Michal Klajban"
+ "corrected": {
+  "at": "2026-12-29T11:56:00.000Z",
+  "note": "മുന്നറിയിപ്പ് വടക്കേ ഇന്ത്യയ്ക്കാണ്. വടക്കുകിഴക്കൻ എന്ന് തലക്കെട്ടിൽ നൽകിയത് തെറ്റായിരുന്നു."
  }
 }

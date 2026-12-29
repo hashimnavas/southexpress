@@ -4,9 +4,9 @@
  "ai": true,
  "brief": true,
  "title": "മണിപ്പൂരിൽ വീണ്ടും വംശീയ സംഘർഷം; ഏഴ് പേർ കൊല്ലപ്പെട്ടു",
- "summary": "മണിപ്പൂരിലെ കാംജോങ്ങിൽ നടന്ന ആക്രമണത്തിൽ ഏഴ് നാഗാ വംശജർ കൊല്ലപ്പെട്ടു. അക്രമത്തെ മുഖ്യമന്ത്രി ബിരേൻ സിംഗ് അപലപിച്ചു.",
+ "summary": "മണിപ്പൂരിലെ കാംജോങ്ങിൽ നടന്ന ആക്രമണത്തിൽ ഏഴ് നാഗാ വംശജർ കൊല്ലപ്പെട്ടു. ആക്രമണത്തെ മുൻ മുഖ്യമന്ത്രി ബിരേൻ സിംഗ് അപലപിച്ചു.",
  "body": [
-  "മണിപ്പൂരിലെ കാംജോങ്ങിൽ നടന്ന ആക്രമണത്തിൽ ഏഴ് നാഗാ വംശജർ കൊല്ലപ്പെട്ടു. അക്രമത്തെ മുഖ്യമന്ത്രി ബിരേൻ സിംഗ് അപലപിച്ചു."
+  "മണിപ്പൂരിലെ കാംജോങ്ങിൽ നടന്ന ആക്രമണത്തിൽ ഏഴ് നാഗാ വംശജർ കൊല്ലപ്പെട്ടു. ആക്രമണത്തെ മുൻ മുഖ്യമന്ത്രി ബിരേൻ സിംഗ് അപലപിച്ചു."
  ],
  "section": "india",
  "importance": 5,
@@ -24,13 +24,17 @@
   }
  ],
  "photo": {
-  "src": "/photos/7346c30c8b33.jpg",
+  "src": "/photos/3a9bb9e630cc.jpg",
   "w": 960,
-  "h": 718,
-  "title": "Clouds in the sky of Kangleipak (modern day Manipur state) 09.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Clouds_in_the_sky_of_Kangleipak_(modern_day_Manipur_state)_09.jpg",
+  "h": 540,
+  "title": "Breathtaking beauty of Dzukou Valley in Manipur-Nagaland border (edit).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Breathtaking_beauty_of_Dzukou_Valley_in_Manipur-Nagaland_border_(edit).jpg",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "credit": "Haoreima"
+  "credit": "Original: Samudra Bikash Hazarika Derivative work: UnpetitproleX"
+ },
+ "corrected": {
+  "at": "2026-12-29T11:56:00.000Z",
+  "note": "ബിരേൻ സിംഗ് മുൻ മുഖ്യമന്ത്രിയാണ്. മുഖ്യമന്ത്രി എന്ന് നൽകിയത് തെറ്റായിരുന്നു."
  }
 }

@@ -4,6 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { forbidden } from './guard.mjs';
 import { decode, mixedScript, plain, safeUrl, similarity, tidy, unsupportedNumbers } from './text.mjs';
 
 const run = promisify(execFile);
@@ -88,7 +89,6 @@ Rules:
 - title: at most 75 characters, no clickbait, no full stop. text: 1 or 2 sentences, at most 260 characters.
 - ids: the numbers of every headline about that same event, from at least two different sites.
 - section: the best fit. Use "districts" only for local Kerala news, and then set district; otherwise district is "none".
-- photo: 1 to 3 English words that would be in a photo's file name: the public figure the story is about, or a city, building or landmark central to it, by its common name. No words for events, such as attack, protest or police. For crime, accidents or deaths of private people, name only the place. Never name a victim, an accused person or a private person.
 - importance: 5 for news most Malayalis must know today, 1 for minor news.
 - The front page always needs a story from each of these: world, kerala, the district thiruvananthapuram, india and gulf. When the headlines allow it, include at least one for each. For an event that takes place in Thiruvananthapuram, use section "districts" and district "thiruvananthapuram".
 - Prefer Kerala, then India, the Gulf, sport, cinema and major world news. Cover a mix of sections. Return at most the number of briefs asked for, and fewer when fewer events qualify.
@@ -99,8 +99,8 @@ Rules:
 export function briefSchema(config) {
   return { type: 'ARRAY', items: { type: 'OBJECT', properties: {
     title: { type: 'STRING' }, text: { type: 'STRING' }, ids: { type: 'ARRAY', items: { type: 'INTEGER' } },
-    section: { type: 'STRING', enum: config.sections.map((s) => s.id) }, district: { type: 'STRING', enum: ['none', ...config.districts.map((d) => d.id)] }, importance: { type: 'INTEGER' }, photo: { type: 'STRING' },
-  }, required: ['title', 'text', 'ids', 'section', 'district', 'importance', 'photo'] } };
+    section: { type: 'STRING', enum: config.sections.map((s) => s.id) }, district: { type: 'STRING', enum: ['none', ...config.districts.map((d) => d.id)] }, importance: { type: 'INTEGER' },
+  }, required: ['title', 'text', 'ids', 'section', 'district', 'importance'] } };
 }
 
 // Office holders change, so a leader may be named only when a headline names them.
@@ -120,6 +120,8 @@ export function checkBrief(b, list, config) {
   if (odd.length) return `numbers not in the headlines: ${odd.join(', ')}`;
   const unnamed = unnamedLeaders(all, from.map((h) => h.title).join(' '));
   if (unnamed.length) return `names a leader no headline names: ${unnamed.join(', ')}`;
+  const never = forbidden(all, from.map((h) => h.title).join('\n'));
+  if (never) return never;
   if (from.some((h) => similarity(h.title, b.title) > 0.7)) return 'copies a headline';
   return null;
 }
