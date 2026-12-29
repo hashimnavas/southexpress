@@ -1,5 +1,6 @@
 // Gold, silver and currency. Live from xaus.com; daily figures and the fallback from the open (CC0) currency-api.
-import { GULF, sane } from '../../static/rates.js';
+import { istDay } from '../../play/day.mjs';
+import { GULF, metalPrice, sane } from '../../static/rates.js';
 const CODES = ['INR', ...GULF.slice(1).map((g) => g[0])];
 const KEEP = 31;
 const fix = (n, p = 6) => +(+n).toPrecision(p);
@@ -24,5 +25,8 @@ export async function market(get, old, now = new Date()) {
   }
   days.set(m.at.slice(0, 10), { d: m.at.slice(0, 10), gold: m.gold, silver: m.silver, fx: m.fx });
   delete m.days;
-  return { ...m, days: [...days.values()].sort((a, b) => a.d.localeCompare(b.d)).slice(-KEEP) };
+  // The first price after noon in India settles the readers' guesses for that day.
+  const noon = [...(old?.noon || [])], day = istDay(Date.parse(m.at));
+  if (new Date(Date.parse(m.at) + 198e5).getUTCHours() >= 12 && !noon.some((x) => x.day === day)) noon.push({ day, pavan: Math.round(metalPrice(m, 'INR')), at: m.at });
+  return { ...m, noon: noon.slice(-7), days: [...days.values()].sort((a, b) => a.d.localeCompare(b.d)).slice(-KEEP) };
 }

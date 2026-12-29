@@ -1,8 +1,8 @@
-// Shows dist/ at http://localhost:8080. The games run on a database in memory, and every caption passes the check.
+// Shows dist/ at http://localhost:8080. The games run on a database in memory.
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
-import { loadConfig, ROOT } from './lib/store.mjs';
+import { loadConfig, readJson, ROOT } from './lib/store.mjs';
 import { memoryDb } from './lib/memory-db.mjs';
 import { play } from '../play/server.mjs';
 const dir = join(ROOT, process.argv[2] || 'dist'), port = process.env.PORT || 8080;
@@ -13,7 +13,7 @@ createServer(async (q, r) => {
   const url = new URL(q.url, `http://localhost:${port}`);
   if (url.pathname.startsWith('/api/play/')) {
     const parts = []; for await (const p of q) parts.push(p);
-    const a = await play(new Request(url, { method: q.method, headers: q.headers, ...(parts.length ? { body: Buffer.concat(parts) } : {}) }), { DB, AI: { run: async () => ({ response: 'ALLOW' }) } }, { clientId: loadConfig().googleClientId });
+    const a = await play(new Request(url, { method: q.method, headers: q.headers, ...(parts.length ? { body: Buffer.concat(parts) } : {}) }), { DB }, { clientId: loadConfig().googleClientId, districts: loadConfig().districts.map((d) => d.id), facts: { cricket: readJson(join(ROOT, 'content/cricket.json'), null), market: readJson(join(ROOT, 'content/market.json'), null) } });
     r.writeHead(a.status, { ...Object.fromEntries(a.headers), 'set-cookie': a.headers.getSetCookie() });
     return r.end(await a.text());
   }

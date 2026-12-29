@@ -61,11 +61,21 @@ export function tours(text) {
 }
 export const seasons = (now) => { const y = now.getUTCFullYear(), s = (a) => `International cricket in ${a}–${String(a + 1).slice(2)}`; return [s(y - 1), `International cricket in ${y}`, s(y)]; };
 
+// Who won: 'IND', 'other', 'draw', 'void' (no winner), or null when the text is not clear.
+export function winner(m) {
+  const s = m.result, won = s.match(/^(.+?) won by/i)?.[1] || s.match(/([A-Z][\w ]*?) won the (?:super over|one-over eliminator|bowl-out)/i)?.[1];
+  if (won) return /\bIndia\b/.test(won) ? 'IND' : 'other';
+  if (/drawn/i.test(s)) return 'draw';
+  return /tied|no result|abandon|cancel/i.test(s) ? 'void' : null;
+}
+
 export function choose(list, now) {
   const today = now.toISOString().slice(0, 10), order = (m) => m.at || `${m.endDay}T12:00:00Z`;
   const done = list.filter((m) => m.result && m.endDay <= today && m.teams.every((t) => t.inns.length)).sort((a, b) => order(b).localeCompare(order(a)));
+  const results = list.filter((m) => m.result && m.endDay <= today).sort((a, b) => order(b).localeCompare(order(a))).slice(0, 8)
+    .map((m) => ({ type: m.type, no: m.no, women: m.women, day: m.day, source: m.source, teams: m.teams.map((t) => ({ code: t.code })), winner: winner(m) }));
   const next = list.filter((m) => !m.result && (m.ends ? m.ends > now.toISOString() : m.endDay >= today)).sort((a, b) => (a.at || a.day).localeCompare(b.at || b.day));
-  return { last: done[0] || null, next: next.slice(0, 3) };
+  return { last: done[0] || null, next: next.slice(0, 3), results };
 }
 
 export async function cricket(get, now = new Date()) {

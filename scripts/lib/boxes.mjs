@@ -3,6 +3,7 @@ import { esc, safeUrl } from './text.mjs';
 import { arrow, change, GULF, LANDS, metals, moved, send, toRupees, yesterday } from '../../static/rates.js';
 import { PLACES } from './weather.mjs';
 import { kollavarsham, hijri } from '../../static/calendar.js';
+import { CITY, kind, team } from '../../static/teams.js';
 import { coming, daysLeft, istDate, left, on } from '../../static/days.js';
 
 export const flag = (code, name = '') => `<span class="flag f-${code}"${name ? ` role="img" aria-label="${name}"` : ' aria-hidden="true"'}>${'<i></i>'.repeat(10)}</span>`;
@@ -31,12 +32,7 @@ export function moneyBoard(m, stamp) {
   return `<aside class="board" aria-labelledby="money"><h3 id="money">ഇന്ന് എത്ര രൂപ കിട്ടും?</h3><ul>${GULF.map(([c, f, name]) => { const v = toRupees(m, c), pc = change(v, y && toRupees(y, c)); return `<li>${flag(f)}<span class="cur"><b>1 ${c}</b>${name}</span><span class="flaps" data-rate="${c}">${v.toFixed(2)}</span><em class="${arrow(pc)}" data-move="${c}">${moved(pc)}</em></li>`; }).join('')}</ul><div class="send ${t.way}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 9h-5v9H9v-9H4z"/></svg><span>1,000 ദിർഹം ഇന്ന് നാട്ടിലേക്ക് അയച്ചാൽ <b data-send="now">${t.now}</b><span data-send="words">${t.words}</span></span></div><p>${when(m.at, stamp)}. മാറ്റം ഇന്നലത്തേതിൽ നിന്ന്. ബാങ്കുകളും എക്സ്ചേഞ്ചുകളും നൽകുന്ന നിരക്ക് അല്പം കുറയും.</p></aside>`;
 }
 
-// name, "to X" as in "a win to India", flag
-const TEAM = { IND: ['ഇന്ത്യ', 'ഇന്ത്യക്ക്', 'in'], SL: ['ശ്രീലങ്ക', 'ശ്രീലങ്കയ്ക്ക്', 'lk'], ZIM: ['സിംബാബ്‌വെ', 'സിംബാബ്‌വെയ്ക്ക്', 'zw'], AUS: ['ഓസ്ട്രേലിയ', 'ഓസ്ട്രേലിയക്ക്', 'au'], NZ: ['ന്യൂസിലൻഡ്', 'ന്യൂസിലൻഡിന്', 'nz'], SA: ['ദക്ഷിണാഫ്രിക്ക', 'ദക്ഷിണാഫ്രിക്കയ്ക്ക്', 'za'], RSA: ['ദക്ഷിണാഫ്രിക്ക', 'ദക്ഷിണാഫ്രിക്കയ്ക്ക്', 'za'], ENG: ['ഇംഗ്ലണ്ട്', 'ഇംഗ്ലണ്ടിന്', 'gb-eng'], PAK: ['പാകിസ്താൻ', 'പാകിസ്താന്', 'pk'], BAN: ['ബംഗ്ലാദേശ്', 'ബംഗ്ലാദേശിന്', 'bd'], AFG: ['അഫ്ഗാനിസ്താൻ', 'അഫ്ഗാനിസ്താന്', 'af'], IRE: ['അയർലൻഡ്', 'അയർലൻഡിന്', 'ie'], WIN: ['വെസ്റ്റ് ഇൻഡീസ്', 'വെസ്റ്റ് ഇൻഡീസിന്', ''], WI: ['വെസ്റ്റ് ഇൻഡീസ്', 'വെസ്റ്റ് ഇൻഡീസിന്', ''], SCO: ['സ്കോട്ട്ലൻഡ്', 'സ്കോട്ട്ലൻഡിന്', 'gb-sct'], NED: ['നെതർലൻഡ്സ്', 'നെതർലൻഡ്സിന്', 'nl'], NEP: ['നേപ്പാൾ', 'നേപ്പാളിന്', 'np'], USA: ['യുഎസ്എ', 'യുഎസ്എക്ക്', 'us'], UAE: ['യുഎഇ', 'യുഎഇക്ക്', 'ae'], NAM: ['നമീബിയ', 'നമീബിയക്ക്', 'na'], OMA: ['ഒമാൻ', 'ഒമാന്', 'om'] };
 const ENGLISH = { India: 'IND', 'Sri Lanka': 'SL', Zimbabwe: 'ZIM', Australia: 'AUS', 'New Zealand': 'NZ', 'South Africa': 'SA', England: 'ENG', Pakistan: 'PAK', Bangladesh: 'BAN', Afghanistan: 'AFG', Ireland: 'IRE', 'West Indies': 'WIN', Scotland: 'SCO', Netherlands: 'NED', Nepal: 'NEP', 'United States': 'USA', 'United Arab Emirates': 'UAE', Namibia: 'NAM', Oman: 'OMA' };
-const CITY = { Pune: 'പൂനെ', Kolkata: 'കൊൽക്കത്ത', Hyderabad: 'ഹൈദരാബാദ്', Mumbai: 'മുംബൈ', Nagpur: 'നാഗ്പൂർ', Chennai: 'ചെന്നൈ', Guwahati: 'ഗുവാഹത്തി', Bengaluru: 'ബെംഗളൂരു', Ahmedabad: 'അഹമ്മദാബാദ്', Rajkot: 'രാജ്കോട്ട്', Cuttack: 'കട്ടക്ക്', Delhi: 'ഡൽഹി', 'New Delhi': 'ഡൽഹി', Visakhapatnam: 'വിശാഖപട്ടണം', Thiruvananthapuram: 'തിരുവനന്തപുരം', Kochi: 'കൊച്ചി', Lucknow: 'ലഖ്നൗ', Ranchi: 'റാഞ്ചി', Indore: 'ഇൻഡോർ', Dubai: 'ദുബായ്', 'Abu Dhabi': 'അബുദാബി', Sharjah: 'ഷാർജ', Colombo: 'കൊളംബോ', Potchefstroom: 'പോച്ചെഫ്സ്ട്രൂം', London: 'ലണ്ടൻ' };
-const TYPE = { T20I: 'ട്വന്റി20', ODI: 'ഏകദിനം', Test: 'ടെസ്റ്റ്' };
-const team = (c) => TEAM[c] || [c, c, ''];
 
 export function result(text) {
   const s = text.replace(/\s*\(.*$/, ''), dls = /DLS|D\/L/.test(text) ? ' (മഴനിയമം)' : '';
@@ -48,7 +44,6 @@ export function result(text) {
   if (/no result|abandon/i.test(s)) return 'മത്സരം ഉപേക്ഷിച്ചു';
   return text;
 }
-const kind = (m) => `${m.women ? 'വനിതാ ' : ''}${m.no ? `${m.no}-ാം ` : ''}${TYPE[m.type]}`;
 const day = (d, o = { day: 'numeric', month: 'long' }) => new Intl.DateTimeFormat('ml-IN', { ...o, timeZone: 'Asia/Kolkata', numberingSystem: 'latn' }).format(new Date(d));
 const mark = (c) => (team(c)[2] ? flag(team(c)[2]) : `<span class="flag none" aria-hidden="true">${esc(c)}</span>`);
 
@@ -86,12 +81,12 @@ export function calendarBox(now) {
   return `<aside class="cal" aria-labelledby="cal"><h3 id="cal">ഇന്നത്തെ കലണ്ടർ</h3><div class="leafs"><div class="leaf" data-day="${today}"><p class="top"><b>${f({ month: 'long' })}</b> ${f({ year: 'numeric' })}</p><p class="num">${+today.slice(8)}</p><p class="wd">${f({ weekday: 'long' })}</p><p class="ml">${k.month} ${k.day} <small>കൊല്ലവർഷം ${k.year}</small></p><p class="hj">ഹിജ്റ ${hijri(now)}</p><p class="fest">${on(today).map((x) => x[1]).join(', ')}</p></div></div><h4>വരുന്ന വിശേഷദിനങ്ങൾ</h4><ul>${next.map((x) => `<li${x[2] ? ' class="off"' : ''}><span>${day(x[0], { day: 'numeric', month: 'short' })}</span><b>${x[1]}${x[3] ? '*' : ''}</b><em>${daysLeft(left(x[0], today))}</em></li>`).join('')}</ul><p class="note">ചുവപ്പ്: പൊതു അവധി.${next.some((x) => x[3]) ? ' * മാസപ്പിറവി അനുസരിച്ച് മാറാം.' : ''}</p></aside>`;
 }
 
-// The caption contest, filled in by static/caption.js.
-export function captionBox(photo) {
-  return `<section class="sec caption" id="caption" aria-labelledby="cp"><h2 id="cp">ചിരിക്കൊരു ക്യാപ്ഷൻ</h2><div class="won" hidden><img alt="ഇന്നലത്തെ ചിത്രം" loading="lazy"><div><h3>ഇന്നലത്തെ വിജയി</h3><blockquote></blockquote><p><cite dir="auto"></cite> <span class="hearts"></span></p></div></div>
-<div class="contest"><figure class="snap"><img src="${photo.src}" width="${photo.w}" height="${photo.h}" alt="ഇന്നത്തെ മത്സരചിത്രം" loading="lazy"><figcaption><a href="${esc(photo.page)}" rel="noopener">ചിത്രം: ${esc(photo.by)}, CC BY 2.0</a></figcaption></figure>
-<div><p class="soft">രസകരമായ ഒരു ക്യാപ്ഷൻ മലയാളത്തിൽ എഴുതൂ. കൂടുതൽ ♥ കിട്ടുന്നത് നാളെ ഇവിടെ വിജയിയായി വരും.</p><div class="write"></div><ol class="wall"></ol></div></div></section>`;
-}
+// The guesses, filled in by static/guess.js.
+export const guessBox = () => `<section class="sec guess" id="predict" aria-labelledby="gs"><h2 id="gs">പ്രവചിക്കൂ</h2><p class="soft">ശരിയായാൽ പോയിന്റ് ലീഡർബോർഡിൽ ചേരും. സമയം തീരുംവരെ ഉത്തരം മാറ്റാം.</p><div class="asks"><p>ചോദ്യങ്ങൾ തുറക്കുന്നു…</p></div><div class="signup"></div><ul class="past" hidden></ul></section>`;
+// Local problems, filled in by static/report.js.
+export const reportBox = (districts) => `<section class="sec report" id="problems" aria-labelledby="pr"><h2 id="pr">നാട്ടിലെ പ്രശ്നം</h2><div class="civic"><div><p class="soft">പൊട്ടിയ റോഡ്, കിട്ടാത്ത വെള്ളം, കത്താത്ത വിളക്ക്: നിങ്ങളുടെ നാട്ടിലെ പ്രശ്നം അറിയിക്കൂ. എഡിറ്റർ വായിച്ച ശേഷമേ പ്രസിദ്ധീകരിക്കൂ.</p><div class="write"></div></div>
+<div><label class="where"><span>ജില്ല</span><select><option value="">എല്ലാ ജില്ലകളും</option>${districts.map((d) => `<option value="${d.id}">${d.name}</option>`).join('')}</select></label><ol class="wall"></ol></div></div></section>`;
+export const approvePage = (districts) => `<h1 class="ptitle">റിപ്പോർട്ടുകൾ പരിശോധിക്കാം</h1><div class="approve" data-districts="${esc(JSON.stringify(Object.fromEntries(districts.map((d) => [d.id, d.name]))))}"><p>തുറക്കുന്നു…</p></div>`;
 
 // Leaderboards, filled in by static/player.js.
 export const boardBox = () => `<div class="ranks" hidden><div class="tabs" role="group" aria-label="ലീഡർബോർഡ്"><button type="button" aria-pressed="true">ഇന്ന്</button><button type="button" aria-pressed="false">ഈ ആഴ്ച</button><button type="button" aria-pressed="false">ആകെ</button></div><div class="lists">${[['day', 'ഇന്ന്'], ['week', 'ഈ ആഴ്ച'], ['all', 'ആകെ']].map(([k, n], i) => `<div data-rank="${k}"${i ? '' : ' class="on"'}><h3>${n}</h3><ol></ol></div>`).join('')}</div></div>`;
@@ -100,7 +95,7 @@ export const playPage = () => `<h1 class="ptitle">കളിക്കളം</h1><
 <div class="you" role="status"><p>കളികൾ തുറക്കുന്നു…</p></div><noscript><p>കളിക്കാൻ JavaScript വേണം.</p></noscript>
 <p class="hushed"><button type="button" class="mute" hidden></button></p><div class="yard"><section class="game" id="cricket" aria-labelledby="g1"><h2 id="g1">ക്രിക്കറ്റ്<span class="pts"></span></h2><div class="ground"></div></section>
 <section class="game" id="auto" aria-labelledby="g2"><h2 id="g2">ഓട്ടോ ഓട്ടം<span class="pts"></span></h2><div class="ground"></div></section></div>
-<section class="game" id="news" aria-labelledby="g3"><h2 id="g3">ചിരിക്കൊരു ക്യാപ്ഷൻ<span class="pts"></span></h2><p>ഇന്നത്തെ ചിത്രത്തിന് രസകരമായ ക്യാപ്ഷൻ എഴുതാം: വന്നാൽ 10 പോയിന്റ്, സൈൻ ഇൻ ചെയ്തവരുടെ ഓരോ ♥-നും 5. <a href="/#caption">ചിത്രം കാണാം</a></p></section>
+<section class="game" id="guess" aria-labelledby="g3"><h2 id="g3">പ്രവചിക്കൂ<span class="pts"></span></h2><p>ഇന്ത്യയുടെ അടുത്ത കളിയിലെ വിജയി: 25 പോയിന്റ്. അടുത്ത ദിവസത്തെ സ്വർണവില: 50 പോയിന്റ് വരെ. <a href="/#predict">പ്രവചിക്കാം</a></p></section>
 <section class="game" id="ranks" aria-labelledby="g4"><h2 id="g4">ലീഡർബോർഡ്</h2>${boardBox()}</section><div class="account"></div>`;
 
 // The helpful boxes (scripts/lib/daily.mjs chooses what is in them).

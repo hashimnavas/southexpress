@@ -1,9 +1,10 @@
 // Players, scores and leaderboards. Every point is worked out here, never in the browser.
 import { autoReplay, cricketReplay } from '../static/arcade/rules.js';
-import { checkCaption, judge, photoOf } from './caption.mjs';
 import { addDays, istDay, weekStart } from './day.mjs';
 import { checkToken, signInUrl } from './google.mjs';
 import { checkName } from './names.mjs';
+import { answerOf, fits, pointsSql, questions } from './predict.mjs';
+import { checkReport } from './report.mjs';
 
 export const SCHEMA = [
   // sub: a fingerprint of the Google account number; empty for a guest. base: points from days before `day`.
@@ -16,15 +17,24 @@ export const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS by_player ON sessions (player)`,
   `CREATE INDEX IF NOT EXISTS by_end ON sessions (until)`,
   `CREATE INDEX IF NOT EXISTS guests ON players (joined) WHERE sub IS NULL`,
-  // status 0: waits for the check, 1: shown, 2: refused, 3: hidden after complaints.
+  // The caption contest ended on 29 December 2026. Its rows leave by themselves after two weeks; these two tables can go after 12 January 2027.
   `CREATE TABLE IF NOT EXISTS captions (id TEXT PRIMARY KEY, day TEXT NOT NULL, player TEXT NOT NULL, text TEXT NOT NULL, status INTEGER NOT NULL DEFAULT 0, votes INTEGER NOT NULL DEFAULT 0, tries INTEGER NOT NULL DEFAULT 1, at INTEGER NOT NULL, UNIQUE (day, player)) WITHOUT ROWID`,
-  `CREATE INDEX IF NOT EXISTS captions_shown ON captions (day, status, votes DESC, at)`,
-  // kind: 'v' a heart, 'f' a complaint.
   `CREATE TABLE IF NOT EXISTS hearts (caption TEXT NOT NULL, voter TEXT NOT NULL, kind TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (caption, kind, voter)) WITHOUT ROWID`,
-  `CREATE INDEX IF NOT EXISTS hearts_of ON hearts (voter, day)`,
+  // pick: a team, 'draw' or a price in rupees. points: empty until the answer is known.
+  `CREATE TABLE IF NOT EXISTS guesses (player TEXT NOT NULL, q TEXT NOT NULL, pick NOT NULL, day TEXT NOT NULL, at INTEGER NOT NULL, points INTEGER, PRIMARY KEY (player, q)) WITHOUT ROWID`,
+  `CREATE INDEX IF NOT EXISTS guesses_of ON guesses (q, pick)`,
+  `CREATE TABLE IF NOT EXISTS answers (q TEXT PRIMARY KEY, answer NOT NULL, about TEXT NOT NULL, day TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID`,
+  // status 0: waits for an editor, 1: shown, 2: refused, 3: shown as solved.
+  `CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, day TEXT NOT NULL, player TEXT NOT NULL, district TEXT NOT NULL, kind TEXT NOT NULL, place TEXT NOT NULL, text TEXT NOT NULL, status INTEGER NOT NULL DEFAULT 0, votes INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL) WITHOUT ROWID`,
+  `CREATE INDEX IF NOT EXISTS reports_shown ON reports (status, at)`,
+  `CREATE INDEX IF NOT EXISTS reports_by ON reports (player)`,
+  // Players who may allow or refuse reports. Added by hand in the database Console.
+  `CREATE TABLE IF NOT EXISTS editors (player TEXT PRIMARY KEY) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS voices (report TEXT NOT NULL, voter TEXT NOT NULL, PRIMARY KEY (report, voter)) WITHOUT ROWID`,
+  `CREATE INDEX IF NOT EXISTS voices_of ON voices (voter)`,
 ];
 const ready = new WeakSet();
-const MEMBER = 90 * 864e5, GUEST = 2 * 864e5;
+const MEMBER = 90 * 864e5, GUEST = 8 * 864e5;
 
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 const random = () => hex(crypto.getRandomValues(new Uint8Array(24)));
@@ -37,7 +47,7 @@ const cookie = (name, value, age) => `__Host-${name}=${value}; Path=/; HttpOnly;
 export const ARCADE = { cricket: { replay: cricketReplay, points: (n) => Math.min(50, Math.floor(n / 2)) }, auto: { replay: autoReplay, points: (n) => Math.min(50, Math.floor(n / 20)) } };
 const seedOf = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 2;
 
-export async function play(request, env, { clientId, now = Date.now(), get = fetch, later = () => {} }) {
+export async function play(request, env, { clientId, facts = {}, districts = [], now = Date.now(), get = fetch, later = () => {} }) {
   const url = new URL(request.url), what = url.pathname.replace(/^\/api\/play\/?/, '').replace(/\/$/, ''), post = request.method === 'POST';
   const db = env.DB, today = istDay(now), week = weekStart(today);
   if (!post && request.method !== 'GET') return reply({ error: 'method' }, 405);
@@ -54,14 +64,14 @@ export async function play(request, env, { clientId, now = Date.now(), get = fet
   // The tables are made once, on the very first request.
   const setup = async () => {
     if (ready.has(db)) return;
-    try { await db.prepare('SELECT 1 FROM hearts LIMIT 1').first(); } catch (e) { if (!/no such table/i.test(e.message)) throw e; await db.batch(SCHEMA.map((s) => db.prepare(s))); }
+    try { await db.prepare('SELECT 1 FROM voices LIMIT 1').first(); } catch (e) { if (!/no such table/i.test(e.message)) throw e; await db.batch(SCHEMA.map((s) => db.prepare(s))); }
     ready.add(db);
   };
   const jar = cookies(request);
   const who = async () => {
     const t = jar['__Host-play'];
     if (!/^[0-9a-f]{48}$/.test(t || '')) return null;
-    return db.prepare('SELECT p.*, s.id AS session FROM sessions s JOIN players p ON p.id = s.player WHERE s.id = ? AND s.until > ?').bind(await sha(t), now).first();
+    return db.prepare('SELECT p.*, s.id AS session, e.player AS editor FROM sessions s JOIN players p ON p.id = s.player LEFT JOIN editors e ON e.player = p.id WHERE s.id = ? AND s.until > ?').bind(await sha(t), now).first();
   };
   const open = async (player, age) => {
     const t = random();
@@ -75,11 +85,16 @@ export async function play(request, env, { clientId, now = Date.now(), get = fet
       db.prepare('DELETE FROM sessions WHERE until < ?').bind(now),
       db.prepare('DELETE FROM hearts WHERE day < ?').bind(addDays(today, -14)),
       db.prepare('DELETE FROM captions WHERE day < ?').bind(addDays(today, -14)),
-      db.prepare('DELETE FROM plays WHERE player IN (SELECT id FROM players WHERE sub IS NULL AND joined < ?)').bind(addDays(today, -2)),
-      db.prepare('DELETE FROM players WHERE sub IS NULL AND joined < ?').bind(addDays(today, -2)),
+      // Guesses go no later than their answers, so that nothing is ever settled twice.
+      db.prepare('DELETE FROM guesses WHERE day < ? OR player IN (SELECT id FROM players WHERE sub IS NULL AND joined < ?)').bind(addDays(today, -60), addDays(today, -8)),
+      db.prepare('DELETE FROM answers WHERE day < ?').bind(addDays(today, -60)),
+      db.prepare('DELETE FROM reports WHERE day < ? OR (status = 2 AND day < ?)').bind(addDays(today, -60), addDays(today, -14)),
+      db.prepare('DELETE FROM voices WHERE report NOT IN (SELECT id FROM reports)'),
+      db.prepare('DELETE FROM plays WHERE player IN (SELECT id FROM players WHERE sub IS NULL AND joined < ?)').bind(addDays(today, -8)),
+      db.prepare('DELETE FROM players WHERE sub IS NULL AND joined < ?').bind(addDays(today, -8)),
     ]);
   };
-  // A guest gets a row on the first move, so that signing in afterwards keeps the score.
+  // A guest gets a row on the first move, so that signing in within eight days keeps the score.
   const someone = async (extra) => {
     const p = await who();
     if (p) return p;
@@ -90,12 +105,12 @@ export async function play(request, env, { clientId, now = Date.now(), get = fet
     return { id, sub: null, nick: null };
   };
   // Adds up again from the answers, so a repeated request can never count twice.
-  const addUp = (id) => db.prepare(`UPDATE players SET
-      base = base + CASE WHEN day = ?2 THEN 0 ELSE day_points END,
-      total = base + CASE WHEN day = ?2 THEN 0 ELSE day_points END + (SELECT COALESCE(SUM(points), 0) FROM plays WHERE player = ?1 AND day = ?2),
-      day = ?2, day_points = (SELECT COALESCE(SUM(points), 0) FROM plays WHERE player = ?1 AND day = ?2),
-      week = ?3, week_points = (SELECT COALESCE(SUM(points), 0) FROM plays WHERE player = ?1 AND day >= ?3),
-      at = ?4 WHERE id = ?1`).bind(id, today, week, now);
+  const sums = `base = base + CASE WHEN day = ?1 THEN 0 ELSE day_points END,
+      total = base + CASE WHEN day = ?1 THEN 0 ELSE day_points END + (SELECT COALESCE(SUM(points), 0) FROM plays WHERE player = players.id AND day = ?1),
+      day = ?1, day_points = (SELECT COALESCE(SUM(points), 0) FROM plays WHERE player = players.id AND day = ?1),
+      week = ?2, week_points = (SELECT COALESCE(SUM(points), 0) FROM plays WHERE player = players.id AND day >= ?2),
+      at = ?3`;
+  const addUp = (id) => db.prepare(`UPDATE players SET ${sums} WHERE id = ?4`).bind(today, week, now, id);
   const load = async (id, game) => { const r = await db.prepare('SELECT state, points FROM plays WHERE player = ? AND day = ? AND game = ?').bind(id, today, game).first(); return r ? { raw: r.state, state: JSON.parse(r.state), points: r.points } : null; };
   // Saves only if nothing else was saved in between. Returns false when it was.
   const save = async (id, game, old, state, points) => {
@@ -108,15 +123,22 @@ export async function play(request, env, { clientId, now = Date.now(), get = fet
     return (await db.batch(list))[0].meta.changes === 1;
   };
 
-  // Has a waiting caption checked. Points come with the first showing.
-  const settle = async (c) => {
-    const ok = await judge(env.AI, c.text);
-    if (ok === null) return 0;
-    await db.batch([
-      db.prepare('UPDATE captions SET status = ? WHERE id = ? AND status = 0 AND text = ?').bind(ok ? 1 : 2, c.id, c.text),
-      ...(ok ? [db.prepare("INSERT OR IGNORE INTO plays (player, day, game, state, points) VALUES (?, ?, 'caption', '1', 10)").bind(c.player, today), addUp(c.player)] : []),
-    ]);
-    return ok ? 1 : 2;
+  // Gives everybody's points for the questions whose answer has arrived. Writing the answer comes first:
+  // if another request has just done it, that fails and the whole batch is dropped, so points can never come twice.
+  const settle = async () => {
+    const waiting = (await db.prepare('SELECT DISTINCT q FROM guesses WHERE q NOT IN (SELECT q FROM answers)').all()).results;
+    for (const { q } of waiting) {
+      const a = answerOf(q, facts, now);
+      if (!a) continue;
+      try {
+        await db.batch([
+          db.prepare('INSERT INTO answers (q, answer, about, day, at) VALUES (?, ?, ?, ?, ?)').bind(q, a.answer, JSON.stringify(a.about), today, now),
+          db.prepare(`UPDATE guesses SET points = ${pointsSql(q)} WHERE q = ?1`).bind(q, a.answer),
+          db.prepare("INSERT OR IGNORE INTO plays (player, day, game, state, points) SELECT player, ?1, 'guess:' || q, '1', points FROM guesses WHERE q = ?2 AND points > 0").bind(today, q),
+          db.prepare(`UPDATE players SET ${sums} WHERE id IN (SELECT player FROM guesses WHERE q = ?4 AND points > 0)`).bind(today, week, now, q),
+        ]);
+      } catch (e) { if (!/UNIQUE/i.test(e.message)) throw e; }
+    }
   };
 
   if (!db) return reply({ error: 'off' }, 503);
@@ -127,16 +149,25 @@ export async function play(request, env, { clientId, now = Date.now(), get = fet
     const [d, w, a] = await db.batch([top('day = ? AND', 'day_points', today), top('week = ? AND', 'week_points', week), top('', 'total')]);
     return reply({ day: d.results, week: w.results, all: a.results }, 200, { 'cache-control': 'public, max-age=60' });
   }
-  if (what === 'caption' && !post) {
-    await setup();
-    const shown = 'SELECT c.id, c.text, c.votes, p.nick FROM captions c JOIN players p ON p.id = c.player WHERE c.day = ? AND c.status = 1 AND p.nick IS NOT NULL', before = addDays(today, -1);
-    const [top, late, won, waiting] = await db.batch([
-      db.prepare(`${shown} ORDER BY c.votes DESC, c.at LIMIT 20`).bind(today), db.prepare(`${shown} ORDER BY c.at DESC LIMIT 20`).bind(today),
-      db.prepare(`${shown} AND c.votes > 0 ORDER BY c.votes DESC, c.at LIMIT 1`).bind(before), db.prepare('SELECT id, player, text FROM captions WHERE day = ? AND status = 0 ORDER BY at LIMIT 2').bind(today),
+  if (what === 'guess' && !post) {
+    await setup(); await settle();
+    const [counts, done] = await db.batch([
+      db.prepare("SELECT q, CASE WHEN q LIKE 'gold:%' THEN 'all' ELSE pick END AS pick, COUNT(*) AS n FROM guesses WHERE q NOT IN (SELECT q FROM answers) GROUP BY 1, 2"),
+      db.prepare("SELECT a.q, a.answer, a.about, (SELECT COUNT(*) FROM guesses g WHERE g.q = a.q) AS n, (SELECT COUNT(*) FROM guesses g WHERE g.q = a.q AND g.points > 0) AS good FROM answers a WHERE a.answer <> 'void' ORDER BY a.at DESC LIMIT 3"),
     ]);
-    if (waiting.results.length) later((async () => { for (const c of waiting.results) await settle(c); })());
-    const list = [...top.results, ...late.results.filter((x) => !top.results.some((y) => y.id === x.id))], w = won.results[0];
-    return reply({ day: today, photo: photoOf(today), list, won: w ? { text: w.text, nick: w.nick, votes: w.votes, photo: photoOf(before) } : null }, 200, { 'cache-control': 'public, max-age=30' });
+    const votes = {};
+    for (const c of counts.results) (votes[c.q] ||= {})[c.pick] = c.n;
+    const past = [];
+    for (const d of done.results) {
+      const best = d.q.startsWith('gold:') ? await db.prepare('SELECT p.nick, g.pick FROM guesses g JOIN players p ON p.id = g.player WHERE g.q = ? AND g.points > 0 AND p.nick IS NOT NULL ORDER BY ABS(g.pick - ?), g.at LIMIT 1').bind(d.q, d.answer).first() : null;
+      past.push({ ...d, about: JSON.parse(d.about), best });
+    }
+    return reply({ asks: questions(facts, now).map((x) => ({ ...x, votes: votes[x.q] || {} })), past }, 200, { 'cache-control': 'public, max-age=30' });
+  }
+  if (what === 'reports' && !post) {
+    await setup();
+    const list = await db.prepare('SELECT id, day, district, kind, place, text, votes, status = 3 AS solved FROM reports WHERE status IN (1, 3) AND day >= ? ORDER BY status, votes DESC, at DESC LIMIT 200').bind(addDays(today, -60)).all();
+    return reply({ list: list.results }, 200, { 'cache-control': 'public, max-age=30' });
   }
   if (what === 'login' && !post) {
     if (!clientId) return reply({ error: 'off' }, 503);
@@ -160,7 +191,9 @@ export async function play(request, env, { clientId, now = Date.now(), get = fet
       // The games this account has already played today stay as they are.
       await db.batch([
         db.prepare('UPDATE OR IGNORE plays SET player = ? WHERE player = ? AND day = ?').bind(p.id, guest.id, today),
-        db.prepare('UPDATE OR IGNORE hearts SET voter = ? WHERE voter = ?').bind(p.id, guest.id),
+        db.prepare('UPDATE OR IGNORE guesses SET player = ? WHERE player = ?').bind(p.id, guest.id),
+        db.prepare('DELETE FROM guesses WHERE player = ?').bind(guest.id),
+        db.prepare('UPDATE OR IGNORE voices SET voter = ? WHERE voter = ?').bind(p.id, guest.id),
         db.prepare('DELETE FROM plays WHERE player = ?').bind(guest.id),
         db.prepare('DELETE FROM players WHERE id = ? AND sub IS NULL').bind(guest.id),
         addUp(p.id),
@@ -185,9 +218,26 @@ export async function play(request, env, { clientId, now = Date.now(), get = fet
       const r = await db.batch([over('day = ? AND', 'day_points', points.day, today), over('week = ? AND', 'week_points', points.week, week), over('', 'total', points.all)]);
       ['day', 'week', 'all'].forEach((k, i) => { if (points[k]) place[k] = r[i].results[0].n + 1; });
     }
-    const caption = p.sub && await db.prepare('SELECT id, text, status, votes FROM captions WHERE day = ? AND player = ?').bind(today, p.id).first();
-    const hearts = await db.prepare("SELECT caption FROM hearts WHERE voter = ? AND day = ? AND kind = 'v'").bind(p.id, today).all();
-    return reply({ member: !!p.sub, nick: p.nick, points, place, games: Object.fromEntries(plays.map((x) => [x.game, x.points])), caption: caption || null, hearts: hearts.results.map((x) => x.caption) });
+    const [guesses, voices, reports, waiting] = await db.batch([
+      db.prepare('SELECT q, pick, points FROM guesses WHERE player = ? AND day >= ?').bind(p.id, addDays(today, -14)),
+      db.prepare('SELECT report FROM voices WHERE voter = ?').bind(p.id),
+      db.prepare('SELECT text, place, status FROM reports WHERE player = ? ORDER BY at DESC LIMIT 3').bind(p.id),
+      db.prepare('SELECT COUNT(*) AS n FROM reports WHERE status = 0'),
+    ]);
+    return reply({ member: !!p.sub, nick: p.nick, points, place, games: Object.fromEntries(plays.map((x) => [x.game, x.points])), guesses: guesses.results, voices: voices.results.map((x) => x.report), reports: reports.results, ...(p.editor ? { waiting: waiting.results[0].n } : {}) });
+  }
+  // The editor's desk. To everybody else it does not exist.
+  if (what === 'desk') {
+    const p = await who();
+    if (!p?.editor) return reply({ error: 'unknown' }, 404);
+    if (post) {
+      const to = { show: 1, refuse: 2, solved: 3 }[body.act];
+      if (!to || typeof body.id !== 'string') return reply({ error: 'unknown' }, 400);
+      const r = await db.prepare('UPDATE reports SET status = ? WHERE id = ?').bind(to, body.id).run();
+      return r.meta.changes ? reply({ ok: true }) : reply({ error: 'gone' }, 404);
+    }
+    const list = await db.prepare('SELECT id, day, district, kind, place, text, status, votes FROM reports WHERE status <> 2 ORDER BY status, at DESC LIMIT 200').all();
+    return reply({ list: list.results });
   }
   if (!post) return reply({ error: 'unknown' }, 404);
 
@@ -205,46 +255,36 @@ export async function play(request, env, { clientId, now = Date.now(), get = fet
     return reply({ seed: next.seed, score: r.score, best: next.best, points, more: points > old.points, member: !!p.sub }, 200, extra);
   }
 
-  if (what === 'heart') {
-    const c = typeof body.id === 'string' && await db.prepare('SELECT id, player, votes FROM captions WHERE id = ? AND day = ? AND status = 1').bind(body.id, today).first();
-    if (!c) return reply({ error: 'day' }, 409);
+  if (what === 'guess') {
+    const x = questions(facts, now).find((y) => y.q === body.q);
+    if (!x?.open) return reply({ error: 'closed' }, 409);
+    if (!fits(x, body.pick)) return reply({ error: 'answer' }, 400);
+    const extra = {}, p = await someone(extra);
+    // The answer may already be there when a match is moved or its entry corrected.
+    const r = await db.prepare('INSERT INTO guesses (player, q, pick, day, at) SELECT ?1, ?2, ?3, ?4, ?5 WHERE NOT EXISTS (SELECT 1 FROM answers WHERE q = ?2) ON CONFLICT (player, q) DO UPDATE SET pick = excluded.pick, at = excluded.at').bind(p.id, x.q, body.pick, today, now).run();
+    return r.meta.changes ? reply({ pick: body.pick, member: !!p.sub }, 200, extra) : reply({ error: 'closed' }, 409, extra);
+  }
+  if (what === 'too') {
+    const c = typeof body.id === 'string' && await db.prepare('SELECT id, player FROM reports WHERE id = ? AND status = 1').bind(body.id).first();
+    if (!c) return reply({ error: 'gone' }, 409);
     const extra = {}, p = await someone(extra);
     if (p.id === c.player) return reply({ error: 'own' }, 409, extra);
-    // Everybody's heart counts for the place on the wall; points come only from readers who are signed in.
     const r = await db.batch([
-      db.prepare("INSERT OR IGNORE INTO hearts (caption, voter, kind, day) VALUES (?, ?, 'v', ?)").bind(c.id, p.id, today),
-      db.prepare("UPDATE captions SET votes = (SELECT COUNT(*) FROM hearts WHERE caption = ?1 AND kind = 'v') WHERE id = ?1").bind(c.id),
-      ...(p.sub ? [db.prepare("UPDATE plays SET points = 10 + MIN(40, 5 * (SELECT COUNT(*) FROM hearts h JOIN players v ON v.id = h.voter WHERE h.caption = ? AND h.kind = 'v' AND v.sub IS NOT NULL)) WHERE player = ? AND day = ? AND game = 'caption'").bind(c.id, c.player, today), addUp(c.player)] : []),
-      db.prepare('SELECT votes FROM captions WHERE id = ?').bind(c.id),
+      db.prepare('INSERT OR IGNORE INTO voices (report, voter) VALUES (?, ?)').bind(c.id, p.id),
+      db.prepare('UPDATE reports SET votes = (SELECT COUNT(*) FROM voices WHERE report = ?1) WHERE id = ?1').bind(c.id),
+      db.prepare('SELECT votes FROM reports WHERE id = ?').bind(c.id),
     ]);
-    return reply({ votes: r.at(-1).results[0].votes }, 200, extra);
+    return reply({ votes: r[2].results[0].votes }, 200, extra);
   }
 
   const p = await who();
   if (!p?.sub) return reply({ error: 'signin' }, 401);
-  if (what === 'caption') {
-    if (body.day !== today) return reply({ error: 'day' }, 409);
-    if (!p.nick) return reply({ error: 'nick' }, 409);
-    const c = checkCaption(body.text);
+  if (what === 'report') {
+    const c = checkReport(body, districts);
     if (c.error) return reply({ error: c.error }, 400);
-    const old = await db.prepare('SELECT id, status, tries FROM captions WHERE day = ? AND player = ?').bind(today, p.id).first();
-    if (old && old.status !== 2) return reply({ error: 'done' }, 409);
-    if (old?.tries >= 5) return reply({ error: 'tries' }, 429);
-    const id = old?.id || random().slice(0, 16);
-    // Saved as waiting first, so that two requests at once cannot both be judged.
-    const put = old ? db.prepare('UPDATE captions SET text = ?, status = 0, tries = tries + 1, at = ? WHERE id = ? AND status = 2').bind(c.text, now, id)
-      : db.prepare('INSERT OR IGNORE INTO captions (id, day, player, text, at) VALUES (?, ?, ?, ?, ?)').bind(id, today, p.id, c.text, now);
-    if ((await put.run()).meta.changes !== 1) return reply({ error: 'again' }, 409);
-    return reply({ caption: { id, text: c.text, votes: 0, status: await settle({ id, player: p.id, text: c.text }) } });
-  }
-  if (what === 'flag') {
-    const c = typeof body.id === 'string' && await db.prepare('SELECT id FROM captions WHERE id = ? AND day = ? AND status = 1').bind(body.id, today).first();
-    if (!c) return reply({ error: 'day' }, 409);
-    await db.batch([
-      db.prepare("INSERT OR IGNORE INTO hearts (caption, voter, kind, day) VALUES (?, ?, 'f', ?)").bind(c.id, p.id, today),
-      db.prepare("UPDATE captions SET status = 3 WHERE id = ?1 AND (SELECT COUNT(*) FROM hearts WHERE caption = ?1 AND kind = 'f') >= 3").bind(c.id),
-    ]);
-    return reply({ ok: true });
+    // Three a day from one reader, and never more waiting than an editor can read.
+    const r = await db.prepare('INSERT INTO reports (id, day, player, district, kind, place, text, at) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8 WHERE (SELECT COUNT(*) FROM reports WHERE player = ?3 AND day = ?2) < 3 AND (SELECT COUNT(*) FROM reports WHERE status = 0) < 300').bind(random().slice(0, 16), today, p.id, c.district, c.kind, c.place, c.text, now).run();
+    return r.meta.changes ? reply({ ok: true }) : reply({ error: 'tries' }, 429);
   }
   if (what === 'nick') {
     const n = checkName(body.nick);
@@ -257,7 +297,7 @@ export async function play(request, env, { clientId, now = Date.now(), get = fet
     return reply({ ok: true }, 200, { 'set-cookie': cookie('play', '', 0) });
   }
   if (what === 'delete') {
-    await db.batch([db.prepare('DELETE FROM hearts WHERE voter = ? OR caption IN (SELECT id FROM captions WHERE player = ?)').bind(p.id, p.id), db.prepare('DELETE FROM captions WHERE player = ?').bind(p.id), db.prepare('DELETE FROM plays WHERE player = ?').bind(p.id), db.prepare('DELETE FROM sessions WHERE player = ?').bind(p.id), db.prepare('DELETE FROM players WHERE id = ?').bind(p.id)]);
+    await db.batch([db.prepare('DELETE FROM hearts WHERE voter = ? OR caption IN (SELECT id FROM captions WHERE player = ?)').bind(p.id, p.id), db.prepare('DELETE FROM captions WHERE player = ?').bind(p.id), db.prepare('DELETE FROM guesses WHERE player = ?').bind(p.id), db.prepare('DELETE FROM voices WHERE voter = ?1 OR report IN (SELECT id FROM reports WHERE player = ?1)').bind(p.id), db.prepare('DELETE FROM reports WHERE player = ?').bind(p.id), db.prepare('DELETE FROM editors WHERE player = ?').bind(p.id), db.prepare('DELETE FROM plays WHERE player = ?').bind(p.id), db.prepare('DELETE FROM sessions WHERE player = ?').bind(p.id), db.prepare('DELETE FROM players WHERE id = ?').bind(p.id)]);
     return reply({ ok: true }, 200, { 'set-cookie': cookie('play', '', 0) });
   }
   return reply({ error: 'unknown' }, 404);

@@ -39,12 +39,14 @@ function show() {
     if (!sure) { sure = true; wipe.textContent = 'ഉറപ്പാണോ? എല്ലാ പോയിന്റും എന്നേക്കുമായി പോകും'; wipe.className = 'sure'; return; }
     if ((await api('delete', {})).ok) location.replace('/play/'); else wipe.textContent = sorry();
   });
+  const desk = make('a', 'go', `റിപ്പോർട്ടുകൾ പരിശോധിക്കാം (${me.waiting})`); desk.href = '/approve/';
+  if (me.waiting !== undefined) you.append(desk);
   account.replaceChildren(...(me.nick ? [rename] : []), out, wipe);
 }
 async function know() {
   const r = await api('me');
   if (r.error) { you.replaceChildren(make('p', '', sorry(r.error))); return false; }
-  me = r; show(); pts('cricket', me.games.cricket); pts('auto', me.games.auto); pts('news', me.games.caption);
+  me = r; show(); pts('cricket', me.games.cricket); pts('auto', me.games.auto); const g = Object.entries(me.games).filter(([k]) => k.startsWith('guess:')); pts('guess', g.length ? g.reduce((n, [, v]) => n + v, 0) : undefined);
   return true;
 }
 const after = async () => { await know(); ranks(); };
@@ -85,5 +87,5 @@ if (token && (await api('login', { token })).error) trouble = 'സൈൻ ഇൻ 
 if (await know()) {
   if (trouble) you.prepend(make('p', 'say', trouble));
   ranks();
-  if (/^#(cricket|auto|news|ranks)$/.test(location.hash)) $(location.hash).scrollIntoView();
+  if (/^#(cricket|auto|guess|ranks)$/.test(location.hash)) $(location.hash).scrollIntoView();
 }

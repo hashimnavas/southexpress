@@ -5,7 +5,8 @@ export const LANDS = [['USD', 'us', 'ഡോളർ', '$'], ['AED', 'ae', 'ദി�
 export const toRupees = (m, code) => m.fx.INR / (m.fx[code] || 1);
 const say = (n, sign) => sign + n.toLocaleString(sign === '₹' ? 'en-IN' : 'en-US', n < 1000 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 });
 // Pavan (8 g) and gram of 22 carat, gram of 24 carat, gram of silver.
-export const metals = (m, code, sign) => { const g = m.gold / OUNCE * (m.fx[code] || 1), s = m.silver / OUNCE * (m.fx[code] || 1); return [g * 8 * 22 / 24, g * 22 / 24, g, s].map((n) => say(n, sign)); };
+export const metalPrice = (m, code) => m.gold / OUNCE * (m.fx[code] || 1) * 8 * 22 / 24;
+export const metals = (m, code, sign) => { const g = m.gold / OUNCE * (m.fx[code] || 1), s = m.silver / OUNCE * (m.fx[code] || 1); return [metalPrice(m, code), g * 22 / 24, g, s].map((n) => say(n, sign)); };
 // Change in percent against the last day before today.
 export const change = (now, before) => (before ? Math.round((now / before - 1) * 1e4) / 100 : 0);
 export const yesterday = (m) => { const today = m.at.slice(0, 10); return m.days.filter((d) => d.d < today).at(-1) || null; };

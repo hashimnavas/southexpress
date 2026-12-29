@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { memoryDb } from '../scripts/lib/memory-db.mjs';
 import { istDay, weekStart } from '../play/day.mjs';
 import { autoNew, autoReplay, autoStep, ballOf, cricketReplay } from '../static/arcade/rules.js';
-import { existsSync } from 'node:fs';
-import { checkCaption, judge, verdict } from '../play/caption.mjs';
-import { PHOTOS } from '../play/photos.mjs';
+import { goldDay } from '../play/predict.mjs';
+import { checkReport } from '../play/report.mjs';
+import { market as readMarket } from '../scripts/lib/market.mjs';
+import { winner } from '../scripts/lib/cricket.mjs';
 import { checkName } from '../play/names.mjs';
 import { play } from '../play/server.mjs';
 const SITE = 'https://southexpressnews.com', ID = 'test.apps.googleusercontent.com', T = Date.parse('2026-12-28T10:00:00Z');
@@ -21,7 +22,7 @@ async function token(claims, head = { alg: 'RS256', kid: 'k1' }) {
 function browser(DB, clock = { now: T }) {
   const jar = new Map();
   const go = async (path, body, headers = {}) => {
-    const r = await play(new Request(`${SITE}/api/play/${path}`, { method: body ? 'POST' : 'GET', headers: { cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; '), ...(body ? { origin: SITE, 'content-type': 'application/json' } : {}), ...headers }, ...(body ? { body: JSON.stringify(body) } : {}) }), { DB, AI: clock.ai }, { clientId: ID, now: clock.now, get });
+    const r = await play(new Request(`${SITE}/api/play/${path}`, { method: body ? 'POST' : 'GET', headers: { cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; '), ...(body ? { origin: SITE, 'content-type': 'application/json' } : {}), ...headers }, ...(body ? { body: JSON.stringify(body) } : {}) }), { DB }, { clientId: ID, facts: clock.facts, districts: ['kollam'], now: clock.now, get });
     for (const c of r.headers.getSetCookie()) { assert.match(c, /^__Host-\w+=\w*; Path=\/; HttpOnly; Secure; SameSite=Lax/); const [k, v] = c.split(';')[0].split('='); if (v) jar.set(k, v); else jar.delete(k); }
     return r;
   };
@@ -123,55 +124,70 @@ test('other sites cannot write, and taken names are refused', async () => {
 });
 test('deleting an account leaves nothing', async () => {
   const DB = memoryDb(), b = browser(DB, { now: T }); await b.login('1000007', 'gone'); await bat(b, 5);
-  b.clock.ai = says('ALLOW'); const { caption } = await b.say('caption', { day: '2026-12-28', text: 'ഇന്ന് അവധിയാണോ?' }); await browser(DB).say('heart', { id: caption.id });
+  b.clock.facts = { cricket: { next: [match] }, market }; await b.say('guess', { q: Q, pick: 'IND' }); await b.say('report', report);
   await b.say('delete', {});
-  for (const t of ['players', 'plays', 'sessions', 'captions', 'hearts']) assert.equal((await DB.prepare(`SELECT COUNT(*) AS n FROM ${t}${t === 'players' ? ' WHERE sub IS NOT NULL' : t === 'sessions' ? " WHERE player IN (SELECT id FROM players WHERE sub IS NOT NULL)" : ''}`).first()).n, 0, t);
+  for (const t of ['players', 'plays', 'sessions', 'guesses', 'reports', 'voices']) assert.equal((await DB.prepare(`SELECT COUNT(*) AS n FROM ${t}${t === 'players' ? ' WHERE sub IS NOT NULL' : t === 'sessions' ? " WHERE player IN (SELECT id FROM players WHERE sub IS NOT NULL)" : ''}`).first()).n, 0, t);
   assert.equal((await b.say('me')).member, false);
 });
 test('without a database the games are off', async () => { assert.equal((await browser(undefined).go('me')).status, 503); });
 
-const says = (word) => ({ run: async () => ({ response: word }) }), day = '2026-12-28', text = 'തിങ്കളാഴ്ച ഓഫീസിൽ പോകാൻ പറഞ്ഞപ്പോൾ';
-test('a caption shows only after the check, earns hearts and wins the next day', async () => {
-  const DB = memoryDb(), clock = { now: T, ai: says('ALLOW') }, a = browser(DB, clock), b = browser(DB, clock), guest = browser(DB, clock);
-  assert.equal((await guest.go('caption', { day, text })).status, 401);
-  await a.login('1000010'); assert.equal((await a.say('caption', { day, text })).error, 'nick');
-  await a.say('nick', { nick: 'രമ' }); await b.login('1000011', 'ബാബു');
-  const { caption } = await a.say('caption', { day, text });
-  assert.equal(caption.status, 1); assert.equal((await a.say('caption', { day, text })).error, 'done');
-  assert.equal((await a.go('heart', { id: caption.id })).status, 409); // not one's own
-  assert.equal((await b.say('heart', { id: caption.id })).votes, 1); assert.equal((await b.say('heart', { id: caption.id })).votes, 1);
-  assert.equal((await guest.say('heart', { id: caption.id })).votes, 2);
-  assert.equal((await a.say('me')).points.day, 15); // 10 for the caption, 5 for the signed-in heart
-  assert.deepEqual((await b.say('me')).hearts, [caption.id]);
-  const r = await guest.say('caption'); assert.deepEqual(r.list, [{ id: caption.id, text, votes: 2, nick: 'രമ' }]); assert.equal(r.won, null);
-  clock.now += 864e5; const next = await guest.say('caption');
-  assert.deepEqual([next.list, next.won.text, next.won.nick, next.won.photo.src], [[], text, 'രമ', '/caption/1.webp']); assert.equal(next.photo.src, '/caption/2.webp');
+const day = '2026-12-28', match = { type: 'ODI', no: 1, women: false, teams: [{ code: 'IND' }, { code: 'ZIM' }], day: '2026-12-29', at: '2026-12-29T08:30:00.000Z', venue: 'Kolkata', source: 'https://en.wikipedia.org/wiki/Tour' };
+const market = { gold: 3600, silver: 42, fx: { INR: 93 } }, Q = 'cricket:Tour:ODI:1';
+test('cricket guesses close at the start and are settled once, for everybody', async () => {
+  const DB = memoryDb(), clock = { now: T, facts: { cricket: { next: [match] }, market } }, a = browser(DB, clock), b = browser(DB, clock), guest = browser(DB, clock);
+  await a.login('1000010', 'രമ'); await b.login('1000011', 'ബാബു');
+  assert.equal((await a.say('guess', { q: Q, pick: 'ZIM' })).pick, 'ZIM'); assert.equal((await a.say('guess', { q: Q, pick: 'IND' })).pick, 'IND');
+  await b.say('guess', { q: Q, pick: 'ZIM' }); assert.equal((await guest.say('guess', { q: Q, pick: 'IND' })).member, false);
+  for (const pick of ['AUS', 'draw', 1, null]) assert.equal((await a.go('guess', { q: Q, pick })).status, 400);
+  assert.deepEqual((await a.say('guess')).asks[0].votes, { IND: 2, ZIM: 1 });
+  clock.now = Date.parse(match.at); assert.equal((await b.go('guess', { q: Q, pick: 'IND' })).status, 409);
+  clock.now += 864e5; clock.facts = { cricket: { next: [], results: [{ ...match, winner: 'IND' }] }, market };
+  const [r] = await Promise.all([a.say('guess'), b.say('guess')]); await a.say('guess');
+  assert.deepEqual([r.past[0].answer, r.past[0].n, r.past[0].good], ['IND', 3, 2]);
+  assert.deepEqual((await a.say('me')).points, { day: 25, week: 25, all: 25 }); assert.equal((await b.say('me')).points.all, 0);
+  assert.deepEqual((await b.say('me')).guesses, [{ q: Q, pick: 'ZIM', points: 0 }]);
+  clock.now += 864e5; await a.say('guess'); assert.equal((await a.say('me')).points.all, 25);
+  await guest.login('1000012', 'new'); assert.equal((await guest.say('me')).points.all, 25); // the guest keeps the points
 });
-test('refused, unclear and reported captions stay out of sight', async () => {
-  const DB = memoryDb(), clock = { now: T, ai: says('REFUSE') }, a = browser(DB, clock); await a.login('1000012', 'writer');
-  assert.equal((await a.say('caption', { day, text })).caption.status, 2); assert.deepEqual((await a.say('caption')).list, []);
-  clock.ai = { run: async () => { throw new Error('daily limit'); } };
-  assert.equal((await a.say('caption', { day, text })).caption.status, 0); assert.deepEqual((await a.say('caption')).list, []);
-  clock.ai = says('ALLOW'); await a.say('caption'); await new Promise((r) => setTimeout(r, 20)); // the next reader's visit has it checked
-  const [c] = (await a.say('caption')).list; assert.equal(c.text, text);
-  for (const n of ['1000013', '1000014', '1000015']) { const x = browser(DB, clock); await x.login(n, `reader ${n.slice(-2)}`); assert.ok((await x.say('flag', { id: c.id })).ok); }
-  assert.deepEqual((await a.say('caption')).list, []);
+test('gold guesses: nearer is better, Sunday is skipped, a missing price gives nothing', async () => {
+  assert.deepEqual(['2026-12-28', '2027-01-02', '2027-01-03'].map(goldDay), ['2026-12-29', '2027-01-04', '2027-01-04']);
+  const DB = memoryDb(), clock = { now: T, facts: { market } }, all = [];
+  const { asks: [g] } = await browser(DB, clock).say('guess'); assert.equal(g.q, 'gold:2026-12-29'); assert.ok(g.low < g.price && g.price < g.high);
+  for (const [i, d] of [0, 200, 600, 900].entries()) { const x = browser(DB, clock); await x.login(`100002${i}`, `gold ${i}`); assert.ok((await x.say('guess', { q: g.q, pick: g.price + d })).pick); all.push(x); }
+  for (const pick of [g.price + 5, g.high + 10, g.low - 10, String(g.price)]) assert.equal((await all[0].go('guess', { q: g.q, pick })).status, 400);
+  clock.now += 864e5; assert.deepEqual((await all[0].say('guess')).past, []); // not known yet
+  clock.facts = { market: { ...market, noon: [{ day: '2026-12-29', pavan: g.price + 40 }] } };
+  const { past } = await all[0].say('guess'); assert.deepEqual([past[0].best, past[0].good], [{ nick: 'gold 0', pick: g.price }, 3]);
+  assert.deepEqual(await Promise.all(all.map(async (x) => (await x.say('me')).points.day)), [50, 30, 15, 0]);
+  await all[0].say('guess', { q: 'gold:2026-12-30', pick: g.price }); clock.now += 5 * 864e5; await all[0].say('guess');
+  assert.equal((await all[0].say('me')).guesses.at(-1).points, 0);
 });
-test('one refusal is enough, and one model can do the work alone', async () => {
-  const by = (gemma, llama) => ({ run: async (m) => { const r = m.includes('gemma') ? gemma : llama; if (!r) throw new Error('gone'); return { response: r }; } });
-  assert.deepEqual(await Promise.all([by('ALLOW', 'REFUSE'), by('ALLOW', ''), by('', 'REFUSE'), by('', ''), null].map((ai) => judge(ai, text))), [false, true, false, null, null]);
+test('the first price after noon in India is kept, and winners are read from the results', async () => {
+  const get = (at) => async (u) => { if (u.includes('xaus')) return { price_as_of: at, spot_usd_oz: 3600, silver_usd_oz: 42, fx_rates: { INR: 93, AED: 3.67, SAR: 3.75, QAR: 3.64, KWD: 0.31, OMR: 0.38, BHD: 0.376 } }; throw new Error('none'); };
+  const early = await readMarket(get('2026-12-29T06:29:00Z'), null, new Date('2026-12-29T06:30:00Z')); assert.deepEqual(early.noon, []);
+  const noon = await readMarket(get('2026-12-29T06:31:00Z'), early, new Date('2026-12-29T06:32:00Z')); assert.equal(noon.noon[0].day, '2026-12-29');
+  assert.deepEqual((await readMarket(get('2026-12-29T09:00:00Z'), noon, new Date('2026-12-29T09:01:00Z'))).noon, noon.noon);
+  for (const [result, w] of [['India won by 6 wickets', 'IND'], ['India Women won by 20 runs', 'IND'], ['Zimbabwe won by 3 runs (DLS)', 'other'], ['Match tied (India won the Super Over)', 'IND'], ['Match tied', 'void'], ['Match drawn', 'draw'], ['No result', 'void'], ['Match abandoned without a ball being bowled', 'void'], ['to be updated', null]]) assert.equal(winner({ result }), w, result);
 });
-test('five tries a day', async () => {
-  const b = browser(memoryDb(), { now: T, ai: says('REFUSE') }); await b.login('1000016', 'again');
-  for (let i = 0; i < 5; i++) assert.equal((await b.say('caption', { day, text })).caption.status, 2);
-  assert.equal((await b.go('caption', { day, text })).status, 429);
+const report = { district: 'kollam', kind: 'road', place: 'ചവറ', text: 'പാലത്തിനടുത്ത് റോഡിൽ വലിയ കുഴിയുണ്ട്.' };
+test('a local problem shows only after an editor allows it', async () => {
+  const DB = memoryDb(), clock = { now: T }, a = browser(DB, clock), ed = browser(DB, clock), guest = browser(DB, clock);
+  assert.equal((await guest.go('report', report)).status, 401);
+  await a.login('1000030', 'writer'); await ed.login('1000031', 'editor');
+  assert.ok((await a.say('report', report)).ok); assert.deepEqual((await guest.say('reports')).list, []);
+  for (const x of [a, ed, guest]) { assert.equal((await x.go('desk')).status, 404); assert.equal((await x.go('desk', { id: 'x', act: 'show' })).status, 404); }
+  await DB.prepare("INSERT INTO editors (player) SELECT id FROM players WHERE nick = 'editor'").run();
+  assert.equal((await ed.say('me')).waiting, 1); assert.equal((await a.say('me')).waiting, undefined);
+  const [c] = (await ed.say('desk')).list; assert.equal((await guest.go('too', { id: c.id })).status, 409); // still hidden
+  assert.equal((await a.go('desk', { id: c.id, act: 'show' })).status, 404); assert.ok((await ed.say('desk', { id: c.id, act: 'show' })).ok);
+  const [s] = (await guest.say('reports')).list; assert.equal(s.text, report.text); assert.ok(!JSON.stringify(s).includes('writer') && !('player' in s));
+  assert.equal((await guest.say('too', { id: c.id })).votes, 1); assert.equal((await guest.say('too', { id: c.id })).votes, 1); assert.equal((await a.go('too', { id: c.id })).status, 409);
+  await ed.say('desk', { id: c.id, act: 'solved' }); assert.equal((await guest.say('reports')).list[0].solved, 1);
+  await ed.say('desk', { id: c.id, act: 'refuse' }); assert.deepEqual((await guest.say('reports')).list, []);
+  assert.ok((await a.say('report', report)).ok); assert.ok((await a.say('report', report)).ok); assert.equal((await a.go('report', report)).status, 429);
 });
-test('captions are Malayalam, short and without addresses', () => {
-  for (const ok of [text, 'പട്ടി പോലും ചിരിച്ചു! 😂', 'Monday രാവിലെ എന്റെ മുഖം…']) assert.equal(checkCaption(ok).text, ok);
-  for (const bad of ['', 'ഹ', 'just english', 'ക'.repeat(81), 'വിളിക്കൂ 9847012345', 'നോക്കൂ www.x.com', 'ഇത് നോക്ക് @me', '<b>ചിരിക്കൂ ഇപ്പോൾ</b>', 'നീ ഒരു മൈരൻ ആണ്', 7]) assert.ok(checkCaption(bad).error, String(bad));
-  assert.deepEqual([{ response: 'ALLOW' }, { choices: [{ message: { content: 'REFUSE.' } }] }, { response: 'I would not ALLOW it: REFUSE' }, { response: 'hm' }, null].map(verdict), [true, false, false, null, null]);
-});
-test('every contest photo is there, with its photographer', () => {
-  assert.ok(PHOTOS.length >= 60);
-  PHOTOS.forEach(([by, page, w, h], i) => { assert.ok(by && page.startsWith('https://www.flickr.com/') && w > 500 && h > 400, `${i}`); assert.ok(existsSync(new URL(`../static/caption/${i + 1}.webp`, import.meta.url))); });
+test('reports are Malayalam, decent and without phone numbers', () => {
+  const ok = (more) => checkReport({ ...report, ...more }, ['kollam']);
+  assert.deepEqual(ok({}), report); assert.ok(!ok({ text: 'NH 66-ൽ 3 ദിവസമായി വെള്ളം കെട്ടിക്കിടക്കുന്നു' }).error);
+  for (const more of [{ district: 'x' }, { kind: 'x' }, { place: '' }, { text: 'റോഡ്' }, { text: 'only english words here' }, { text: 'റോഡ് മോശം, വിളിക്കൂ 98470 12345' }, { text: 'ഇവിടെ നോക്കൂ www.x.com' }, { text: '<b>റോഡ് മോശമാണ് ഇവിടെ</b>' }, { text: 'ക'.repeat(201) }, { text: 'റോഡ് നന്നാക്കാത്ത മൈരൻ' }, { text: 5 }]) assert.ok(ok(more).error, JSON.stringify(more));
 });

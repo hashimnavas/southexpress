@@ -3,7 +3,8 @@ import { arrow, change, GULF, LANDS, metals, moved, sane, send, toRupees, yester
 import { icon, paint, read, say } from './sky.js';
 import { coming, daysLeft, istDate, left, on } from './days.js';
 import { board } from './player.js';
-import { captions } from './caption.js';
+import { guesses } from './guess.js';
+import { problems } from './report.js';
 import { hijri, kollavarsham } from './calendar.js';
 const all = (s, e = document) => [...e.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -156,6 +157,5 @@ const arena = document.querySelector('.arena');
 const ranks = arena && board(arena);
 if (ranks) new IntersectionObserver((list, o) => { if (list.some((e) => e.isIntersecting)) { o.disconnect(); ranks(); } }, { rootMargin: '600px' }).observe(arena);
 
-// The caption contest too.
-const contest = document.querySelector('.caption');
-if (contest) new IntersectionObserver((list, o) => { if (list.some((e) => e.isIntersecting)) { o.disconnect(); captions(contest); } }, { rootMargin: '600px' }).observe(contest);
+// The guesses and the local problems too.
+for (const [box, fill] of [[document.querySelector('.guess'), guesses], [document.querySelector('.report'), problems]]) if (box) new IntersectionObserver((list, o) => { if (list.some((e) => e.isIntersecting)) { o.disconnect(); fill(box); } }, { rootMargin: '600px' }).observe(box);

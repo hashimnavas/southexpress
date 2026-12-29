@@ -1,14 +1,16 @@
 // The games' address. The work is in play/server.mjs.
 import config from '../../../config.json';
+import cricket from '../../../content/cricket.json';
+import market from '../../../content/market.json';
 import { play } from '../../../play/server.mjs';
 export async function onRequest({ request, env, waitUntil }) {
   // The lists are the same for everybody, so one answer serves many readers.
-  const { pathname } = new URL(request.url), board = request.method === 'GET' && /^\/api\/play\/(board|caption)$/.test(pathname);
+  const { pathname } = new URL(request.url), board = request.method === 'GET' && /^\/api\/play\/(board|guess|reports)$/.test(pathname);
   const key = board && new Request(new URL(pathname, request.url));
   try {
     const kept = board && await caches.default.match(key);
     if (kept) return kept;
-    const r = await play(request, env, { clientId: config.googleClientId, later: (p) => waitUntil(p.catch(() => {})) });
+    const r = await play(request, env, { clientId: config.googleClientId, facts: { cricket, market }, districts: config.districts.map((d) => d.id), later: (p) => waitUntil(p.catch(() => {})) });
     if (board && r.ok) waitUntil(caches.default.put(key, r.clone()));
     return r;
   } catch (e) {

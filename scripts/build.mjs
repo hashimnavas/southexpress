@@ -7,10 +7,9 @@ import { clip, esc, safeUrl, similarity, wholeVowels } from './lib/text.mjs';
 import { keepWithin, loadConfig, loadFolder, loadOwnPosts, readJson, ROOT } from './lib/store.mjs';
 import { stockFor } from './lib/photos.mjs';
 import fixedPages from './lib/pages.mjs';
-import { photoOf } from '../play/caption.mjs';
 import { istDay } from '../play/day.mjs';
 import { gregorian, hijri, kollavarsham } from '../static/calendar.js';
-import { calendarBox, cricketBox, goldBox, gamesBox, moneyBoard, playPage, captionBox, weatherBox, helpBox, helpSection } from './lib/boxes.mjs';
+import { calendarBox, cricketBox, goldBox, gamesBox, moneyBoard, playPage, approvePage, guessBox, reportBox, weatherBox, helpBox, helpSection } from './lib/boxes.mjs';
 import { frontKinds, KINDS, tipOf } from './lib/daily.mjs';
 
 const preview = process.argv.includes('--preview');
@@ -80,7 +79,7 @@ function layout({ title, description, path, body, active, type = 'website', imag
 <link rel="canonical" href="${url}">${noindex || c.testing ? '<meta name="robots" content="noindex">' : '<meta name="robots" content="max-image-preview:large">'}${prev ? `<link rel="prev" href="${prev}">` : ''}${next ? `<link rel="next" href="${next}">` : ''}
 <meta property="og:type" content="${type}"><meta property="og:site_name" content="${esc(c.name)}"><meta property="og:title" content="${esc(title || c.name)}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:image" content="${c.url}${image || '/share.png'}"><meta property="og:locale" content="ml_IN"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#5b3420"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest"><link rel="alternate" type="application/rss+xml" title="${esc(c.name)}" href="/feed.xml">
-<link rel="preload" href="/fonts/anek-ml.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">${path === '/' ? '<link rel="stylesheet" href="/live.css">' : ''}${['/', '/daily/'].includes(path) ? '<link rel="stylesheet" href="/daily.css">' : ''}${arena && ['/', '/play/'].includes(path) ? '<link rel="stylesheet" href="/play.css">' : ''}${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}</head>
+<link rel="preload" href="/fonts/anek-ml.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">${path === '/' ? '<link rel="stylesheet" href="/live.css">' : ''}${['/', '/daily/'].includes(path) ? '<link rel="stylesheet" href="/daily.css">' : ''}${arena && ['/', '/play/', '/approve/'].includes(path) ? '<link rel="stylesheet" href="/play.css">' : ''}${arena && ['/', '/approve/'].includes(path) ? '<link rel="stylesheet" href="/ask.css">' : ''}${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}</head>
 <body${path === '/' ? ' class="home"' : ''}><a class="skip" href="#main">ഉള്ളടക്കത്തിലേക്ക്</a>
 ${path === '/' ? '' : `<header class="mast"><div class="wrap top"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p></div>
 <div class="wrap brand"><a class="logo${LOGO ? ' img' : ''}" href="/" aria-label="${esc(c.name)}, ഹോം">${wordmark}</a><form role="search" action="/search/"><label class="hide" for="q">വാർത്ത തിരയുക</label><input id="q" name="q" type="search" placeholder="വാർത്ത തിരയുക" autocomplete="off"><button>തിരയുക</button></form></div></header>`}
@@ -155,7 +154,7 @@ const proof = { day: gregorian(now), era: `കൊല്ലവർഷം ${kollava
 const market = readJson(join(content, 'market.json'), null), game = readJson(join(content, 'cricket.json'), null);
 const gold = market ? goldBox(market, stamp) : '', money = market ? moneyBoard(market, stamp) : '', cricket = game ? cricketBox(game, now) : '';
 const sky = readJson(join(content, 'weather.json'), null);
-const weather = sky && now - Date.parse(sky.at) < 30 * 36e5 ? weatherBox(sky) : '', calendar = calendarBox(now), contest = arena ? captionBox(photoOf(istDay(now.getTime()))) : '';
+const weather = sky && now - Date.parse(sky.at) < 30 * 36e5 ? weatherBox(sky) : '', calendar = calendarBox(now);
 if (weather) save('/weather.json', JSON.stringify(sky.places));
 // Helpful boxes: three a day here, all six on /daily/. Yesterday's explainer and good news stay until the new ones are written.
 const today = istDay(now.getTime()), tips = readJson(join(content, 'tips.json'), { sources: {} }), dailyFile = readJson(join(content, 'daily.json'), null);
@@ -184,11 +183,11 @@ const home = lead.length ? `<section class="desk" aria-label="മേശപ്പ
 ${worldTick()}
 <a class="cue" href="#main"><span>പത്രം തുറക്കാൻ താഴേക്ക് നീക്കുക</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
 <main id="main" class="broad"><header class="plate"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p><h1><img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347"></h1>
-<nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${arena ? '<a class="toplay" href="/play/">കളികൾ</a>' : ''}${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}<a href="#helps">അറിഞ്ഞിരിക്കാം</a>${contest ? '<a href="#caption">ക്യാപ്ഷൻ മത്സരം</a>' : ''}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
+<nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${arena ? '<a class="toplay" href="/play/">കളികൾ</a>' : ''}${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}<a href="#helps">അറിഞ്ഞിരിക്കാം</a>${arena ? '<a href="#predict">പ്രവചിക്കൂ</a><a href="#problems">നാട്ടിലെ പ്രശ്നം</a>' : ''}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
 <section class="front" aria-label="പ്രധാന വാർത്തകൾ">${lead.map((p, i) => piece(p, { h: 2, cls: i ? 'side' : 'lead', room: i ? 260 : 700, first: !i })).join('')}${gold}</section>
 ${blocks.map((b) => ({ ...b, items: withBox(b, b.list.map((p, i) => piece(p, { cls: i ? '' : 'big', photo: i < 4, room: i ? 280 : 620 }))) })).map(({ s, list, items }) => `<section class="sec" id="${s.id}" aria-labelledby="s-${s.id}"><h2 id="s-${s.id}">${s.name}<a href="/${s.id}/">എല്ലാ വാർത്തകളും</a></h2><div class="cols n${items.length > list.length && list.length < 3 ? 2 : Math.min(items.length, 4)}">${items.join('')}</div></section>`).join('')}
 ${helps}
-${contest}
+${arena ? guessBox() + reportBox(c.districts) : ''}
 ${arena ? gamesBox() : ''}
 ${headlines.length ? `<section class="sec" id="others" aria-labelledby="el"><h2 id="el">മറ്റു മാധ്യമങ്ങളിൽ<a href="/headlines/">എല്ലാം കാണാം</a></h2><div class="else"><ul>${headlines.slice(0, 24).map(headline).join('')}</ul>${gdelt}</div></section>` : ''}
 <section class="sec mydist" aria-labelledby="md"><h2 id="md">നിങ്ങളുടെ ജില്ല</h2><div class="dl">${c.districts.map((d) => `<a href="/districts/${d.id}/" data-d="${d.id}">${d.name}</a>`).join('')}</div></section>
@@ -236,7 +235,8 @@ ${related.length ? `<aside class="rel" aria-labelledby="rl"><h2 id="rl">കൂ�
 // Fixed pages, search, 404
 const link = (s) => esc(s).replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}" rel="noopener">${u}</a>`).replace(c.email, `<a href="mailto:${c.email}">${c.email}</a>`);
 for (const p of pages) save(`/${p.slug}/`, layout({ title: p.title, path: `/${p.slug}/`, description: p.body[0], body: `<article class="story fixed"><h1>${p.title}</h1><div class="text">${p.body.map((x) => x.startsWith('## ') ? `<h2>${esc(x.slice(3))}</h2>` : `<p>${link(x)}</p>`).join('')}</div></article>` }));
-if (arena) save('/play/', layout({ title: 'കളിക്കളം', path: '/play/', active: 'play', description: 'ക്രിക്കറ്റ്, ഓട്ടോ ഓട്ടം, ക്യാപ്ഷൻ മത്സരം: ലീഡർബോർഡ് സഹിതം മലയാളം കളികൾ.', script: '/play.js', body: playPage() }));
+if (arena) save('/play/', layout({ title: 'കളിക്കളം', path: '/play/', active: 'play', description: 'ക്രിക്കറ്റ്, ഓട്ടോ ഓട്ടം, സ്വർണവില, ക്രിക്കറ്റ് പ്രവചനം: ലീഡർബോർഡ് സഹിതം മലയാളം കളികൾ.', script: '/play.js', body: playPage() }));
+if (arena) save('/approve/', layout({ title: 'റിപ്പോർട്ടുകൾ പരിശോധിക്കാം', path: '/approve/', noindex: true, script: '/approve.js', body: approvePage(c.districts) }));
 save('/daily/', layout({ title: 'അറിഞ്ഞിരിക്കാം', path: '/daily/', active: 'daily', description: 'ആരോഗ്യം, പണം, തട്ടിപ്പുകൾ, പ്രവാസി സഹായം, നല്ല വാർത്ത, ഒരു വലിയ വാർത്തയുടെ ലളിതമായ വിശദീകരണം: ദിവസവും പുതിയത്.', body: `<h1 class="ptitle">അറിഞ്ഞിരിക്കാം</h1><p class="rules">${gregorian(now)}. ദിവസവും പുതിയ വിവരങ്ങൾ.</p><div class="helpers all">${KINDS.filter(([id]) => helpful[id]).map(([id]) => help(id, 2)).join('')}</div><p class="note">നൽകിയിരിക്കുന്ന ഉറവിടങ്ങൾ നോക്കി AI സഹായത്തോടെ തയ്യാറാക്കിയത്. നിയമങ്ങളും തുകകളും മാറാം; തീരുമാനമെടുക്കും മുമ്പ് ഉറവിടം നോക്കുക. ആരോഗ്യക്കുറിപ്പുകൾ ഡോക്ടറുടെ ഉപദേശത്തിന് പകരമല്ല. <a href="/about/">കൂടുതൽ അറിയാം</a></p>` }));
 save('/search/', layout({ title: 'തിരയുക', path: '/search/', noindex: true, body: '<h1 class="ptitle">തിരയുക</h1><p id="found" role="status">മുകളിലെ കള്ളിയിൽ ഒരു വാക്ക് എഴുതൂ.</p><div id="results" class="list"></div>' }));
 save('/404.html', layout({ title: 'പേജ് കണ്ടെത്താനായില്ല', path: '/404.html', noindex: true, body: `<h1 class="ptitle">പേജ് കണ്ടെത്താനായില്ല</h1><p>ലിങ്ക് മാറിയിരിക്കാം. <a href="/">പുതിയ വാർത്തകൾ കാണാം</a>.</p>` }));
