@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { forbidden, quoted, same, verdict, verify } from '../scripts/lib/guard.mjs';
+import { forbidden, quoted, same, verdict, verify, soon } from '../scripts/lib/guard.mjs';
 import { checkedPhoto } from '../scripts/lib/photos.mjs';
 import { readJson, ROOT } from '../scripts/lib/store.mjs';
 
@@ -47,4 +47,10 @@ test('photos come from the checked list and fit the title', () => {
   assert.equal(at('യോഗം ചേർന്നു', { summary: 'ട്രംപ് പങ്കെടുത്തു' }), undefined);
   assert.equal(at('വെടിവെപ്പിൽ ഏഴ് പേർ കൊല്ലപ്പെട്ടു'), undefined);
   for (const p of photos) assert.ok(existsSync(join(ROOT, 'static', p.src)) && p.license && p.page && (p.district || p.words.length), p.title);
+});
+
+test('soon needs a source that says so', () => {
+  assert.equal(soon('സഖ്യം ഉടൻ പ്രഖ്യാപിക്കും', 'Alliance on track: Akhilesh'), true);
+  assert.equal(soon('സഖ്യം ഉടന്‍ പ്രഖ്യാപിക്കും', 'Alliance soon'), false);
+  assert.equal(soon('സഖ്യം ശരിയായ ദിശയിൽ', 'Alliance on track'), false);
 });

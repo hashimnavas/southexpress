@@ -37,5 +37,6 @@
     { "id": "wayanad", "name": "വയനാട്" },
     { "id": "kannur", "name": "കണ്ണൂർ" },
     { "id": "kasaragod", "name": "കാസർകോട്" }
-  ]
+  ],
+  "removed": ["20261229-6ee8f85c"]
 }
