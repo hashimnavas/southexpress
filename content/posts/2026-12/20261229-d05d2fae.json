@@ -1,0 +1,36 @@
+{
+ "id": "d05d2faeb5",
+ "slug": "20261229-d05d2fae",
+ "ai": true,
+ "brief": true,
+ "title": "യുഎസ് ആക്രമണം ക്യൂബയെ വെനസ്വേല പോലെ മാറ്റില്ലെന്ന് റിപ്പോർട്ട്",
+ "summary": "അമേരിക്ക ക്യൂബയിൽ നടത്തിയ ആക്രമണം വെനസ്വേലയിലെ സംഭവവികാസങ്ങൾ പോലെ ആയിരിക്കില്ലെന്ന് വിദഗ്ധരുടെ വിലയിരുത്തൽ.",
+ "body": [
+  "അമേരിക്ക ക്യൂബയിൽ നടത്തിയ ആക്രമണം വെനസ്വേലയിലെ സംഭവവികാസങ്ങൾ പോലെ ആയിരിക്കില്ലെന്ന് വിദഗ്ധരുടെ വിലയിരുത്തൽ."
+ ],
+ "section": "world",
+ "importance": 3,
+ "date": "2026-12-29T22:48:59.167Z",
+ "links": [
+  {
+   "name": "bbc.co.uk",
+   "url": "https://www.bbc.co.uk/news/articles/c6p99y8k31xgo",
+   "title": "Why US strike on Cuba won't play out like its attack on Venezuela"
+  },
+  {
+   "name": "bbc.com",
+   "url": "https://www.bbc.com/news/articles/c6p99y8k31xgo",
+   "title": "Why US strike on Cuba won't play out like its attack on Venezuela"
+  }
+ ],
+ "photo": {
+  "src": "/photos/12f39e31f17c.jpg",
+  "w": 960,
+  "h": 540,
+  "title": "Early Morning in Havana Harbour.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Early_Morning_in_Havana_Harbour.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "CosmicKanan"
+ }
+}
