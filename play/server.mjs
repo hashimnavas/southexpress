@@ -43,8 +43,8 @@ const reply = (body, status = 200, headers = {}) => Response.json(body, { status
 const cookies = (q) => Object.fromEntries((q.headers.get('cookie') || '').split(/;\s*/).filter(Boolean).map((c) => { const i = c.indexOf('='); return [c.slice(0, i), c.slice(i + 1)]; }));
 const cookie = (name, value, age) => `__Host-${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.floor(age / 1000)}`;
 
-// The best game of the day counts, up to 50 points: 100 runs, or 1000 on the road.
-export const ARCADE = { cricket: { replay: cricketReplay, points: (n) => Math.min(50, Math.floor(n / 2)) }, auto: { replay: autoReplay, points: (n) => Math.min(50, Math.floor(n / 20)) } };
+// The best game of the day counts, up to 50 points: 100 runs, or 2000 on the road.
+export const ARCADE = { cricket: { replay: cricketReplay, points: (n) => Math.min(50, Math.floor(n / 2)) }, auto: { replay: autoReplay, points: (n) => Math.min(50, Math.floor(n / 40)) } };
 const seedOf = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 2;
 
 export async function play(request, env, { clientId, facts = {}, districts = [], now = Date.now(), get = fetch, later = () => {} }) {

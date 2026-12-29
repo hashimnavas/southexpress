@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryDb } from '../scripts/lib/memory-db.mjs';
 import { istDay, weekStart } from '../play/day.mjs';
-import { autoNew, autoReplay, autoStep, ballOf, cricketReplay } from '../static/arcade/rules.js';
+import { autoNew, autoReplay, autoStep, ballOf, cricketReplay, gapAt, gearOf, gone } from '../static/arcade/rules.js';
 import { goldDay } from '../play/predict.mjs';
 import { checkReport } from '../play/report.mjs';
 import { market as readMarket } from '../scripts/lib/market.mjs';
@@ -33,7 +33,7 @@ function browser(DB, clock = { now: T }) {
   return { go, say, claims, login, jar, clock };
 }
 // Cricket: `n` sixes, then bowled. The road: always the nearest open lane, until `rows` rows are done.
-const sixes = (seed, n) => { const m = Array(n).fill(0); let i = n; while (ballOf(seed, i).wide) { m.push(null); i++; } return [...m, null]; };
+const sixes = (seed, n) => { const m = Array(n).fill(0); let i = n; while (ballOf(seed, i).safe) { m.push(null); i++; } return [...m, null]; };
 // Three points for every six.
 const bat = async (b, n) => { const { seed } = await b.say('cricket', {}); b.clock.now += 9e4; return b.say('cricket', { seed, moves: sixes(seed, n) }); };
 function drive(seed, rows) {
@@ -53,7 +53,7 @@ test('days and weeks follow India', () => {
 });
 test('the road always has a way through, and a replay gives the same score', () => {
   for (let seed = 1; seed < 25; seed++) {
-    const g = drive(seed, 90), r = autoReplay(seed, g.moves);
+    const g = drive(seed, 100), r = autoReplay(seed, g.moves);
     assert.ok(g.score >= 900, `seed ${seed}`); assert.deepEqual(r, { score: g.score, steps: g.t });
   }
   for (const bad of [null, [1.5], [-1], [8, 8], ['a'], [9e9]]) assert.equal(autoReplay(3, bad), null);
@@ -61,6 +61,18 @@ test('the road always has a way through, and a replay gives the same score', () 
 test('a cricket game ends with its first wicket', () => {
   assert.equal(cricketReplay(5, sixes(5, 7)).score, 42);
   for (const bad of [[], [0, 0], [null, null, 0], [500], ['0'], 'x']) assert.equal(cricketReplay(5, bad), null);
+});
+test('five overs: every ball is different, each bowler bowls once, and thirty sixes end the innings', () => {
+  for (let seed = 1; seed < 40; seed++) {
+    const all = Array.from({ length: 30 }, (_, i) => ballOf(seed, i));
+    assert.equal(new Set(all.map((b) => b.name)).size, 30); assert.deepEqual([...new Set(all.map((b) => b.by.id))].sort(), ['fast', 'left', 'leg', 'medium', 'off']);
+  }
+  assert.equal(cricketReplay(5, Array(30).fill(0)).score, 180); assert.equal(cricketReplay(5, Array(31).fill(0)), null); assert.equal(cricketReplay(5, Array(29).fill(0)), null);
+});
+test('the road gets harder after a minute, gear by gear', () => {
+  assert.deepEqual([0, 1200, 2400, 3599, 3600, 4500, 99999].map(gearOf), [1, 2, 3, 3, 4, 5, 9]);
+  for (let t = 0; t < 12000; t += 60) { assert.ok(gapAt(t + 60) <= gapAt(t)); assert.ok(gone(t + 60) > gone(t)); }
+  assert.ok(gapAt(3600) >= 44 && gapAt(9600) <= 10);
 });
 test('nicknames are short, readable and decent', () => {
   for (const n of ['രമ', 'Kochi Boy', 'സച്ചിൻ 10', 'Dubai_7']) assert.equal(checkName(n).nick, n);
@@ -96,7 +108,7 @@ test('the games are played again on the server, and the best one counts', async 
   const two = await b.say('cricket', { seed: one.seed, moves: sixes(one.seed, 1) });
   assert.deepEqual([two.score, two.best, two.points, two.more], [6, 42, 21, false]);
   const road = await b.say('auto', {}), g = drive(road.seed, 90); clock.now += 3e5;
-  assert.equal((await b.say('auto', { seed: road.seed, moves: g.moves })).points, Math.min(50, Math.floor(g.score / 20)));
+  assert.equal((await b.say('auto', { seed: road.seed, moves: g.moves })).points, Math.min(50, Math.floor(g.score / 40)));
   const me = await b.say('me'); assert.equal(me.points.all, me.games.cricket + me.games.auto); assert.equal(me.games.cricket, 21);
 });
 test('points roll over days and weeks', async () => {
