@@ -1,0 +1,26 @@
+{
+ "id": "7a63ce5823",
+ "slug": "20261229-7a63ce58",
+ "ai": true,
+ "brief": true,
+ "title": "സൈബർ ആക്രമണത്തിൽ ജെമിനി കോഡ് ചോർന്നതായി ഗൂഗിൾ",
+ "summary": "സൈബർ ആക്രമണത്തിലൂടെ ജീവനക്കാരുടെ വിവരങ്ങൾ ഉപയോഗിച്ച് രണ്ട് ജെമിനി എഐ മോഡലുകളുടെ കോഡുകൾ ഹാക്കർമാർ ചോർത്തിയതായി ഗൂഗിൾ സ്ഥിരീകരിച്ചു. ഉപഭോക്താക്കളുടെ വിവരങ്ങൾ സുരക്ഷിതമാണ്.",
+ "body": [
+  "സൈബർ ആക്രമണത്തിലൂടെ ജീവനക്കാരുടെ വിവരങ്ങൾ ഉപയോഗിച്ച് രണ്ട് ജെമിനി എഐ മോഡലുകളുടെ കോഡുകൾ ഹാക്കർമാർ ചോർത്തിയതായി ഗൂഗിൾ സ്ഥിരീകരിച്ചു. ഉപഭോക്താക്കളുടെ വിവരങ്ങൾ സുരക്ഷിതമാണ്."
+ ],
+ "section": "world",
+ "importance": 3,
+ "date": "2026-12-29T19:18:31.299Z",
+ "links": [
+  {
+   "name": "gulfnews.com",
+   "url": "https://gulfnews.com/technology/google-confirms-theft-of-code-from-two-gemini-ai-models-in-cyberattack-no-customer-data-accessed-1.500799772",
+   "title": "Google confirms theft of code from two Gemini AI models in cyberattack; no customer data accessed"
+  },
+  {
+   "name": "thenationalnews.com",
+   "url": "https://www.thenationalnews.com/future/technology/2026/12/29/google-hack-gemini-4-hydrogen-carbon-exfiltration/",
+   "title": "Google says hacker exploited employee credentials to 'obtain copies of code'"
+  }
+ ]
+}

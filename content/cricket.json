@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T17:35:22.089Z",
+ "at": "2026-12-29T19:20:02.007Z",
  "last": {
   "type": "T20I",
   "no": 3,
@@ -48,33 +48,6 @@
   }
  },
  "next": [
-  {
-   "type": "T20I",
-   "no": 2,
-   "women": true,
-   "teams": [
-    {
-     "code": "SA",
-     "inns": [],
-     "bat": ""
-    },
-    {
-     "code": "IND",
-     "inns": [],
-     "bat": ""
-    }
-   ],
-   "result": "",
-   "day": "2026-12-29",
-   "endDay": "2026-12-29",
-   "at": null,
-   "ends": null,
-   "venue": "Potchefstroom",
-   "best": "",
-   "bestPage": "",
-   "card": "https://www.cricinfo.com/ci/engine/match/1548869.html",
-   "source": "https://en.wikipedia.org/wiki/India_women's_cricket_team_in_South_Africa_in_2026%E2%80%9327"
-  },
   {
    "type": "T20I",
    "no": 3,
@@ -128,9 +101,52 @@
    "bestPage": "",
    "card": "https://www.cricinfo.com/series/zimbabwe-in-india-2026-27-1529223/india-vs-zimbabwe-1st-odi-1529241/live-cricket-score",
    "source": "https://en.wikipedia.org/wiki/Zimbabwean_cricket_team_in_India_in_2026%E2%80%9327"
+  },
+  {
+   "type": "ODI",
+   "no": 2,
+   "women": false,
+   "teams": [
+    {
+     "code": "IND",
+     "inns": [],
+     "bat": ""
+    },
+    {
+     "code": "ZIM",
+     "inns": [],
+     "bat": ""
+    }
+   ],
+   "result": "",
+   "day": "2027-01-06",
+   "endDay": "2027-01-06",
+   "at": "2027-01-06T08:30:00.000Z",
+   "ends": "2027-01-06T18:00:00.000Z",
+   "venue": "Hyderabad",
+   "best": "",
+   "bestPage": "",
+   "card": "https://www.cricinfo.com/series/zimbabwe-in-india-2026-27-1529223/india-vs-zimbabwe-2nd-odi-1529242/live-cricket-score",
+   "source": "https://en.wikipedia.org/wiki/Zimbabwean_cricket_team_in_India_in_2026%E2%80%9327"
   }
  ],
  "results": [
+  {
+   "type": "T20I",
+   "no": 2,
+   "women": true,
+   "day": "2026-12-29",
+   "source": "https://en.wikipedia.org/wiki/India_women's_cricket_team_in_South_Africa_in_2026%E2%80%9327",
+   "teams": [
+    {
+     "code": "SA"
+    },
+    {
+     "code": "IND"
+    }
+   ],
+   "winner": null
+  },
   {
    "type": "T20I",
    "no": 3,
@@ -239,22 +255,6 @@
     },
     {
      "code": "IND"
-    }
-   ],
-   "winner": "IND"
-  },
-  {
-   "type": "ODI",
-   "no": 1,
-   "women": true,
-   "day": "2026-12-16",
-   "source": "https://en.wikipedia.org/wiki/India_women's_cricket_team_in_South_Africa_in_2026%E2%80%9327",
-   "teams": [
-    {
-     "code": "IND"
-    },
-    {
-     "code": "SA"
     }
    ],
    "winner": "IND"
