@@ -48,6 +48,10 @@ const picture = (p) => {
 };
 
 // Cloudflare's free plan holds 20,000 files. When the space is full the oldest stories leave the site; hand-written ones always stay.
+// Browsers keep styles and scripts for hours. New ones get a new address, so that nobody sees an old one with a new page.
+const code = readdirSync(OUT, { recursive: true }).filter((f) => /\.(css|js)$/.test(f)).sort();
+const codeVersion = createHash('sha1').update(code.map((f) => readFileSync(join(OUT, f))).join('')).digest('hex').slice(0, 8);
+if (!preview) for (const f of code) if (f.endsWith('.js')) writeFileSync(join(OUT, f), readFileSync(join(OUT, f), 'utf8').replace(/((?:from |import\()['`]\.{1,2}\/[^'`]+\.js)(?=['`])/g, `$1?v=${codeVersion}`));
 const count = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).length;
 const fixed = count(OUT) + c.sections.length * 40 + c.districts.length * 40 + pages.length + 50;
 posts = preview ? posts.slice(0, 36) : keepWithin(posts, (c.maxFiles || 19000) - fixed, (p) => picture(p)?.src);
@@ -106,6 +110,7 @@ function save(path, html) {
     const up = '../'.repeat(path.split('/').length - 2) || './';
     html = html.replace(/ (href|src|action|srcset|poster)="\/(?!\/)([^"]*)"/g, (m, a, p) => ` ${a}="${up}${p.replace(/(^|\/)$/, '$1index.html')}"`).replace(/ crossorigin/g, '').replace('<html ', `<html data-root="${up}" `);
   }
+  if (!preview && file.endsWith('.html')) html = html.replace(/ (href|src)="(\/[\w/-]+\.(?:css|js))"/g, ` $1="$2?v=${codeVersion}"`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, wholeVowels(html));
 }

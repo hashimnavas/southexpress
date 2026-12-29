@@ -99,5 +99,8 @@ Once a week the first visitor's request copies the tables into a second D1 datab
 - News photos: Wikimedia Commons, free licences only. Each one keeps its photographer and licence beside it and is labelled as a file photo. Real events are never pictured with generated images.
 - Fonts: Anek and Noto Serif Malayalam (OFL).
 
+## Styles and scripts
+Browsers keep these files for hours, so the build adds `?v=` and a code to their addresses; the code changes when any of them changes.
+
 ## Addresses
 The site lives at southexpressnews.com; www and new.southexpressnews.com open it too, and every page names the main address as its own. `"testing": true` in `config.json` keeps a copy of the site out of search engines.
