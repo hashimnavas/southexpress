@@ -35,7 +35,10 @@ jobs:
     outputs:
       go: ${{ steps.age.outputs.go }}
     steps:
+      # The newest main: a run that waited in the queue would otherwise start from old news and fail to save.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - id: age
         run: |
           go=yes
@@ -53,6 +56,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
