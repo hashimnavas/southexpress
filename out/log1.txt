@@ -1,0 +1,8 @@
+
+> daily
+> node scripts/daily.mjs
+
+  gemini-3.8-flash: Gemini HTTP 503, trying the next model
+  gemini-3.6-flash: Gemini HTTP 503, trying the next model
+  gemini-3.5-flash: Gemini HTTP 503, trying the next model
+daily: explainer ready, good news ready, 5 requests
