@@ -23,7 +23,7 @@ export const lineAd = (s) => (s ? `<p class="ad">${link(s, '', `<small>പരസ
 
 export function adsPage(c) {
   const number = String(c.adsWhatsapp || '').replace(/\D/g, ''), hello = encodeURIComponent('സൗത്ത് എക്സ്പ്രസ്സിൽ പരസ്യം നൽകാൻ താൽപര്യമുണ്ട്.');
-  const shot = (id, w, h, name, text) => `<figure class="shot-${id}"><div><img src="/ads/${id}.webp" alt="" width="${w}" height="${h}" decoding="async">${id === 'tea' ? '<span class="cup" data-name></span>' : ''}<span class="on-${id}"><small>പരസ്യം</small><b data-name></b></span></div><figcaption><b>${name}</b>${text}</figcaption></figure>`;
+  const shot = (id, w, h, name, text) => `<figure class="shot-${id}"><div><img src="/ads/${id}.webp" alt="" width="${w}" height="${h}" decoding="async">${id === 'tea' ? '<canvas class="cup" width="1440" height="1080" aria-hidden="true"></canvas>' : ''}<span class="on-${id}"><small>പരസ്യം</small><b data-name></b></span></div><figcaption><b>${name}</b>${text}</figcaption></figure>`;
   return `<article class="adpage"><h1 class="ptitle">പരസ്യങ്ങൾ നൽകാൻ</h1><p class="lead-in">വായനക്കാർ കാണുന്ന മൂന്നിടത്ത് നിങ്ങളുടെ സ്ഥാപനത്തിന്റെ പേര്. ഓരോ സ്ഥലത്തും ഒരു സമയം ഒരു പരസ്യം മാത്രം.</p>
 <form class="try" hidden><label for="shop">സ്ഥാപനത്തിന്റെ പേര് എഴുതി നോക്കൂ</label><input id="shop" maxlength="24" autocomplete="off" placeholder="നിങ്ങളുടെ കട"><small>മാതൃക മാത്രം. എഴുതുന്നത് എവിടേക്കും അയക്കില്ല.</small></form>
 <div class="shots">${shot('tea', 720, 540, 'ചായഗ്ലാസ്', 'ഒന്നാം പേജ് തുറക്കുമ്പോൾ ആദ്യം കാണുന്ന ഗ്ലാസിലും അടുത്തുള്ള കാർഡിലും.')}${shot('cricket', 720, 540, 'ക്രിക്കറ്റ് ബൗണ്ടറി', 'കളിയിലെ ബൗണ്ടറി ബോർഡുകളിലും കളിക്കു താഴെയും.')}${shot('gold', 720, 540, 'സ്വർണവില', 'ഒന്നാം പേജിലെ സ്വർണം, വെള്ളി വിലയ്ക്കൊപ്പം.')}</div>

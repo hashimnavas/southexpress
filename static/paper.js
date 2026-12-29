@@ -132,7 +132,6 @@ o=vec4(vec3(1.,.97,.92)*d,1.-(1.-sh)*(1.-d));}`;
 const FS_SOFT = `#version 300 es
 precision mediump float;in vec2 sc;uniform sampler2D air;out vec4 o;void main(){o=texture(air,sc);}`;
 
-const GLASS = { foot: 0.026, rim: 0.033, tall: 0.085, low: 0.03, high: 0.074 };
 function engine(canvas, cams, pages, tall) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'low-power' });
   if (!gl) return null;
@@ -157,9 +156,9 @@ function engine(canvas, cams, pages, tall) {
   return {
     size,
     // A strip bent round the front of the glass. The glass stands still until the hand has it, and the band is gone by then.
-    wrap(ink) {
-      const E = prog(VS_BAND, FS_BAND), v = [], t = [], S = 24, [x, y, z] = cams[0].t, m = cams[0].m, to = (Math.atan2(m[7] - y, m[3] - x) - Math.PI / 2) / 2;
-      for (let i = 0; i <= S; i++) for (const up of [0, 1]) { const a = to + (i / S - 0.5) * 2.5, h = GLASS.low + (GLASS.high - GLASS.low) * up, r = GLASS.foot + (GLASS.rim - GLASS.foot) * h / GLASS.tall; v.push(x + Math.cos(a) * r, y + Math.sin(a) * r, z + h); t.push(i / S, 1 - up); }
+    wrap(ink, onBand) {
+      const E = prog(VS_BAND, FS_BAND), v = [], t = [], S = 32;
+      for (let i = 0; i <= S; i++) for (const up of [0, 1]) { v.push(...onBand(cams[0], i / S, up)); t.push(i / S, 1 - up); }
       const o = gl.createVertexArray(); gl.bindVertexArray(o); for (const [i, d, n] of [[0, v, 3], [1, t, 2]]) { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); }
       gl.activeTexture(gl.TEXTURE1); wrap = { ...E, o, n: v.length / 3, ink: tex(ink, true) };
     },
@@ -199,13 +198,6 @@ const VS_BAND = `#version 300 es
 in vec3 v;in vec2 t;uniform mat4 cam;uniform vec4 fit;uniform vec2 lens;out vec2 uv;void main(){vec4 q=cam*vec4(v,1);vec2 n=lens*q.xy/-q.z;uv=t;float d=-q.z;gl_Position=vec4((n+fit.zw)*fit.xy*d,0.,d);}`;
 const FS_BAND = `#version 300 es
 precision mediump float;in vec2 uv;uniform sampler2D ink;uniform float show;out vec4 o;void main(){float e=abs(uv.x*2.-1.);vec3 c=texture(ink,uv).rgb*(1.-.42*e*e)*mix(.86,1.,smoothstep(0.,.5,uv.x));float a=show*smoothstep(1.,.96,e);o=vec4(c*a,a);}`;
-async function band(name) {
-  await Promise.allSettled([document.fonts.load(head(90), 'കേരളം'), document.fonts.load(head(90), 'News 1')]);
-  const c = document.createElement('canvas'); c.width = 512; c.height = 200; const g = c.getContext('2d');
-  g.fillStyle = '#fff6e2'; g.fillRect(0, 0, 512, 200); g.fillStyle = RED; g.fillRect(0, 8, 512, 7); g.fillRect(0, 185, 512, 7);
-  let s = 104, l; do { s -= 4; g.font = head(s); l = lines(g, name, 400, 2); } while (s > 34 && (l.length * s * 1.15 > 160 || l.some((x) => g.measureText(x).width > 400 || x.endsWith('…'))));
-  g.textAlign = 'center'; l.forEach((x, i) => g.fillText(x, 256, 100 + (i - (l.length - 1) / 2) * s * 1.1 + s * 0.3)); return c;
-}
 
 // ---------- birds, and the rustle of the page
 const sound = (() => {
@@ -278,7 +270,7 @@ async function begin() {
   // The sponsor, if there is one: a band on the glass and a card on the table, until the hand comes.
   const tag = stage.querySelector('.tag'), named = () => 1 - ss((pos - 0.05) / 0.04);
   const put = () => { if (!tag) return; const [x, y] = tall ? e.place(0.05, 0.035) : e.place(-0.05, -0.055); tag.style.left = `${Math.max(12, x)}px`; tag.style.top = `${y}px`; };
-  if (tag) e.wrap(await band(tag.querySelector('b').textContent));
+  if (tag) { const { label, onBand } = await import('./band.js'); e.wrap(await label(tag.querySelector('b').textContent), onBand); }
   e.size(); put(); e.load(want, still); at = want; e.draw(calm ? 7 : 0, { steam: heat, shade: 1, name: named() }); stage.classList.add('live');
   addEventListener('resize', () => { e.size(); put(); });
   new IntersectionObserver(([x]) => { const was = run; run = x.isIntersecting; if (run && !was) requestAnimationFrame(tick); }).observe(stage.querySelector('.pin'));

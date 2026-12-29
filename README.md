@@ -80,7 +80,7 @@ Six boxes on `/daily/`, three of them on the front page in turn (`scripts/lib/da
 ## Sponsors and "Advertise with us"
 - One sponsor at a time in each of three places: `tea` (a band on the glass and a card beside it), `cricket` (the boundary boards and a line under the game), `gold` (a line in the gold box). Each one is labelled "പരസ്യം" and comes and goes by itself on its days (India time).
 - To add one, edit `content/sponsors.json`: `{ "tea": { "name": "Shop", "url": "https://shop.example/", "from": "2027-01-01", "to": "2027-01-31" }, "cricket": null, "gold": null }`. The name has up to 24 letters. A faulty entry is left out and named in the build log.
-- `/advertise/` is written in `scripts/lib/ads.mjs`. `adsWhatsapp` in `config.json` (number with country code) adds a WhatsApp button; empty means email only. The three pictures in `static/ads/` are taken from the real places without a name.
+- `/advertise/` is written in `scripts/lib/ads.mjs`. `adsWhatsapp` in `config.json` (number with country code) adds a WhatsApp button; empty means email only. `static/band.js` prints and bends the name on the glass, there and on the front page. The three pictures in `static/ads/` are taken from the real places without a name.
 - Visitors: `static/site.js` counts each browser once a day, and `play/server.mjs` ("visitors") adds it up in the table `visits`. Robots are left out, one address counts at most 20 times a day, and counting stops at 20,000 a day to keep the free database for the games. The page shows numbers only after seven full days. `/api/play/visitors` shows the same.
 
 ## Protection
