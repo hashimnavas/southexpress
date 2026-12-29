@@ -1414,5 +1414,89 @@
    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
    "credit": "Dan Lundberg"
   }
+ ],
+ "dhaka": [
+  {
+   "title": "Dhaka 14th March (32624769393).jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Dhaka_14th_March_%2832624769393%29.jpg/960px-Dhaka_14th_March_%2832624769393%29.jpg",
+   "w": 960,
+   "h": 599,
+   "page": "https://commons.wikimedia.org/wiki/File:Dhaka_14th_March_(32624769393).jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "credit": "ASaber91"
+  },
+  {
+   "title": "Evening View of Dhaka City.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Evening_View_of_Dhaka_City.jpg/960px-Evening_View_of_Dhaka_City.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Evening_View_of_Dhaka_City.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "S.M.M.Musabbir Uddin"
+  },
+  {
+   "title": "Sunrise from Dhaka City.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Sunrise_from_Dhaka_City.jpg/960px-Sunrise_from_Dhaka_City.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Sunrise_from_Dhaka_City.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "S.M.M.Musabbir Uddin"
+  },
+  {
+   "title": "Dhaka night view photo.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Dhaka_night_view_photo.jpg/960px-Dhaka_night_view_photo.jpg",
+   "w": 960,
+   "h": 720,
+   "page": "https://commons.wikimedia.org/wiki/File:Dhaka_night_view_photo.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Asm Dip"
+  }
+ ],
+ "fog": [
+  {
+   "title": "Trees in fog on the northern side of Loch Tay, Scottish Highlands, Scotland.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Trees_in_fog_on_the_northern_side_of_Loch_Tay%2C_Scottish_Highlands%2C_Scotland.jpg/960px-Trees_in_fog_on_the_northern_side_of_Loch_Tay%2C_Scottish_Highlands%2C_Scotland.jpg",
+   "w": 960,
+   "h": 439,
+   "page": "https://commons.wikimedia.org/wiki/File:Trees_in_fog_on_the_northern_side_of_Loch_Tay,_Scottish_Highlands,_Scotland.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Michal Klajban"
+  },
+  {
+   "title": "Fog rolling over Arched Rock.jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Fog_rolling_over_Arched_Rock.jpg/960px-Fog_rolling_over_Arched_Rock.jpg",
+   "w": 960,
+   "h": 614,
+   "page": "https://commons.wikimedia.org/wiki/File:Fog_rolling_over_Arched_Rock.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "credit": "Frank Schulenburg"
+  },
+  {
+   "title": "Old Crissy Field Coast Guard Station in the fog (December 2015).jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Old_Crissy_Field_Coast_Guard_Station_in_the_fog_%28December_2015%29.jpg/960px-Old_Crissy_Field_Coast_Guard_Station_in_the_fog_%28December_2015%29.jpg",
+   "w": 960,
+   "h": 640,
+   "page": "https://commons.wikimedia.org/wiki/File:Old_Crissy_Field_Coast_Guard_Station_in_the_fog_(December_2015).jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Frank Schulenburg"
+  },
+  {
+   "title": "Ship in the SF Bay fog (40406).jpg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Ship_in_the_SF_Bay_fog_%2840406%29.jpg/960px-Ship_in_the_SF_Bay_fog_%2840406%29.jpg",
+   "w": 960,
+   "h": 626,
+   "page": "https://commons.wikimedia.org/wiki/File:Ship_in_the_SF_Bay_fog_(40406).jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit": "Rhododendrites"
+  }
  ]
 }
