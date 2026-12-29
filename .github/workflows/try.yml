@@ -1,0 +1,28 @@
+name: Try the daily boxes
+on:
+  push:
+    branches: [try-daily]
+permissions:
+  contents: write
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SITE_UA: SouthExpressBot/1.0 (+https://southexpressnews.com)
+        run: |
+          mkdir -p out
+          npm run daily 2>&1 | tee out/log1.txt
+          cp content/daily.json out/one.json || true
+          node -e 'const f="content/daily.json",fs=require("fs");const d=JSON.parse(fs.readFileSync(f));d.day="2026-12-01";fs.writeFileSync(f,JSON.stringify(d))' || true
+          npm run daily 2>&1 | tee out/log2.txt
+          cp content/daily.json out/two.json || true
+          git config user.name "South Express bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f out && git commit -m "Trial result [skip ci]" && git push
