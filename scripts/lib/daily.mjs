@@ -79,7 +79,7 @@ export async function wikipedia(title, get) {
 }
 
 // Makes what is still missing for the day. What already worked is kept, so a busy model costs only a later try.
-export async function makeDaily({ day, old, posts, request, get, log = console.log }) {
+export async function makeDaily({ day, old, posts, request, get, save = () => {}, log = console.log }) {
   const out = old?.day === day ? { ...old } : { day, next: old?.next || 0 };
   if (out.why && out.good) return out;
   const usedNews = new Set([old?.why?.path, old?.good?.path, ...(old?.past || [])].filter(Boolean));
@@ -99,6 +99,7 @@ export async function makeDaily({ day, old, posts, request, get, log = console.l
     const { answer, rejected } = await request({ rules: WHY_RULES, shape: whyShape, think: 'low', prompt: `<news>\n${news.title}\n${news.summary}\n${(news.links || []).map((l) => l.title).join('\n')}\n</news>\n\n<background title="${page.title}">\n${page.text}\n</background>` }, (a) => checkWhy(a, source));
     if (rejected) { log(`  explainer rejected: ${rejected}`); continue; }
     out.why = { title: tidy(answer.title), points: answer.points.map((p) => ({ q: tidy(p.q), a: tidy(p.a) })), path: news.path, wiki: { title: page.title, url: page.url } };
+    save(out);
     break;
   }
   if (!out.good && good && good.path !== out.why?.path) out.good = { title: good.title, text: good.summary, path: good.path };

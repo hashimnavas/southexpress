@@ -50,7 +50,7 @@ jobs:
     needs: due
     if: ${{ needs.due.outputs.go == 'yes' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,6 +66,7 @@ jobs:
       - name: Write the daily explainer and good news
         if: ${{ github.event_name != 'push' }}
         continue-on-error: true
+        timeout-minutes: 9
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: npm run daily

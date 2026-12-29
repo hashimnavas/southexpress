@@ -15,10 +15,16 @@ else {
   const get = async (url) => { const r = await fetch(url, { headers: { 'user-agent': process.env.SITE_UA || 'SouthExpressBot/1.0' }, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); };
   const posts = loadFolder(join(ROOT, 'content/posts')).filter((p) => Date.now() - Date.parse(p.date) < 2 * 864e5).map((p) => ({ ...p, path: `/news/${p.slug}/` })).sort((a, b) => b.importance - a.importance || b.date.localeCompare(a.date));
   const writer = createWriter({ key, models: await withNewModels(settings.models, key), config: loadConfig(), wait });
+  // A slow model must not hold up the news: no new request after five minutes, and the workflow ends this step after nine.
+  const stopAt = Date.now() + 3e5;
   // A box that worked is saved even when the model stops before the other one.
   let quota = null;
-  const request = async (...a) => { if (quota) return { rejected: 'the model is busy' }; try { return await writer.request(...a); } catch (e) { quota = e; return { rejected: e.message }; } };
-  const made = await makeDaily({ day, old, posts, request, get });
+  const request = async (...a) => {
+    if (!quota && Date.now() > stopAt) quota = new Error('out of time');
+    if (quota) return { rejected: quota.message };
+    try { return await writer.request(...a); } catch (e) { quota = e; return { rejected: e.message || 'the model is busy' }; }
+  };
+  const made = await makeDaily({ day, old, posts, request, get, save: (v) => writeJson(file, v) });
   writeJson(file, made);
   console.log(`daily: explainer ${made.why ? 'ready' : 'missing'}, good news ${made.good ? 'ready' : 'missing'}, ${asked} requests${quota ? `, stopped: ${quota.message}` : ''}`);
 }
