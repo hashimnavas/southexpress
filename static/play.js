@@ -46,9 +46,12 @@ function show() {
 async function know() {
   const r = await api('me');
   if (r.error) { you.replaceChildren(make('p', '', sorry(r.error))); return false; }
-  me = r; show(); pts('cricket', me.games.cricket); pts('auto', me.games.auto); const g = Object.entries(me.games).filter(([k]) => k.startsWith('guess:')); pts('guess', g.length ? g.reduce((n, [, v]) => n + v, 0) : undefined);
+  me = r; show(); dress(); pts('cricket', me.games.cricket); pts('auto', me.games.auto); const g = Object.entries(me.games).filter(([k]) => k.startsWith('guess:')); pts('guess', g.length ? g.reduce((n, [, v]) => n + v, 0) : undefined);
   return true;
 }
+// The batter wears the reader's nickname.
+const stages = {};
+const dress = () => { const p = stages.cricket; if (p) { p.game.wear(me.nick); p.set(p.state()); } };
 const after = async () => { await know(); ranks(); };
 
 // The two games. They can be played even when the server cannot be reached; only the points are missing then.
@@ -57,7 +60,7 @@ const [{ stage }, { sound }, ...games] = await Promise.all(['stage', 'kit', 'cri
 for (const { default: game } of games) {
   let next = null, real = false; // next: the promise of the seed for the following game
   const ask = (body) => api(game.id, body);
-  stage($(`#${game.id} .ground`), game, {
+  stages[game.id] = stage($(`#${game.id} .ground`), game, {
     seed: async () => {
       let r = await next; next = null;
       if (!r?.seed) r = await ask({});

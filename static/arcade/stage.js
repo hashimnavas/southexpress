@@ -60,7 +60,7 @@ addEventListener('keydown', (e) => {
   if (!active || e.ctrlKey || e.metaKey || e.altKey) return;
   if (!e.repeat && (e.key === 'p' || e.key === 'P')) { e.preventDefault(); active.pause(); return; }
   if (!e.repeat && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); active.wide(); return; }
-  const d = { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1, ' ': 1, Enter: 1, ArrowUp: 1 }[e.key]; if (!d) return;
+  const d = { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1, ' ': 0, Enter: 0, ArrowUp: 0 }[e.key]; if (d === undefined) return;
   e.preventDefault(); if (e.repeat || (active.game.id === 'auto' && !['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(e.key))) return;
   active.act(d);
 });

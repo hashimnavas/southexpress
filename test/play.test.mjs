@@ -203,3 +203,8 @@ test('reports are Malayalam, decent and without phone numbers', () => {
   assert.deepEqual(ok({}), report); assert.ok(!ok({ text: 'NH 66-ൽ 3 ദിവസമായി വെള്ളം കെട്ടിക്കിടക്കുന്നു' }).error);
   for (const more of [{ district: 'x' }, { kind: 'x' }, { place: '' }, { text: 'റോഡ്' }, { text: 'only english words here' }, { text: 'റോഡ് മോശം, വിളിക്കൂ 98470 12345' }, { text: 'ഇവിടെ നോക്കൂ www.x.com' }, { text: '<b>റോഡ് മോശമാണ് ഇവിടെ</b>' }, { text: 'ക'.repeat(201) }, { text: 'റോഡ് നന്നാക്കാത്ത മൈരൻ' }, { text: 5 }]) assert.ok(ok(more).error, JSON.stringify(more));
 });
+test('the shirt number counts the letters of the nickname', async () => {
+  const { readFileSync } = await import('node:fs'), src = readFileSync(new URL('../static/arcade/cricket.js', import.meta.url), 'utf8');
+  const shirt = new Function(`${src.match(/export (function shirt\([\s\S]*?\n})/)[1]} return shirt;`)(); // the file itself needs a browser
+  assert.deepEqual([['Achu UAE', 7], ['Dubai_7', 5], ['രമ', 2], ['ബാബു', 2], ['സച്ചിൻ 10', 3], [null, 6]].map(([n]) => shirt(n).number), [7, 5, 2, 2, 3, 6]);
+});

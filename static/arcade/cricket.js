@@ -3,6 +3,12 @@ import { BALLS, ballOf, EDGE, FOUR, LATE, ONE, REST, shot, SIX, TWO } from './ru
 import { circle, layer, limb, palm, path, sound } from './kit.js';
 const W = 480, H = 640, HOLD = { six: 112, four: 84, out: 92 }, PARTY = 230;
 const SAY = { six: 'സിക്സർ!', four: 'ഫോർ!', edge: 'എഡ്ജ്!', left: 'വിട്ടു', miss: 'ബീറ്റൺ!', bowled: 'ബൗൾഡ്!', caught: 'ക്യാച്ച്!' };
+// The shirt carries the player's nickname, and the number of letters in it.
+export function shirt(nick) {
+  const name = (nick || '').trim() || 'KERALA';
+  return { name, number: [...new Intl.Segmenter('ml', { granularity: 'grapheme' }).segment(name)].filter((g) => /\p{L}/u.test(g.segment)).length };
+}
+let wear = shirt();
 const F = (n, w = 800) => `${w} ${n}px Anek,sans-serif`;
 // Depth 0 is the bowler's hand, 1 the bat. x and h are pixels at the bat.
 const at = (u, x = 0, h = 0) => { const s = 1 / (1 + 2.6 * (1 - Math.min(u, 1.24))); return { s, x: 245 + x * s, y: 245 + 345 * s - h * s }; };
@@ -57,6 +63,8 @@ function bowler(c, by, k, after) {
   circle(c, 0, -196, 20, o.skin); c.fillStyle = o.cap || o.hair || '#17110e'; c.beginPath(); c.arc(0, -200, 21, Math.PI, 0); c.fill(); if (o.cap) c.fillRect(-23, -204, 46, 7); if (o.band) { c.fillStyle = o.band; c.fillRect(-20, -207, 40, 6); }
   if (o.beard) { c.beginPath(); c.arc(0, -192, 19, 0.3, Math.PI - 0.3); c.fill(); } circle(c, -7, -196, 2.4, '#1b1719'); circle(c, 7, -196, 2.4, '#1b1719'); c.restore();
 }
+// Text made small enough for its place.
+function fit(c, text, x, y, px, room) { c.font = F(px); const w = c.measureText(text).width; if (w > room) c.font = F(px * room / w); c.fillText(text, x, y); }
 const POSE = [[-1, 0.420], [0, 0.420], [0.18, -0.700], [0.46, 0.500], [0.7, 2.500], [1, 3.700]];
 function batter(c, k, idle, step) { // k: 0 to 1 through the swing; step: how far across the batter goes to reach the ball
   c.save(); c.translate(step, 0);
@@ -68,7 +76,7 @@ function batter(c, k, idle, step) { // k: 0 to 1 through the swing; step: how fa
   const bat = () => { c.save(); c.translate(172 + lean, 424); c.rotate(-a); limb(c, [[-12, 0], [10, 30], [0, 62]], 21, '#1f5fae'); limb(c, [[14, 4], [22, 34], [2, 64]], 19, '#2a74cc'); circle(c, 0, 68, 14, '#f7f4ea'); circle(c, 2, 82, 13, '#e6e0ce'); c.fillStyle = '#7a1f22'; c.fillRect(-5, 88, 10, 26); c.beginPath(); c.moveTo(-9, 112); c.lineTo(9, 112); c.quadraticCurveTo(18, 118, 18, 130); c.lineTo(17, 206); c.quadraticCurveTo(0, 220, -17, 206); c.lineTo(-18, 130); c.quadraticCurveTo(-18, 118, -9, 112); c.fillStyle = '#e8c68a'; c.fill(); c.fillStyle = '#c99c58'; c.fillRect(8, 122, 7, 84); c.fillStyle = '#a80d23'; c.fillRect(-13, 146, 19, 26); c.restore(); };
   const front = k > 0.55; if (front) bat();
   c.fillStyle = '#1f5fae'; c.beginPath(); c.moveTo(108 + lean, 410); c.quadraticCurveTo(150 + lean, 388, 194 + lean, 410); c.lineTo(188 + lean, 512); c.quadraticCurveTo(150, 526, 112 + lean, 512); c.fill(); c.fillStyle = '#184d90'; c.beginPath(); c.moveTo(108 + lean, 410); c.lineTo(130 + lean, 402); c.lineTo(132 + lean, 518); c.lineTo(112 + lean, 512); c.fill();
-  c.fillStyle = '#ffb02e'; c.font = '800 44px Anek,sans-serif'; c.textAlign = 'center'; c.fillText('7', 156 + lean, 476);
+  c.fillStyle = '#ffb02e'; c.font = F(44); c.textAlign = 'center'; c.fillText(wear.number, 148 + lean, 468); c.fillStyle = '#fff'; const [one, ...more] = wear.name.split(' '); if (more.length && wear.name.length > 9) { fit(c, one, 149 + lean, 489, 18, 70); fit(c, more.join(' '), 149 + lean, 507, 18, 70); } else fit(c, wear.name, 149 + lean, 497, 22, 70);
   if (!front) bat();
   circle(c, 156 + lean, 374, 28, '#17427d'); c.fillStyle = '#0f3160'; c.beginPath(); c.arc(156 + lean, 374, 28, 2, 4.300); c.fill(); c.fillStyle = '#17427d'; c.fillRect(170 + lean, 366, 25, 8); c.strokeStyle = '#c9ccd2'; c.lineWidth = 2.500; for (const y of [380, 388]) { c.beginPath(); c.moveTo(176 + lean, y); c.lineTo(193 + lean, y); c.stroke(); }
   c.restore();
@@ -87,12 +95,12 @@ function coming(b, u) {
 }
 // Fielders: size and place. A hit goes to one of them, or between them.
 const MEN = [[0.2, -700], [0.17, 760], [0.115, -1500], [0.115, 1350], [0.1, 420], [0.1, -560], [0.26, 640]];
-// Where a hit goes: early shots to the left, late ones to the right.
-function going(b, res, off) {
-  const early = off < 0 || (off === 0 && b.side < 0), d = early ? -1 : 1, start = coming(b, 1), from = { x: start.side, h: Math.max(30, start.h) };
+// Where a hit goes: to the side that was tapped. With the space bar, early shots go left and late ones right.
+function going(b, res, off, side) {
+  const d = side || Math.sign(off) || b.side, start = coming(b, 1), from = { x: start.side, h: Math.max(30, start.h) };
   if (res.how === 'six') return { from, s: 0.07, x: d * (1850 + b.luck * 700), h: 900, up: 880, time: 74 };
   if (res.how === 'four') return { from, s: 0.083, x: d * (900 + b.luck * 700), h: 0, up: 0, time: 62, hop: 5 };
-  const man = res.how === 'edge' ? null : early ? (b.luck < 0.5 ? 0 : 5) : b.luck < 0.5 ? 1 : 4;
+  const man = res.how === 'edge' ? null : d < 0 ? (b.luck < 0.5 ? 0 : 2) : b.luck < 0.5 ? 1 : 6;
   if (!man && man !== 0) return { from, s: 0.55, x: d * 420, h: 0, up: 60, time: 40, hop: 2 };
   const [s, x] = MEN[man]; return res.how === 'caught' ? { from, s, x, h: 215, up: 900, time: 58, man } : { from, s, x, h: 0, up: 0, time: 42, hop: 3, man };
 }
@@ -137,7 +145,7 @@ function party(c, s, calm, V) {
   const glove = (x, y) => { circle(c, x, y, 25, '#f7f4ea'); for (let i = 0; i < 4; i++) { c.fillStyle = '#cfc7b2'; c.fillRect(x - 20, y - 15 + i * 8, 40, 2.500); } };
   const bat = (x, y, a) => { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = '#7a1f22'; c.fillRect(-7, -62, 14, 90); c.fillStyle = '#e8c68a'; c.beginPath(); c.roundRect(-25, -238, 50, 182, 12); c.fill(); c.fillStyle = '#c99c58'; c.fillRect(12, -232, 9, 170); c.fillStyle = '#a80d23'; c.fillRect(-18, -170, 28, 50); c.restore(); };
   const helmet = (x, y, a, worn) => { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = '#17427d'; c.beginPath(); c.arc(0, 0, 70, Math.PI * 0.98, Math.PI * 2.02); c.quadraticCurveTo(76, 26, 64, 40); c.lineTo(52, 8); c.lineTo(-52, 8); c.lineTo(-64, 40); c.quadraticCurveTo(-76, 26, -70, 0); c.fill(); c.fillStyle = '#0f3160'; c.beginPath(); c.roundRect(-66, -10, 132, 17, 8); c.fill(); circle(c, 0, -40, 13, '#ffb02e'); if (!worn) { c.strokeStyle = '#c9ccd2'; c.lineWidth = 4; for (const g of [26, 42]) { c.beginPath(); c.moveTo(-58, g - 6); c.quadraticCurveTo(0, g + 14, 58, g - 6); c.stroke(); } } c.restore(); };
-  c.fillStyle = '#1f5fae'; c.beginPath(); c.moveTo(-124, 260); c.lineTo(-112, -190); c.quadraticCurveTo(-60, -238, 0, -232); c.quadraticCurveTo(60, -238, 112, -190); c.lineTo(124, 260); c.fill(); c.fillStyle = '#ffb02e'; path(c, [[-112, -120], [112, -120], [113, -108], [-113, -108]]); c.font = F(60); c.textAlign = 'center'; c.fillText('7', 0, -44);
+  c.fillStyle = '#1f5fae'; c.beginPath(); c.moveTo(-124, 260); c.lineTo(-112, -190); c.quadraticCurveTo(-60, -238, 0, -232); c.quadraticCurveTo(60, -238, 112, -190); c.lineTo(124, 260); c.fill(); c.fillStyle = '#ffb02e'; path(c, [[-112, -120], [112, -120], [113, -108], [-113, -108]]); c.textAlign = 'center'; c.font = F(46); c.fillText(wear.number, 0, -72); c.fillStyle = '#fff'; fit(c, wear.name, 0, -134, 36, 176);
   if (big) { arm(-1, 1, (x, y) => { helmet(x + 2, y - 26, -0.25 + b * 0.05); glove(x, y); }); arm(1, 0.86, (x, y) => { bat(x, y, 0.3 + b * 0.05); glove(x, y); }); } else { arm(1, 1, (x, y) => { bat(x, y, 0.14 + b * 0.11); glove(x, y); }); limb(c, [[-92, -205], [-140, -120], [-98, -52]], 50, '#1f5fae'); glove(-94, -46); }
   limb(c, [[0, -250], [0, -222]], 50, dark); c.save(); c.translate(0, -300); c.rotate(big ? -0.05 + b * 0.02 : b * 0.04);
   for (const d of [-1, 1]) { c.fillStyle = dark; c.beginPath(); c.ellipse(d * 61, 4, 11, 18, 0, 0, 7); c.fill(); }
@@ -151,7 +159,7 @@ function party(c, s, calm, V) {
   const m = big ? 17 + b * 2 : 27; c.fillStyle = '#5a1518'; c.beginPath(); c.moveTo(-m, 38); c.quadraticCurveTo(0, big ? 44 : 40, m, 38); c.quadraticCurveTo(m * 0.6, big ? 56 : 66, 0, big ? 57 : 67); c.quadraticCurveTo(-m * 0.6, big ? 56 : 66, -m, 38); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-m + 4, 40); c.quadraticCurveTo(0, big ? 45 : 42, m - 4, 40); c.quadraticCurveTo(0, big ? 53 : 57, -m + 4, 40); c.fill();
   if (big) for (const [d, o] of [[-1, 0], [1, 46]]) { const q = ((t + o) % 92) / 92, y = 2 + q * 62, x = d * (31 + q * 5); c.globalAlpha = Math.min(k, out) * (q > 0.85 ? (1 - q) / 0.15 : 1) * 0.92; c.strokeStyle = '#cfeaff90'; c.lineWidth = 3; c.beginPath(); c.moveTo(d * 31, 0); c.lineTo(x, y); c.stroke(); circle(c, x, y, 5, '#cfeaff'); c.fillStyle = '#cfeaff'; path(c, [[x - 4, y - 1], [x, y - 12], [x + 4, y - 1]]); c.globalAlpha = Math.min(k, out); }
   c.restore(); if (!big) { helmet(0, -326, b * 0.04, true); c.strokeStyle = '#c9ccd2'; c.lineWidth = 4; c.beginPath(); c.moveTo(-60, -292); c.quadraticCurveTo(-58, -224, 0, -210); c.quadraticCurveTo(58, -224, 60, -292); c.stroke(); }
-  c.restore(); c.save(); c.globalAlpha = Math.min(k, out); c.textAlign = 'center'; c.lineJoin = 'round'; c.font = F(76); c.lineWidth = 16; c.strokeStyle = '#5a0713'; c.fillStyle = '#ffd23f'; const word = big ? 'സെഞ്ച്വറി!' : s.mark === 50 ? 'അർധസെഞ്ച്വറി!' : '150!'; if (word.length > 11) c.font = F(56); c.strokeText(word, 240, 612); c.fillText(word, 240, 612); c.restore();
+  c.restore(); c.save(); c.globalAlpha = Math.min(k, out); c.textAlign = 'center'; c.lineJoin = 'round'; c.font = F(76); c.lineWidth = 16; c.strokeStyle = '#5a0713'; c.fillStyle = '#ffd23f'; const word = big ? 'സെഞ്ച്വറി!' : s.mark === 50 ? 'അർധസെഞ്ച്വറി!' : '150!'; if (word.length > 11) c.font = F(56); c.strokeText(word, 240, 628); c.fillText(word, 240, 628); c.restore();
 }
 // The big screen between the lights: score of the over, the bowler, then the result.
 function screen(c, s) {
@@ -174,10 +182,11 @@ function gauge(c, s, V) {
 }
 
 export default {
-  id: 'cricket', title: 'ക്രിക്കറ്റ്', unit: 'റൺസ്', how: '5 ഓവർ, 5 ബൗളർമാർ, ഒറ്റ വിക്കറ്റ്. പന്ത് ബാറ്റിലെത്തുമ്പോൾ തൊടുക: സൂചി നടുവിലെങ്കിൽ സിക്സർ! സ്റ്റമ്പിനു പുറത്തേക്കുള്ള പന്ത് വിടാം.', keys: 'സ്പേസ് അല്ലെങ്കിൽ ക്ലിക്ക് · P നിർത്താൻ · F മുഴുവൻ സ്ക്രീൻ',
-  start: (seed) => ({ seed, i: 0, phase: 'run', t: 0, clock: 0, off: null, swung: -1, score: 0, moves: [], log: [], res: null, way: null, party: 0, mark: 0, ball: ballOf(seed, 0), over: false }),
+  id: 'cricket', title: 'ക്രിക്കറ്റ്', unit: 'റൺസ്', how: '5 ഓവർ, 5 ബൗളർമാർ, ഒറ്റ വിക്കറ്റ്. പന്ത് ബാറ്റിലെത്തുമ്പോൾ തൊടുക: സൂചി നടുവിലെങ്കിൽ സിക്സർ! വലത്തു തൊട്ടാൽ പന്ത് വലത്തോട്ട്, ഇടത്തു തൊട്ടാൽ ഇടത്തോട്ട്. സ്റ്റമ്പിനു പുറത്തേക്കുള്ള പന്ത് വിടാം.', keys: 'ക്ലിക്ക് അല്ലെങ്കിൽ ← → · P നിർത്താൻ · F മുഴുവൻ സ്ക്രീൻ',
+  start: (seed) => ({ seed, i: 0, phase: 'run', t: 0, clock: 0, off: null, side: 0, swung: -1, score: 0, moves: [], log: [], res: null, way: null, party: 0, mark: 0, ball: ballOf(seed, 0), over: false }),
   last: (s) => (s.res?.out ? '' : '5 ഓവർ പൂർത്തിയാക്കി!'),
-  act(s) { if (s.phase === 'party') { if (s.party > 40) s.party = Math.max(s.party, PARTY - 14); } else if (s.phase === 'fly' && s.off === null) { s.off = s.t - s.ball.steps; s.swung = 0; sound.play('swish'); } },
+  wear(nick) { wear = shirt(nick); },
+  act(s, side) { if (s.phase === 'party') { if (s.party > 40) s.party = Math.max(s.party, PARTY - 14); } else if (s.phase === 'fly' && s.off === null) { s.off = s.t - s.ball.steps; s.swung = 0; s.side = side; sound.play('swish'); } },
   step(s) {
     s.clock++; s.t++; if (s.swung >= 0) s.swung++;
     const next = () => { if (s.res.out || s.i + 1 >= BALLS) { s.over = true; return; } s.i++; s.ball = ballOf(s.seed, s.i); s.phase = 'run'; s.t = 0; s.off = null; s.swung = -1; s.res = s.way = null; };
@@ -186,7 +195,7 @@ export default {
       if (s.t === Math.round(b.steps * b.bounce)) sound.play('bounce');
       if (done) {
         const was = s.score, r = s.res = shot(b, s.off); s.moves.push(s.off); s.score += r.runs; s.log.push(r.out ? 'W' : r.runs); s.phase = 'res'; s.t = 0; s.mark = [50, 100, 150].find((n) => was < n && s.score >= n) || 0;
-        const touch = r.runs || ['edge', 'caught'].includes(r.how); if (touch) { s.way = going(b, r, s.off); sound.play('crack'); } if (r.runs === 6) sound.play('dance'); if (r.runs === 4) sound.play('clap'); if (r.out) sound.play(r.how === 'bowled' ? 'wicket' : 'groan');
+        const touch = r.runs || ['edge', 'caught'].includes(r.how); if (touch) { s.way = going(b, r, s.off, s.side); sound.play('crack'); } if (r.runs === 6) sound.play('dance'); if (r.runs === 4) sound.play('clap'); if (r.out) sound.play(r.how === 'bowled' ? 'wicket' : 'groan');
       }
     } else if (s.phase === 'res' && s.t >= (s.res.out ? HOLD.out : HOLD[s.res.how] || REST + 14)) {
       if (s.mark) { s.phase = 'party'; s.party = 0; sound.play(s.mark === 100 ? 'hundred' : 'fifty'); } else next();
