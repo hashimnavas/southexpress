@@ -5,6 +5,7 @@ A Malayalam news site built as plain files, with no packages to install (Node 22
 | Command | What it does |
 |---|---|
 | `npm run collect` | Reads the news sources and writes new stories (needs `GEMINI_API_KEY`) |
+| `npm run daily` | Once a day, writes the explainer and the good news (needs `GEMINI_API_KEY`) |
 | `npm run live` | Refreshes gold, currency, cricket and weather |
 | `npm run build` | Builds the site into `dist/` |
 | `npm run serve` | Shows it at http://localhost:8080 |
@@ -43,6 +44,13 @@ The front page is a 3D scene: scrolling moves a hand that takes the tea away and
 - Weather: MET Norway (CC BY 4.0), 14 districts and 8 Gulf cities.
 - Calendar: `static/days.js` holds the holidays. **Add the 2028 list at the end of 2027**; without it the box disappears by itself.
 - The gold film is rendered with `tools/3d/gold.py`, `goldmask.py` and `film.py`; the stumps picture with `ball.py`.
+
+## Helpful boxes
+Six boxes on `/daily/`, three of them on the front page in turn (`scripts/lib/daily.mjs`, `static/daily.css`).
+- Health, money, scams and Pravasi help: `content/tips.json`, one tip a day from each list, then again from the start. Each tip names its source in `sources`. Keep the number of tips in each list odd, or half of them never reach the front page. **Rules and amounts change: check them against the sources every few months.**
+- Big story explained: Gemini picks a story from the last two days and explains it from our own story and one Wikipedia article.
+- Good news: a good story from our own news, or else a true story from the Wikipedia articles in `STORIES`.
+- Both are saved in `content/daily.json` and go through the same number, language and leader checks as the news. If Gemini is busy, the next update tries again, and the last ones stay for up to two days.
 
 ## Games, sign-in and leaderboards
 `/play/` has cricket and an auto rickshaw run; the caption contest is on the front page. Each gives up to 50 points a day; in the two games the best game of the day counts. Days change at midnight in India, weeks on Monday.

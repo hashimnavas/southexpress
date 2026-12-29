@@ -1,0 +1,20 @@
+/* the helpful boxes */
+.helpers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 44px}
+.help{--k:#1b1719;display:flex;flex-direction:column;position:relative;scroll-margin-top:70px}
+.help+.help::before{content:"";position:absolute;left:-22px;top:0;bottom:0;border-left:1px solid var(--hair)}
+.k-why{--k:#1d3f72}.k-health{--k:#0b6237}.k-scam{--k:#a80d23}.k-good{--k:#7d4a00}.k-money{--k:#0c5a63}.k-pravasi{--k:#5a2a72}
+.help header{display:flex;align-items:center;gap:12px;color:var(--k);border-bottom:3px solid var(--k);padding-bottom:8px}
+.help header svg{width:50px;flex:none;fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}
+.help header p{font-size:15px;line-height:1.35;color:var(--soft)}.help header b{display:block;font-size:23px;line-height:1.25;font-weight:800;color:var(--k)}
+.help h2,.help h3{font-size:28px;margin:12px 0 8px;text-wrap:balance}
+.help .body,.help dd{font:400 18px/1.75 SerifMl,"Noto Serif Malayalam",serif;overflow-wrap:break-word;margin:0}
+.help dt{font-size:18px;font-weight:750;color:var(--k);margin-top:10px}.help dt:first-child{margin-top:0}
+.do{margin-top:14px;padding:10px 14px 12px;background:#fffdf6;font-size:18px;line-height:1.55;font-weight:600;box-shadow:0 1px 3px #0003}.do b{display:block;font-size:15px;color:var(--k)}
+.k-scam .do{background:var(--k);color:#fff}.k-scam .do b{color:#ffe3b8}
+.full{margin-top:10px;font-weight:700;color:var(--red)}
+.help footer{background:none;color:var(--soft);display:block;margin-top:auto;padding:12px 0 0;font-size:14px;line-height:1.5}.help footer p a{display:inline;padding:0;margin:0;text-decoration:underline}
+.help footer .send-wa{display:inline-flex;align-items:center;min-height:44px;margin:8px 0 0;padding:4px 16px;border:1.5px solid #0b6e3f;color:#0b5a34;font-size:16px;font-weight:700}
+.helpers.all{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 44px;margin-top:22px}.helpers.all .help:nth-child(odd)::before{display:none}.helpers.all+.note{margin-top:36px;border-top:1px solid var(--ink);padding-top:12px}
+@media(max-width:1000px){.helpers{grid-template-columns:minmax(0,1fr);gap:36px}.help+.help::before{display:none}}
+@media(max-width:760px){.helpers.all{grid-template-columns:minmax(0,1fr)}}
+@media print{.help footer{display:block}.send-wa{display:none!important}}

@@ -102,3 +102,20 @@ export const playPage = () => `<h1 class="ptitle">കളിക്കളം</h1><
 <section class="game" id="auto" aria-labelledby="g2"><h2 id="g2">ഓട്ടോ ഓട്ടം<span class="pts"></span></h2><div class="ground"></div></section></div>
 <section class="game" id="news" aria-labelledby="g3"><h2 id="g3">ചിരിക്കൊരു ക്യാപ്ഷൻ<span class="pts"></span></h2><p>ഇന്നത്തെ ചിത്രത്തിന് രസകരമായ ക്യാപ്ഷൻ എഴുതാം: വന്നാൽ 10 പോയിന്റ്, സൈൻ ഇൻ ചെയ്തവരുടെ ഓരോ ♥-നും 5. <a href="/#caption">ചിത്രം കാണാം</a></p></section>
 <section class="game" id="ranks" aria-labelledby="g4"><h2 id="g4">ലീഡർബോർഡ്</h2>${boardBox()}</section><div class="account"></div>`;
+
+// The helpful boxes (scripts/lib/daily.mjs chooses what is in them).
+const ICON = {
+  why: '<path d="M8 10h32a4 4 0 014 4v18a4 4 0 01-4 4H24l-9 8v-8H8a4 4 0 01-4-4V14a4 4 0 014-4z"/><path d="M19 19a5 5 0 119 3c-2 1.600-4 2.200-4 5M24 31v.5"/>',
+  health: '<path d="M24 42S6 31 6 18.500A9.500 9.500 0 0124 14a9.500 9.500 0 0118 4.500C42 31 24 42 24 42z"/><path d="M11 25h8l3-6 5 11 3-5h7"/>',
+  scam: '<path d="M24 6l20 35H4z"/><path d="M24 19v11M24 35v.5"/>',
+  good: '<circle cx="24" cy="26" r="9"/><path d="M24 5v6M7 12l4.500 4.500M41 12l-4.500 4.500M3 28h6M39 28h6M10 42h28"/>',
+  money: '<path d="M34 16c0-5-5-7-11-7S8 14 6 21c-3 0-3 7 0 8 1 3 3 5 5 6v6h6v-4h11v4h6v-6c4-3 6-7 6-11 0-3-2-6-6-8z"/><path d="M19 15h8M14 22v.5M40 22c3 0 4-2 4-4"/>',
+  pravasi: '<path d="M6 30l36-14c3-1 3 4 0 5L15 33z"/><path d="M20 24L9 14l5-1 14 8M10 28l-6-6h4l7 5M10 41h28"/>',
+};
+export function helpBox([id, name, about], d, { url, h = 3, link = null } = {}) {
+  const share = encodeURIComponent(`${name}: ${d.title}\n${url}#${id}`), H = `h${h}`;
+  const from = d.wiki ? `<a href="${esc(d.wiki.url)}" rel="noopener">Wikipedia: ${esc(d.wiki.title)}</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">CC BY-SA</a>` : d.source ? `<a href="${esc(safeUrl(d.source[1]))}" rel="noopener">${esc(d.source[0])}</a>` : '';
+  return `<article class="help k-${id}" id="${id}"><header><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[id]}</svg><p><b>${name}</b>${about}</p></header><${H}>${esc(d.title)}</${H}>${d.points ? `<dl>${d.points.map((p) => `<dt>${esc(p.q)}</dt><dd>${esc(p.a)}</dd>`).join('')}</dl>` : `<p class="body">${esc(d.text)}</p>`}${d.do ? `<p class="do"><b>ചെയ്യേണ്ടത്</b>${esc(d.do)}</p>` : ''}${link ? `<p class="full"><a href="${link}">വാർത്ത വായിക്കാം</a></p>` : ''}
+<footer>${from ? `<p>ഉറവിടം: ${from}</p>` : ''}<a class="send-wa" href="https://wa.me/?text=${share}" rel="noopener">WhatsApp-ൽ അയക്കാം</a></footer></article>`;
+}
+export const helpSection = (boxes) => `<section class="sec helps" id="helps" aria-labelledby="hp"><h2 id="hp">അറിഞ്ഞിരിക്കാം<a href="/daily/">ഇന്നത്തെ 6 എണ്ണവും കാണാം</a></h2><div class="helpers">${boxes.join('')}</div></section>`;
