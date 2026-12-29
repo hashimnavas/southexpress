@@ -1,14 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryDb } from '../scripts/lib/memory-db.mjs';
-import { istDay, weekStart } from '../play/day.mjs';
+import { addDays, istDay, weekStart } from '../play/day.mjs';
+import { TABLES, copy } from '../play/backup.mjs';
 import { autoNew, autoReplay, autoStep, ballOf, cricketReplay, gapAt, gearOf, gone } from '../static/arcade/rules.js';
 import { goldDay } from '../play/predict.mjs';
 import { checkReport } from '../play/report.mjs';
 import { market as readMarket } from '../scripts/lib/market.mjs';
 import { winner } from '../scripts/lib/cricket.mjs';
 import { checkName } from '../play/names.mjs';
-import { play } from '../play/server.mjs';
+import { LIMITS, play } from '../play/server.mjs';
 const SITE = 'https://southexpressnews.com', ID = 'test.apps.googleusercontent.com', T = Date.parse('2026-12-28T10:00:00Z');
 const b64 = (x) => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url');
 const pair = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
@@ -207,4 +208,36 @@ test('the shirt number counts the letters of the nickname', async () => {
   const { readFileSync } = await import('node:fs'), src = readFileSync(new URL('../static/arcade/cricket.js', import.meta.url), 'utf8');
   const shirt = new Function(`${src.match(/export (function shirt\([\s\S]*?\n})/)[1]} return shirt;`)(); // the file itself needs a browser
   assert.deepEqual([['Achu UAE', 7], ['Dubai_7', 5], ['രമ', 2], ['ബാബു', 2], ['സച്ചിൻ 10', 3], [null, 6]].map(([n]) => shirt(n).number), [7, 5, 2, 2, 3, 6]);
+});
+test('robots meet a daily limit, and signed-in readers can still play', async () => {
+  const DB = memoryDb(), a = browser(DB), b = browser(DB), c = browser(DB);
+  assert.ok((await a.say('cricket', {})).seed);
+  await DB.prepare('UPDATE limits SET n = ? WHERE who = ?').bind(LIMITS.newGuests, 'new guests').run();
+  const r = await b.go('cricket', {});
+  assert.equal(r.status, 429); assert.equal((await r.json()).error, 'rest');
+  assert.ok((await a.say('cricket', {})).seed);
+  await DB.prepare('UPDATE limits SET n = ? WHERE who = ?').bind(LIMITS.guests, 'guests').run();
+  assert.equal((await a.say('cricket', {})).error, 'rest');
+  await c.login('1234567', 'Reader');
+  assert.ok((await c.say('cricket', {})).seed);
+  a.clock.now += 864e5;
+  assert.ok((await a.say('cricket', {})).seed);
+});
+test('the weekly copy holds every row, once a week, for five weeks', async () => {
+  const DB = memoryDb(), store = memoryDb(), a = browser(DB);
+  await a.login('7654321', 'Reader'); await bat(a, 10);
+  for (const [name, columns] of Object.entries(TABLES)) {
+    const have = (await DB.prepare(`SELECT name FROM pragma_table_info('${name}')`).all()).results.map((x) => x.name);
+    assert.deepEqual(columns, have, name);
+  }
+  for (let i = 0; i < 2100; i++) await DB.prepare('INSERT INTO voices (report, voter) VALUES (?, ?)').bind('r', `v${i}`).run();
+  assert.equal(await copy(DB, store, '2026-12-28', T), true);
+  assert.equal(await copy(DB, store, '2026-12-29', T + 864e5), false);
+  const rows = (await store.prepare("SELECT name, rows FROM copies WHERE name = 'voices' ORDER BY part").all()).results.flatMap((x) => JSON.parse(x.rows));
+  assert.equal(new Set(rows.map((x) => x[1])).size, 2100);
+  const p = JSON.parse((await store.prepare("SELECT rows FROM copies WHERE name = 'players'").first()).rows);
+  assert.equal(p[0][TABLES.players.indexOf('nick')], 'Reader');
+  for (let w = 1; w < 7; w++) assert.equal(await copy(DB, store, addDays('2026-12-28', w * 7), T + w * 7 * 864e5), true);
+  assert.equal((await store.prepare("SELECT COUNT(*) AS n FROM copies WHERE name = 'done'").first()).n, 5);
+  assert.equal(await copy(DB, undefined, '2026-12-28', T), false);
 });

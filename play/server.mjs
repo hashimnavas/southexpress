@@ -5,6 +5,7 @@ import { checkToken, signInUrl } from './google.mjs';
 import { checkName } from './names.mjs';
 import { answerOf, fits, pointsSql, questions } from './predict.mjs';
 import { checkReport } from './report.mjs';
+import { copy } from './backup.mjs';
 
 export const SCHEMA = [
   // sub: a fingerprint of the Google account number; empty for a guest. base: points from days before `day`.
@@ -32,7 +33,12 @@ export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS editors (player TEXT PRIMARY KEY) WITHOUT ROWID`,
   `CREATE TABLE IF NOT EXISTS voices (report TEXT NOT NULL, voter TEXT NOT NULL, PRIMARY KEY (report, voter)) WITHOUT ROWID`,
   `CREATE INDEX IF NOT EXISTS voices_of ON voices (voter)`,
+  // How many times something was saved today, for the daily limits below.
+  `CREATE TABLE IF NOT EXISTS limits (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, who)) WITHOUT ROWID`,
 ];
+// Daily limits, so that a robot can't use up the free database (100,000 written rows a day) for everybody.
+// Guests share theirs; when it is used up, readers who have signed in can still play.
+export const LIMITS = { newGuests: 2500, guests: 8000, member: 400, logins: 40 };
 const ready = new WeakSet();
 const MEMBER = 90 * 864e5, GUEST = 8 * 864e5;
 
@@ -64,8 +70,9 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   // The tables are made once, on the very first request.
   const setup = async () => {
     if (ready.has(db)) return;
-    try { await db.prepare('SELECT 1 FROM voices LIMIT 1').first(); } catch (e) { if (!/no such table/i.test(e.message)) throw e; await db.batch(SCHEMA.map((s) => db.prepare(s))); }
+    try { await db.prepare('SELECT 1 FROM limits LIMIT 1').first(); } catch (e) { if (!/no such table/i.test(e.message)) throw e; await db.batch(SCHEMA.map((s) => db.prepare(s))); }
     ready.add(db);
+    later(copy(db, env.BACKUP, today, now));
   };
   const jar = cookies(request);
   const who = async () => {
@@ -78,11 +85,15 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     await db.prepare('INSERT INTO sessions (id, player, until) VALUES (?, ?, ?)').bind(await sha(t), player, now + age).run();
     return cookie('play', t, age);
   };
+  // Counts one more, and says no once today's limit is reached. A refusal writes nothing.
+  const take = async (who, most) => (await db.prepare('INSERT INTO limits (day, who, n) VALUES (?1, ?2, 1) ON CONFLICT (day, who) DO UPDATE SET n = n + 1 WHERE n < ?3').bind(today, who, most).run()).meta.changes === 1;
+  const rest = () => reply({ error: 'rest' }, 429);
   // Old guests, sessions and answers go away by themselves; points stay in the player's total.
   const tidy = async () => {
     if (crypto.getRandomValues(new Uint8Array(1))[0] > 5) return;
     await db.batch([
       db.prepare('DELETE FROM sessions WHERE until < ?').bind(now),
+      db.prepare('DELETE FROM limits WHERE day < ?').bind(today),
       db.prepare('DELETE FROM hearts WHERE day < ?').bind(addDays(today, -14)),
       db.prepare('DELETE FROM captions WHERE day < ?').bind(addDays(today, -14)),
       // Guesses go no later than their answers, so that nothing is ever settled twice.
@@ -95,9 +106,12 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     ]);
   };
   // A guest gets a row on the first move, so that signing in within eight days keeps the score.
+  // Nobody (null) when today's limit is reached.
   const someone = async (extra) => {
     const p = await who();
+    if (!(p?.sub ? await take(p.id, LIMITS.member) : await take('guests', LIMITS.guests))) return null;
     if (p) return p;
+    if (!await take('new guests', LIMITS.newGuests)) return null;
     const id = random();
     await db.prepare('INSERT INTO players (id, joined) VALUES (?, ?)').bind(id, today).run();
     extra['set-cookie'] = await open(id, GUEST);
@@ -180,6 +194,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const number = await checkToken(body.token, { clientId, nonce: jar['__Host-nonce'], now, get });
     if (!number) return reply({ error: 'google' }, 401);
     const sub = await sha(`southexpress:${number}`), guest = await who();
+    if (!await take(`in:${sub}`, LIMITS.logins)) return rest();
     let p = await db.prepare('SELECT id, nick FROM players WHERE sub = ?').bind(sub).first();
     if (!p && guest && !guest.sub) {
       await db.prepare('UPDATE players SET sub = ? WHERE id = ? AND sub IS NULL').bind(sub, guest.id).run();
@@ -243,7 +258,9 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
 
   // Every game gets a fresh seed from here. Its moves come back, and are played again to find the score.
   if (Object.hasOwn(ARCADE, what)) {
-    const extra = {}, p = await someone(extra), old = await load(p.id, what), next = { seed: seedOf(), at: now, best: old?.state.best || 0 };
+    const extra = {}, p = await someone(extra);
+    if (!p) return rest();
+    const old = await load(p.id, what), next = { seed: seedOf(), at: now, best: old?.state.best || 0 };
     if (body.moves === undefined) return await save(p.id, what, old, next, old?.points || 0) ? reply({ seed: next.seed }, 200, extra) : reply({ error: 'again' }, 409, extra);
     if (!old || body.seed !== old.state.seed) return reply({ error: 'day' }, 409, extra);
     const r = ARCADE[what].replay(old.state.seed, body.moves);
@@ -260,6 +277,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     if (!x?.open) return reply({ error: 'closed' }, 409);
     if (!fits(x, body.pick)) return reply({ error: 'answer' }, 400);
     const extra = {}, p = await someone(extra);
+    if (!p) return rest();
     // The answer may already be there when a match is moved or its entry corrected.
     const r = await db.prepare('INSERT INTO guesses (player, q, pick, day, at) SELECT ?1, ?2, ?3, ?4, ?5 WHERE NOT EXISTS (SELECT 1 FROM answers WHERE q = ?2) ON CONFLICT (player, q) DO UPDATE SET pick = excluded.pick, at = excluded.at').bind(p.id, x.q, body.pick, today, now).run();
     return r.meta.changes ? reply({ pick: body.pick, member: !!p.sub }, 200, extra) : reply({ error: 'closed' }, 409, extra);
@@ -268,6 +286,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const c = typeof body.id === 'string' && await db.prepare('SELECT id, player FROM reports WHERE id = ? AND status = 1').bind(body.id).first();
     if (!c) return reply({ error: 'gone' }, 409);
     const extra = {}, p = await someone(extra);
+    if (!p) return rest();
     if (p.id === c.player) return reply({ error: 'own' }, 409, extra);
     const r = await db.batch([
       db.prepare('INSERT OR IGNORE INTO voices (report, voter) VALUES (?, ?)').bind(c.id, p.id),
@@ -282,6 +301,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   if (what === 'report') {
     const c = checkReport(body, districts);
     if (c.error) return reply({ error: c.error }, 400);
+    if (!await take(p.id, LIMITS.member)) return rest();
     // Three a day from one reader, and never more waiting than an editor can read.
     const r = await db.prepare('INSERT INTO reports (id, day, player, district, kind, place, text, at) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8 WHERE (SELECT COUNT(*) FROM reports WHERE player = ?3 AND day = ?2) < 3 AND (SELECT COUNT(*) FROM reports WHERE status = 0) < 300').bind(random().slice(0, 16), today, p.id, c.district, c.kind, c.place, c.text, now).run();
     return r.meta.changes ? reply({ ok: true }) : reply({ error: 'tries' }, 429);
@@ -289,6 +309,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   if (what === 'nick') {
     const n = checkName(body.nick);
     if (n.error) return reply({ error: n.error }, 400);
+    if (!await take(p.id, LIMITS.member)) return rest();
     try { await db.prepare('UPDATE players SET nick = ?, nick_key = ? WHERE id = ?').bind(n.nick, n.key, p.id).run(); } catch (e) { if (/UNIQUE/i.test(e.message)) return reply({ error: 'taken' }, 409); throw e; }
     return reply({ nick: n.nick });
   }

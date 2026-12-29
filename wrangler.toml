@@ -7,3 +7,9 @@ compatibility_date = "2026-12-01"
 binding = "DB"
 database_name = "southexpress-games"
 database_id = "f6de49be-62a9-4ea7-82ff-97fa5fab6056"
+
+# The weekly copy of the database above (play/backup.mjs).
+[[d1_databases]]
+binding = "BACKUP"
+database_name = "southexpress-backup"
+database_id = "77f17d1b-be2b-443a-8856-a3a82467828e"

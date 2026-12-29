@@ -67,6 +67,15 @@ Six boxes on `/daily/`, three of them on the front page in turn (`scripts/lib/da
 - Local problems (`play/report.mjs`, `static/report.js`): signed-in readers send up to three a day; nothing shows before an editor allows it at `/approve/` (`static/approve.js`). The sender's nickname is never shown. Reports leave after 60 days.
 - To make somebody an editor, after they have signed in and chosen a nickname, in the database Console: `INSERT INTO editors (player) SELECT id FROM players WHERE nick = 'the name';`
 
+## Protection
+- Daily limits (`LIMITS` in `play/server.mjs`): new guests, all guests together, and each signed-in reader. When the guests' limit is used up, guests see "resting" until midnight in India; signed-in readers go on. The table `limits` counts.
+- Cloudflare, the domain's Security rules: a speed limit for `/api/play/` per visitor address. The games don't answer at the pages.dev address, which that rule can't guard.
+- `.github/workflows/watch.yml` opens an issue, which GitHub emails to the owner, when the newest story on the live site is six hours old. Run it by hand with "test" ticked to send a trial email.
+- Domain: SPF and DMARC records say that nobody sends mail from @southexpressnews.com. Change them first if the domain ever gets its own email.
+
+## Backup
+Once a week the first visitor's request copies the tables into a second D1 database, `southexpress-backup` (`play/backup.mjs`); five weeks stay. Sign-in sessions are left out. Cloudflare itself can also turn the main database back to any minute of the last 7 days (Time Travel). To see the copies, in the backup database's Console: `SELECT week, name, part, length(rows) FROM copies;` To put a table back, run in the main database, for each piece, with the columns in the order given in `TABLES`: `INSERT OR REPLACE INTO voices (report, voter) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each('the text in rows');`
+
 ## Credits
 - Flags: flag-icons (MIT).
 - Hands: MakeHuman data (CC0), from `ara3d-data`. Sky light: `@pmndrs/assets` (CC0).
