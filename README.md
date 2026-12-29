@@ -74,5 +74,5 @@ Six boxes on `/daily/`, three of them on the front page in turn (`scripts/lib/da
 - News photos: Wikimedia Commons, free licences only. Each one keeps its photographer and licence beside it and is labelled as a file photo. Real events are never pictured with generated images.
 - Fonts: Anek and Noto Serif Malayalam (OFL).
 
-## Moving from the test address
-While the site lives at new.southexpressnews.com, `config.json` has `"testing": true`, which keeps it out of search engines. When the main domain moves here, set `url` to `https://southexpressnews.com` and remove `testing`.
+## Addresses
+The site lives at southexpressnews.com; www and new.southexpressnews.com open it too, and every page names the main address as its own. `"testing": true` in `config.json` keeps a copy of the site out of search engines.
