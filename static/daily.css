@@ -8,13 +8,15 @@
 .help header p{font-size:15px;line-height:1.35;color:var(--soft)}.help header b{display:block;font-size:23px;line-height:1.25;font-weight:800;color:var(--k)}
 .help h2,.help h3{font-size:28px;margin:12px 0 8px;text-wrap:balance}
 .help .body,.help dd{font:400 18px/1.75 SerifMl,"Noto Serif Malayalam",serif;overflow-wrap:break-word;margin:0}
-.help dt{font-size:18px;font-weight:750;color:var(--k);margin-top:10px}.help dt:first-child{margin-top:0}
+.help dl{margin:0}.help dt{font-size:18px;font-weight:750;color:var(--k);margin-top:10px}.help dt:first-child{margin-top:0}
 .do{margin-top:14px;padding:10px 14px 12px;background:#fffdf6;font-size:18px;line-height:1.55;font-weight:600;box-shadow:0 1px 3px #0003}.do b{display:block;font-size:15px;color:var(--k)}
 .k-scam .do{background:var(--k);color:#fff}.k-scam .do b{color:#ffe3b8}
 .full{margin-top:10px;font-weight:700;color:var(--red)}
 .help footer{background:none;color:var(--soft);display:block;margin-top:auto;padding:12px 0 0;font-size:14px;line-height:1.5}.help footer p a{display:inline;padding:0;margin:0;text-decoration:underline}
 .help footer .send-wa{display:inline-flex;align-items:center;min-height:44px;margin:8px 0 0;padding:4px 16px;border:1.5px solid #0b6e3f;color:#0b5a34;font-size:16px;font-weight:700}
-.helpers.all{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 44px;margin-top:22px}.helpers.all .help:nth-child(odd)::before{display:none}.helpers.all+.note{margin-top:36px;border-top:1px solid var(--ink);padding-top:12px}
+.helpers.all{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 44px;margin-top:22px}.helpers.all .help:not(.k-scam,.k-pravasi)::before{display:none}.helpers.all+.note{margin-top:36px;border-top:1px solid var(--ink);padding-top:12px}
+#helps>h2{flex-wrap:wrap}#helps>h2 a{flex:none}
 @media(max-width:1000px){.helpers{grid-template-columns:minmax(0,1fr);gap:36px}.help+.help::before{display:none}}
 @media(max-width:760px){.helpers.all{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:761px){.helpers:has(.k-why){grid-template-columns:repeat(2,minmax(0,1fr))}#helps .k-why+.help::before{display:none}.k-why,.all .k-good{grid-column:1/-1}.all .k-good .body{columns:2;column-gap:44px}.help dl{display:grid;grid-template-rows:auto 1fr;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px 34px;margin:0}.help dt{margin:0}}
 @media print{.help footer{display:block}.send-wa{display:none!important}}

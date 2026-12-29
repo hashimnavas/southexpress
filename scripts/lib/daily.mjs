@@ -43,8 +43,8 @@ export const pickShape = { type: 'OBJECT', properties: { topics: { type: 'ARRAY'
 
 export const WHY_RULES = `You explain one big news story to readers of a Malayalam news website who have not followed it. You receive today's news and a background article from Wikipedia.
 ${TONE}
-- The Wikipedia article may be out of date. Where it differs from the news, follow the news, and do not present old events in it as today's.
-- title: a question or a plain statement of what is explained, at most 70 characters.
+- The Wikipedia article may be out of date. Where it differs from the news, follow the news, and do not present old events in it as today's. Anything it says about the last month may be unconfirmed: leave it out unless the news says it too.
+- title: names the subject and what is explained, not the day's event, such as "X: what is the dispute about?", at most 70 characters.
 - points: exactly 3. In each, q is a short question a reader would ask, at most 45 characters, and a is the answer in 1 to 3 sentences, at most 260 characters. The first says what happened now, from the news only. The second gives the background. The third says why it matters or what the background shows, only as far as the sources say.`;
 export const whyShape = { type: 'OBJECT', properties: { title: { type: 'STRING' }, points: { type: 'ARRAY', items: { type: 'OBJECT', properties: { q: { type: 'STRING' }, a: { type: 'STRING' } }, required: ['q', 'a'] } } }, required: ['title', 'points'] };
 
@@ -82,7 +82,8 @@ export async function wikipedia(title, get) {
 export async function makeDaily({ day, old, posts, request, get, save = () => {}, log = console.log }) {
   const out = old?.day === day ? { ...old } : { day, next: old?.next || 0 };
   if (out.why && out.good) return out;
-  const usedNews = new Set([old?.why?.path, old?.good?.path, ...(old?.past || [])].filter(Boolean));
+  // Stories and Wikipedia subjects of the last days are not used again.
+  const usedNews = new Set([old?.why?.path, old?.good?.path, old?.why?.wiki.title, ...(old?.past || [])].filter(Boolean));
   out.past = [...usedNews].slice(-12);
   const list = posts.filter((p) => !usedNews.has(p.path)).slice(0, 45);
   let topics = [], good = null;
@@ -94,7 +95,7 @@ export async function makeDaily({ day, old, posts, request, get, save = () => {}
   }
   if (!out.why) for (const t of topics) {
     const news = list[t.id - 1], page = await wikipedia(t.article, get).catch((e) => log(`  Wikipedia: ${e.message}`));
-    if (!page) { log(`  no article: ${t.article}`); continue; }
+    if (!page || usedNews.has(page.title)) { log(`  no article, or explained lately: ${t.article}`); continue; }
     const source = `${news.title}\n${news.summary}\n${(news.links || []).map((l) => l.title).join('\n')}\n${page.text}`;
     const { answer, rejected } = await request({ rules: WHY_RULES, shape: whyShape, think: 'low', prompt: `<news>\n${news.title}\n${news.summary}\n${(news.links || []).map((l) => l.title).join('\n')}\n</news>\n\n<background title="${page.title}">\n${page.text}\n</background>` }, (a) => checkWhy(a, source));
     if (rejected) { log(`  explainer rejected: ${rejected}`); continue; }

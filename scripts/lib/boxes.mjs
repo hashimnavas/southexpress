@@ -118,4 +118,4 @@ export function helpBox([id, name, about], d, { url, h = 3, link = null } = {}) 
   return `<article class="help k-${id}" id="${id}"><header><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[id]}</svg><p><b>${name}</b>${about}</p></header><${H}>${esc(d.title)}</${H}>${d.points ? `<dl>${d.points.map((p) => `<dt>${esc(p.q)}</dt><dd>${esc(p.a)}</dd>`).join('')}</dl>` : `<p class="body">${esc(d.text)}</p>`}${d.do ? `<p class="do"><b>ചെയ്യേണ്ടത്</b>${esc(d.do)}</p>` : ''}${link ? `<p class="full"><a href="${link}">വാർത്ത വായിക്കാം</a></p>` : ''}
 <footer>${from ? `<p>ഉറവിടം: ${from}</p>` : ''}<a class="send-wa" href="https://wa.me/?text=${share}" rel="noopener">WhatsApp-ൽ അയക്കാം</a></footer></article>`;
 }
-export const helpSection = (boxes) => `<section class="sec helps" id="helps" aria-labelledby="hp"><h2 id="hp">അറിഞ്ഞിരിക്കാം<a href="/daily/">ഇന്നത്തെ 6 എണ്ണവും കാണാം</a></h2><div class="helpers">${boxes.join('')}</div></section>`;
+export const helpSection = (boxes) => `<section class="sec helps" id="helps" aria-labelledby="hp"><h2 id="hp">അറിഞ്ഞിരിക്കാം<a href="/daily/">ആറും കാണാം</a></h2><div class="helpers">${boxes.join('')}</div></section>`;

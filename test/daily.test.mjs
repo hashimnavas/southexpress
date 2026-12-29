@@ -43,10 +43,10 @@ test('writes both boxes, and nothing more the same day', async () => {
 test('without good news it tells the next story, and skips a missing article', async () => {
   let n = 0;
   const get = async (u) => (u.includes('Cuba') || n++ ? page('Someone') : { query: { pages: [{ missing: true }] } });
-  const out = await makeDaily({ day: '2026-12-30', old: { day: '2026-12-29', next: 4, why: { path: '/news/a/' } }, posts, request: fake({ topics: [], good: 0 }), get, log() {} });
+  const out = await makeDaily({ day: '2026-12-30', old: { day: '2026-12-29', next: 4, why: { path: '/news/a/', wiki: { title: 'Cuba' } } }, posts, request: fake({ topics: [], good: 0 }), get, log() {} });
   assert.equal(out.good.wiki.title, 'Someone');
   assert.equal(out.next, 6);
   assert.equal(out.why, undefined);
-  assert.ok(out.past.includes('/news/a/'));
+  assert.ok(out.past.includes('/news/a/') && out.past.includes('Cuba'));
 });
 test('a made-up number is refused', () => assert.match(checkGood({ ...story, text: `${story.text} 22 വർഷം.` }, 'He worked alone.'), /22/));
