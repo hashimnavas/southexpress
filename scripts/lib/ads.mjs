@@ -1,0 +1,33 @@
+// Sponsor spots (content/sponsors.json) and the "Advertise with us" page. Every sponsor is labelled പരസ്യം.
+import { esc, safeUrl } from './text.mjs';
+export const SPOTS = ['tea', 'cricket', 'gold'];
+const DAY = /^\d{4}-\d\d-\d\d$/;
+
+// The sponsors whose time it is today. A faulty entry is left out and named in the log; it never stops the news.
+export function sponsorsOn(file, today, warn = console.warn) {
+  const out = {};
+  for (const id of SPOTS) {
+    const s = file?.[id];
+    if (!s) continue;
+    const name = typeof s.name === 'string' ? s.name.trim() : '';
+    if (!name || name.length > 24 || !safeUrl(s.url) || !DAY.test(s.from) || !DAY.test(s.to) || s.from > s.to) { warn(`sponsors.json: "${id}" needs name (up to 24 letters), url, from and to`); continue; }
+    if (s.from <= today && today <= s.to) out[id] = { name, url: safeUrl(s.url) };
+  }
+  return out;
+}
+const link = (s, cls, inner) => `<a class="${cls}" href="${esc(s.url)}" rel="sponsored noopener" target="_blank">${inner}</a>`;
+// The card beside the tea. static/paper.js also prints its name on the glass.
+export const teaAd = (s) => (s ? link(s, 'tag', `<small>പരസ്യം</small><b>${esc(s.name)}</b>`) : '');
+// A line in the gold box or under the cricket game: the sponsor, or an invitation while the place is free.
+export const lineAd = (s) => (s ? `<p class="ad">${link(s, '', `<small>പരസ്യം</small><b>${esc(s.name)}</b>`)}</p>` : '<p class="ad free"><a href="/advertise/">ഇവിടെ നിങ്ങളുടെ സ്ഥാപനത്തിന്റെ പേര് വരാം</a></p>');
+
+export function adsPage(c) {
+  const number = String(c.adsWhatsapp || '').replace(/\D/g, ''), hello = encodeURIComponent('സൗത്ത് എക്സ്പ്രസ്സിൽ പരസ്യം നൽകാൻ താൽപര്യമുണ്ട്.');
+  const shot = (id, w, h, name, text) => `<figure class="shot-${id}"><div><img src="/ads/${id}.webp" alt="" width="${w}" height="${h}" decoding="async">${id === 'tea' ? '<span class="cup" data-name></span>' : ''}<span class="on-${id}"><small>പരസ്യം</small><b data-name></b></span></div><figcaption><b>${name}</b>${text}</figcaption></figure>`;
+  return `<article class="adpage"><h1 class="ptitle">പരസ്യങ്ങൾ നൽകാൻ</h1><p class="lead-in">വായനക്കാർ കാണുന്ന മൂന്നിടത്ത് നിങ്ങളുടെ സ്ഥാപനത്തിന്റെ പേര്. ഓരോ സ്ഥലത്തും ഒരു സമയം ഒരു പരസ്യം മാത്രം.</p>
+<form class="try" hidden><label for="shop">സ്ഥാപനത്തിന്റെ പേര് എഴുതി നോക്കൂ</label><input id="shop" maxlength="24" autocomplete="off" placeholder="നിങ്ങളുടെ കട"><small>മാതൃക മാത്രം. എഴുതുന്നത് എവിടേക്കും അയക്കില്ല.</small></form>
+<div class="shots">${shot('tea', 720, 540, 'ചായഗ്ലാസ്', 'ഒന്നാം പേജ് തുറക്കുമ്പോൾ ആദ്യം കാണുന്ന ഗ്ലാസിലും അടുത്തുള്ള കാർഡിലും.')}${shot('cricket', 720, 540, 'ക്രിക്കറ്റ് ബൗണ്ടറി', 'കളിയിലെ ബൗണ്ടറി ബോർഡുകളിലും കളിക്കു താഴെയും.')}${shot('gold', 720, 540, 'സ്വർണവില', 'ഒന്നാം പേജിലെ സ്വർണം, വെള്ളി വിലയ്ക്കൊപ്പം.')}</div>
+<section class="reach" aria-labelledby="rc"><h2 id="rc">എത്ര പേർ വായിക്കുന്നു</h2><dl hidden><div><dt>ദിവസം ശരാശരി സന്ദർശകർ <small>കഴിഞ്ഞ 7 ദിവസം</small></dt><dd data-n="week"></dd></div><div><dt>ആകെ സന്ദർശനങ്ങൾ <small>കഴിഞ്ഞ 30 ദിവസം</small></dt><dd data-n="month"></dd></div></dl><p class="soon" role="status">പുതിയ സൈറ്റിലെ കണക്കെടുപ്പ് തുടങ്ങിയിട്ടേയുള്ളൂ. ഏഴു ദിവസം പൂർത്തിയായാൽ യഥാർഥ കണക്ക് ഇവിടെ കാണാം.</p><p class="note">ഒരു ബ്രൗസർ ഒരു ദിവസം ഒരു തവണ മാത്രം എണ്ണും. ഞങ്ങൾ തന്നെ എടുക്കുന്ന കണക്കാണ്; ദിവസവും പുതുക്കും.</p></section>
+<section aria-labelledby="ac"><h2 id="ac">ബന്ധപ്പെടാൻ</h2><p class="reach-us">${number ? `<a class="go" href="https://wa.me/${number}?text=${hello}" rel="noopener">WhatsApp-ൽ ചോദിക്കാം</a>` : ''}<a class="${number ? 'mail' : 'go'}" href="mailto:${c.email}?subject=${encodeURIComponent('പരസ്യം')}">ഇമെയിൽ: ${c.email}</a></p><p>സ്ഥാപനത്തിന്റെ പേര്, ഇഷ്ടമുള്ള സ്ഥലം, എത്ര നാളത്തേക്ക് എന്നിവ എഴുതുക. നിരക്ക് മറുപടിയിൽ അറിയിക്കാം.</p></section>
+<section aria-labelledby="ar"><h2 id="ar">ഞങ്ങളുടെ ചട്ടം</h2><ul><li>എല്ലാ പരസ്യത്തിലും “പരസ്യം” എന്ന് എഴുതിയിരിക്കും.</li><li>പരസ്യം നൽകുന്നവർക്ക് വാർത്തകളിൽ സ്വാധീനമില്ല.</li><li>ചൂതാട്ടം, മദ്യം, പുകയില, വ്യാജ ചികിത്സ എന്നിവയുടെ പരസ്യം സ്വീകരിക്കില്ല.</li><li>പരസ്യങ്ങൾ വായനക്കാരെ പിന്തുടരില്ല.</li></ul></section></article>`;
+}

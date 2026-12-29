@@ -77,6 +77,12 @@ Six boxes on `/daily/`, three of them on the front page in turn (`scripts/lib/da
 - Local problems (`play/report.mjs`, `static/report.js`): signed-in readers send up to three a day; nothing shows before an editor allows it at `/approve/` (`static/approve.js`). The sender's nickname is never shown. Reports leave after 60 days.
 - To make somebody an editor, after they have signed in and chosen a nickname, in the database Console: `INSERT INTO editors (player) SELECT id FROM players WHERE nick = 'the name';`
 
+## Sponsors and "Advertise with us"
+- One sponsor at a time in each of three places: `tea` (a band on the glass and a card beside it), `cricket` (the boundary boards and a line under the game), `gold` (a line in the gold box). Each one is labelled "പരസ്യം" and comes and goes by itself on its days (India time).
+- To add one, edit `content/sponsors.json`: `{ "tea": { "name": "Shop", "url": "https://shop.example/", "from": "2027-01-01", "to": "2027-01-31" }, "cricket": null, "gold": null }`. The name has up to 24 letters. A faulty entry is left out and named in the build log.
+- `/advertise/` is written in `scripts/lib/ads.mjs`. `adsWhatsapp` in `config.json` (number with country code) adds a WhatsApp button; empty means email only. The three pictures in `static/ads/` are taken from the real places without a name.
+- Visitors: `static/site.js` counts each browser once a day, and `play/server.mjs` ("visitors") adds it up in the table `visits`. Robots are left out, one address counts at most 20 times a day, and counting stops at 20,000 a day to keep the free database for the games. The page shows numbers only after seven full days. `/api/play/visitors` shows the same.
+
 ## Protection
 - Daily limits (`LIMITS` in `play/server.mjs`): new guests, all guests together, and each signed-in reader. When the guests' limit is used up, guests see "resting" until midnight in India; signed-in readers go on. The table `limits` counts.
 - Cloudflare, the domain's Security rules: a speed limit for `/api/play/` per visitor address. The games don't answer at the pages.dev address, which that rule can't guard.

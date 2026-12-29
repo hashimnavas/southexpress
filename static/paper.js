@@ -132,6 +132,7 @@ o=vec4(vec3(1.,.97,.92)*d,1.-(1.-sh)*(1.-d));}`;
 const FS_SOFT = `#version 300 es
 precision mediump float;in vec2 sc;uniform sampler2D air;out vec4 o;void main(){o=texture(air,sc);}`;
 
+const GLASS = { foot: 0.026, rim: 0.033, tall: 0.085, low: 0.03, high: 0.074 };
 function engine(canvas, cams, pages, tall) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'low-power' });
   if (!gl) return null;
@@ -150,11 +151,20 @@ function engine(canvas, cams, pages, tall) {
   for (let j = 0; j <= NT; j++) for (let i = 0; i <= NS; i++) { const x = i / NS * W, y = (j / NT - 0.5) * H; under[n++] = x; under[n++] = y; under[n++] = H0 + wave(x, y) + crease(j / NT); }
   const cover = new Float32Array(count * 3), G1 = grid(under), G2 = grid(cover);
   const ratio = tall ? 9 / 16 : 16 / 9;
-  let fit = [1, 1, 0, 0], shown = -1;
+  let fit = [1, 1, 0, 0], shown = -1, wrap = null;
   const size = () => { const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } const v = w / h; const sx = Math.max(1, ratio / v), sy = Math.max(1, v / ratio); fit = [sx, sy, tall ? (1 - 1 / sx) * 0.7 : 0, tall ? 0 : 0]; };
   const cam4 = (m) => { const [a, b, c, x, d, e, f, y, g, h, i, z] = m; return new Float32Array([a, b, c, 0, d, e, f, 0, g, h, i, 0, -(a * x + d * y + g * z), -(b * x + e * y + h * z), -(c * x + f * y + i * z), 1]); };
   return {
     size,
+    // A strip bent round the front of the glass. The glass stands still until the hand has it, and the band is gone by then.
+    wrap(ink) {
+      const E = prog(VS_BAND, FS_BAND), v = [], t = [], S = 24, [x, y, z] = cams[0].t, m = cams[0].m, to = (Math.atan2(m[7] - y, m[3] - x) - Math.PI / 2) / 2;
+      for (let i = 0; i <= S; i++) for (const up of [0, 1]) { const a = to + (i / S - 0.5) * 2.5, h = GLASS.low + (GLASS.high - GLASS.low) * up, r = GLASS.foot + (GLASS.rim - GLASS.foot) * h / GLASS.tall; v.push(x + Math.cos(a) * r, y + Math.sin(a) * r, z + h); t.push(i / S, 1 - up); }
+      const o = gl.createVertexArray(); gl.bindVertexArray(o); for (const [i, d, n] of [[0, v, 3], [1, t, 2]]) { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); }
+      gl.activeTexture(gl.TEXTURE1); wrap = { ...E, o, n: v.length / 3, ink: tex(ink, true) };
+    },
+    // Where a point beside the glass is on the screen, in CSS pixels.
+    place(dx, dy) { const k = cams[0], M = cam4(k.m), p = [k.t[0] + dx, k.t[1] + dy, k.t[2]], q = [0, 1, 2].map((r) => M[r] * p[0] + M[4 + r] * p[1] + M[8 + r] * p[2] + M[12 + r]); return [((k.f * q[0] / -q[2] + fit[2]) * fit[0] * 0.5 + 0.5) * canvas.clientWidth, (0.5 - (k.f * ratio * q[1] / -q[2] + fit[3]) * fit[1] * 0.5) * canvas.clientHeight]; },
     inner([a, b]) { gl.activeTexture(gl.TEXTURE1); p2 = tex(a, true); p3 = tex(b, true); },
     load(i, { m, cup }) { gl.bindTexture(gl.TEXTURE_2D, frame); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m); if (cup) gl.texSubImage2D(gl.TEXTURE_2D, 0, cams[i].b[0], cams[i].b[1], gl.RGBA, gl.UNSIGNED_BYTE, cup); shown = i; sheet(cams[i].p, cover); },
     draw(time, air) {
@@ -167,6 +177,7 @@ function engine(canvas, cams, pages, tall) {
       const page = (g, f, b, two) => { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, f); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, b); gl.uniform1f(B.u.two, two); gl.bindVertexArray(g.v); gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0); };
       if (k.p > 0) page(G1, p3, p3, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, G2.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, cover); page(G2, p1, p2, 1);
+      if (wrap && air.name > 0) { gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(wrap.p); gl.uniform4fv(wrap.u.fit, fit); gl.uniform2fv(wrap.u.lens, lens); gl.uniformMatrix4fv(wrap.u.cam, false, M); gl.uniform1f(wrap.u.show, air.name); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, wrap.ink); gl.uniform1i(wrap.u.ink, 1); gl.bindVertexArray(wrap.o); gl.drawArrays(gl.TRIANGLE_STRIP, 0, wrap.n); }
       // steam and leaf shadows are alive even when nobody scrolls
       const [x, y, z] = k.t, e = (a, b, c) => { const q = [0, 1, 2].map((r) => M[r] * a + M[4 + r] * b + M[8 + r] * c + M[12 + r]); return [lens[0] * q[0] / -q[2] * 0.5 + 0.5, lens[1] * q[1] / -q[2] * 0.5 + 0.5, -q[2]]; };
       const cup = e(x, y, z + 0.078);
@@ -181,6 +192,19 @@ function engine(canvas, cams, pages, tall) {
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, mist); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(D.p); gl.uniform1i(D.u.air, 3); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
   };
+}
+
+// ---------- the sponsor's name, printed on a band of paper around the glass
+const VS_BAND = `#version 300 es
+in vec3 v;in vec2 t;uniform mat4 cam;uniform vec4 fit;uniform vec2 lens;out vec2 uv;void main(){vec4 q=cam*vec4(v,1);vec2 n=lens*q.xy/-q.z;uv=t;float d=-q.z;gl_Position=vec4((n+fit.zw)*fit.xy*d,0.,d);}`;
+const FS_BAND = `#version 300 es
+precision mediump float;in vec2 uv;uniform sampler2D ink;uniform float show;out vec4 o;void main(){float e=abs(uv.x*2.-1.);vec3 c=texture(ink,uv).rgb*(1.-.42*e*e)*mix(.86,1.,smoothstep(0.,.5,uv.x));float a=show*smoothstep(1.,.96,e);o=vec4(c*a,a);}`;
+async function band(name) {
+  await Promise.allSettled([document.fonts.load(head(90), 'കേരളം'), document.fonts.load(head(90), 'News 1')]);
+  const c = document.createElement('canvas'); c.width = 512; c.height = 200; const g = c.getContext('2d');
+  g.fillStyle = '#fff6e2'; g.fillRect(0, 0, 512, 200); g.fillStyle = RED; g.fillRect(0, 8, 512, 7); g.fillRect(0, 185, 512, 7);
+  let s = 104, l; do { s -= 4; g.font = head(s); l = lines(g, name, 400, 2); } while (s > 34 && (l.length * s * 1.15 > 160 || l.some((x) => g.measureText(x).width > 400 || x.endsWith('…'))));
+  g.textAlign = 'center'; l.forEach((x, i) => g.fillText(x, 256, 100 + (i - (l.length - 1) / 2) * s * 1.1 + s * 0.3)); return c;
 }
 
 // ---------- birds, and the rustle of the page
@@ -251,8 +275,12 @@ async function begin() {
     for (const [i, x] of [...ready]) if (x) { const cup = await pour(i, kind); if (ready.get(i) !== x || cup === undefined) { cup?.close(); if (ready.get(i) === x && i !== at) drop(i, x); continue; } x.cup?.close(); x.cup = cup; if (i === at) e.load(i, x); }
     stage.dataset.drink = kind; if (was !== kind) glass[was] = undefined;
   };
-  e.size(); e.load(want, still); at = want; e.draw(calm ? 7 : 0, { steam: heat, shade: 1 }); stage.classList.add('live');
-  addEventListener('resize', () => e.size());
+  // The sponsor, if there is one: a band on the glass and a card on the table, until the hand comes.
+  const tag = stage.querySelector('.tag'), named = () => 1 - ss((pos - 0.05) / 0.04);
+  const put = () => { if (!tag) return; const [x, y] = tall ? e.place(0.05, 0.035) : e.place(-0.05, -0.055); tag.style.left = `${Math.max(12, x)}px`; tag.style.top = `${y}px`; };
+  if (tag) e.wrap(await band(tag.querySelector('b').textContent));
+  e.size(); put(); e.load(want, still); at = want; e.draw(calm ? 7 : 0, { steam: heat, shade: 1, name: named() }); stage.classList.add('live');
+  addEventListener('resize', () => { e.size(); put(); });
   new IntersectionObserver(([x]) => { const was = run; run = x.isIntersecting; if (run && !was) requestAnimationFrame(tick); }).observe(stage.querySelector('.pin'));
   // The arrow plays the whole movement by itself; any touch or wheel takes over.
   cue.addEventListener('click', (ev) => {
@@ -266,6 +294,7 @@ async function begin() {
     broad.style.opacity = ss((pos - 0.955) / 0.045);
     broad.style.pointerEvents = pos > 0.97 ? '' : 'none';
     cue.style.opacity = 1 - ss(pos / 0.06);
+    if (tag) { tag.style.opacity = named(); tag.style.visibility = named() > 0.05 ? '' : 'hidden'; }
     document.body.classList.toggle('reading', pos > 0.9);
   };
   let drawn = 0, seen = -1;
@@ -283,7 +312,7 @@ async function begin() {
     sound.rustle(p > 0.01 && p < 0.99 ? fast * 0.35 : 0);
     const cool = clamp((Date.now() - poured) / LONG); if (cool === 1 && !finished) finish();
     if (at !== seen || now - drawn > (calm ? 250 : 31)) { drawn = now; seen = at;
-    e.draw(calm ? 7 : now / 1000, { steam: drink === 'empty' ? 0 : heat * (1 - 0.65 * cool) * (1 - ss((pos - 0.24) / 0.12)), shade: 1 - 0.75 * ss((pos - 0.8) / 0.2) });
+    e.draw(calm ? 7 : now / 1000, { steam: drink === 'empty' ? 0 : heat * (1 - 0.65 * cool) * (1 - ss((pos - 0.24) / 0.12)), shade: 1 - 0.75 * ss((pos - 0.8) / 0.2), name: named() });
     }
     reveal();
     requestAnimationFrame(tick);

@@ -17,6 +17,11 @@ const spot = (s, x = 0, h = 0) => ({ s, x: 245 + x * s, y: 245 + 345 * s - h * s
 
 // The ground reaches far past the picture, so that a full screen has no edges.
 const L = -560, T = -340, R = W + 560, B = 830;
+// The boards along the boundary. A sponsor's name takes turns with the word for advertisement.
+function boards(c, texts, wide = 160) {
+  c.fillStyle = '#f5f0e2'; c.fillRect(L, 246, R - L, 18); c.fillStyle = '#a80d23'; c.font = F(13); c.textAlign = 'center';
+  for (let x = L + 80, i = 0; x < R; x += wide, i++) c.fillText(texts[i % texts.length], x, 260, wide - 8);
+}
 const ground = layer(R - L, B - T, (c) => {
   c.translate(-L, -T);
   const sky = c.createLinearGradient(0, -120, 0, 230); sky.addColorStop(0, '#0d2c49'); sky.addColorStop(0.7, '#e58a4e'); sky.addColorStop(1, '#f8c777');
@@ -30,7 +35,7 @@ const ground = layer(R - L, B - T, (c) => {
   for (let y = 178; y < 246; y += 8) for (let x = L + (y / 8 % 2) * 4; x < R; x += 8) { circle(c, x, y + r() * 2, 2.6, ['#6b4230', '#8a5a3e', '#4d2f22'][Math.floor(r() * 3)]); c.fillStyle = col[Math.floor(r() * 6)]; c.fillRect(x - 3, y + 3, 6, 5); }
   for (const x of [-360, -130, 74, 406, 610, 840]) { c.fillStyle = '#14242e'; c.fillRect(x - 3, 58, 6, 112); c.fillRect(x - 26, 40, 52, 24); for (let i = 0; i < 8; i++) circle(c, x - 19 + (i % 4) * 12.6, 46 + Math.floor(i / 4) * 11, 4.2, '#fff6d6'); }
   c.fillStyle = '#14242e'; c.fillRect(150, 150, 8, 20); c.fillRect(322, 150, 8, 20);
-  c.fillStyle = '#f5f0e2'; c.fillRect(L, 246, R - L, 18); c.fillStyle = '#a80d23'; c.font = F(13); c.textAlign = 'center'; for (let x = L + 80; x < R; x += 160) c.fillText('സൗത്ത് എക്സ്പ്രസ്സ്', x, 260);
+  boards(c, ['സൗത്ത് എക്സ്പ്രസ്സ്']);
   const g = c.createLinearGradient(0, 264, 0, H); g.addColorStop(0, '#4c9a45'); g.addColorStop(1, '#2c7536'); c.fillStyle = g; c.fillRect(L, 264, R - L, B - 264);
   for (let i = -30; i < 31; i += 2) { c.fillStyle = '#ffffff12'; path(c, [[245 + i * 34, 264], [245 + (i + 1) * 34, 264], [245 + (i + 1) * 290, B], [245 + i * 290, B]]); }
   c.strokeStyle = '#ffffffe0'; c.lineWidth = 4; c.beginPath(); c.ellipse(240, 470, 660, 196, 0, Math.PI, 2 * Math.PI); c.stroke();
@@ -185,6 +190,7 @@ export default {
   id: 'cricket', title: 'ക്രിക്കറ്റ്', unit: 'റൺസ്', how: '5 ഓവർ, 5 ബൗളർമാർ, ഒറ്റ വിക്കറ്റ്. പന്ത് ബാറ്റിലെത്തുമ്പോൾ തൊടുക: സൂചി നടുവിലെങ്കിൽ സിക്സർ! വലത്തു തൊട്ടാൽ പന്ത് വലത്തോട്ട്, ഇടത്തു തൊട്ടാൽ ഇടത്തോട്ട്. സ്റ്റമ്പിനു പുറത്തേക്കുള്ള പന്ത് വിടാം.', keys: 'ക്ലിക്ക് അല്ലെങ്കിൽ ← → · P നിർത്താൻ · F മുഴുവൻ സ്ക്രീൻ',
   start: (seed) => ({ seed, i: 0, phase: 'run', t: 0, clock: 0, off: null, side: 0, swung: -1, score: 0, moves: [], log: [], res: null, way: null, party: 0, mark: 0, ball: ballOf(seed, 0), over: false }),
   last: (s) => (s.res?.out ? '' : '5 ഓവർ പൂർത്തിയാക്കി!'),
+  sponsor(name) { boards(ground.getContext('2d'), [`പരസ്യം · ${name}`], 200); },
   wear(nick) { wear = shirt(nick); },
   act(s, side) { if (s.phase === 'party') { if (s.party > 40) s.party = Math.max(s.party, PARTY - 14); } else if (s.phase === 'fly' && s.off === null) { s.off = s.t - s.ball.steps; s.swung = 0; s.side = side; sound.play('swish'); } },
   step(s) {

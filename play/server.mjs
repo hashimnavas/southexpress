@@ -41,10 +41,15 @@ export const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS by_home ON players (district, week, week_points DESC) WHERE district IS NOT NULL AND nick IS NOT NULL`,
   // How many times something was saved today, for the daily limits below.
   `CREATE TABLE IF NOT EXISTS limits (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, who)) WITHOUT ROWID`,
+  // Visitors a day. The salt hides today's addresses in `limits`; both go the next day.
+  `CREATE TABLE IF NOT EXISTS visits (day TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL) WITHOUT ROWID`,
 ];
 // Daily limits, so that a robot can't use up the free database (100,000 written rows a day) for everybody.
 // Guests share theirs; when it is used up, readers who have signed in can still play.
-export const LIMITS = { newGuests: 2500, guests: 8000, member: 400, logins: 40 };
+export const LIMITS = { newGuests: 2500, guests: 8000, member: 400, logins: 40, visitors: 20000, address: 20 };
+// Counting visitors begins on this day, announced on the privacy page.
+const COUNT_FROM = '2026-12-30';
 // Columns that came later. On a new database the tables above already have them.
 const LATER = ['ALTER TABLE players ADD COLUMN district TEXT'];
 const CHALLENGE = /^[0-9a-f]{12}$/, KEEP = 14; // a challenge stays for two weeks
@@ -81,7 +86,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   // The tables are made once, on the very first request.
   const setup = async () => {
     if (ready.has(db)) return;
-    try { await db.prepare('SELECT 1 FROM challenges LIMIT 1').first(); } catch (e) {
+    try { await db.prepare('SELECT 1 FROM visits LIMIT 1').first(); } catch (e) {
       if (!/no such table/i.test(e.message)) throw e;
       for (const s of LATER) try { await db.prepare(s).run(); } catch (x) { if (!/no such table|duplicate column/i.test(x.message)) throw x; }
       await db.batch(SCHEMA.map((s) => db.prepare(s)));
@@ -215,12 +220,29 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const list = await db.prepare('SELECT id, day, district, kind, place, text, votes, status = 3 AS solved FROM reports WHERE status IN (1, 3) AND day >= ? ORDER BY status, votes DESC, at DESC LIMIT 200').bind(addDays(today, -60)).all();
     return reply({ list: list.results }, 200, { 'cache-control': 'public, max-age=30' });
   }
+  // Real visitor numbers for advertisers: only full days, and only once there are seven of them.
+  if (what === 'visitors' && !post) {
+    await setup();
+    const back = (n) => addDays(today, -n), r = await db.prepare('SELECT MIN(day) AS first, SUM(CASE WHEN day >= ? THEN n ELSE 0 END) AS week, SUM(n) AS month FROM visits WHERE day >= ? AND day < ?').bind(back(7), back(30), today).first();
+    return reply(r.first && r.first <= back(7) ? { week: Math.round(r.week / 7), month: r.month } : { since: r.first }, 200, { 'cache-control': 'public, max-age=900' });
+  }
   if (what === 'login' && !post) {
     if (!clientId) return reply({ error: 'off' }, 503);
     const nonce = random();
     return new Response(null, { status: 302, headers: { location: signInUrl(clientId, `${url.origin}/play/`, nonce), 'set-cookie': cookie('nonce', nonce, 6e5), 'cache-control': 'no-store' } });
   }
   await setup();
+
+  // One more visitor today. An address may count up to 20 times, because many phones share one.
+  if (what === 'visitors') {
+    if (today < COUNT_FROM || /bot|crawl|spider|headless|lighthouse/i.test(request.headers.get('user-agent') || 'bot')) return reply({ ok: false });
+    const fresh = await db.prepare('INSERT OR IGNORE INTO salts (day, salt) VALUES (?, ?)').bind(today, random()).run();
+    if (fresh.meta.changes) later(db.batch([db.prepare('DELETE FROM limits WHERE day < ?').bind(today), db.prepare('DELETE FROM salts WHERE day < ?').bind(today)]));
+    const v = await db.prepare('SELECT salt, COALESCE((SELECT n FROM visits WHERE day = ?1), 0) AS n FROM salts WHERE day = ?1').bind(today).first();
+    if (v.n >= LIMITS.visitors || !await take(`at:${(await sha(`${v.salt}${request.headers.get('cf-connecting-ip') || ''}`)).slice(0, 24)}`, LIMITS.address)) return reply({ ok: false });
+    await db.prepare('INSERT INTO visits (day, n) VALUES (?, 1) ON CONFLICT (day) DO UPDATE SET n = n + 1').bind(today).run();
+    return reply({ ok: true });
+  }
 
   if (what === 'login') {
     const number = await checkToken(body.token, { clientId, nonce: jar['__Host-nonce'], now, get });

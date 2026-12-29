@@ -9,6 +9,7 @@ export const TABLES = {
   reports: ['id', 'day', 'player', 'district', 'kind', 'place', 'text', 'status', 'votes', 'at'],
   voices: ['report', 'voter'],
   editors: ['player'],
+  visits: ['day', 'n'],
 };
 const SIZE = 2000, WEEKS = 5, HOUR = 36e5;
 const TABLE = 'CREATE TABLE IF NOT EXISTS copies (week TEXT NOT NULL, name TEXT NOT NULL, part INTEGER NOT NULL, rows TEXT NOT NULL, PRIMARY KEY (week, name, part))';

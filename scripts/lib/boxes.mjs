@@ -1,5 +1,6 @@
 // The live boxes on the front page. Figures are printed at build time; static/live.js refreshes and animates them.
 import { esc, safeUrl } from './text.mjs';
+import { lineAd } from './ads.mjs';
 import { arrow, change, GULF, LANDS, metals, moved, send, toRupees, yesterday } from '../../static/rates.js';
 import { PLACES } from './weather.mjs';
 import { kollavarsham, hijri } from '../../static/calendar.js';
@@ -18,10 +19,10 @@ function line(days) {
   return `<svg class="line" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="M${at.map((p) => p.join(' ')).join('L')}L${W - 6} ${H}L6 ${H}z"/><path class="ink" pathLength="1" d="M${at.map((p) => p.join(' ')).join('L')}"/></svg>`;
 }
 
-export function goldBox(m, stamp) {
+export function goldBox(m, stamp, ad = '') {
   const y = yesterday(m), g = change(m.gold, y?.gold), s = change(m.silver, y?.silver), month = change(m.gold, m.days[0]?.gold);
   return `<aside class="gold" aria-labelledby="gold">${film('gold', 800, 460, 'സ്വർണക്കട്ടികളും വെള്ളിക്കട്ടിയും കറങ്ങുന്ന സ്വർണനാണയവും')}
-<div class="goldtext"><h2 id="gold">ഇന്നത്തെ സ്വർണം, വെള്ളി</h2><p class="moves">സ്വർണം <b class="${arrow(g)}" data-move="gold">${moved(g)}</b> വെള്ളി <b class="${arrow(s)}" data-move="silver">${moved(s)}</b> <span>ഇന്നലത്തെ വിലയിൽ നിന്ന്</span></p>
+<div class="goldtext"><h2 id="gold">ഇന്നത്തെ സ്വർണം, വെള്ളി</h2>${ad}<p class="moves">സ്വർണം <b class="${arrow(g)}" data-move="gold">${moved(g)}</b> വെള്ളി <b class="${arrow(s)}" data-move="silver">${moved(s)}</b> <span>ഇന്നലത്തെ വിലയിൽ നിന്ന്</span></p>
 <table><thead><tr><td></td><th scope="col">പവൻ <small>22K, 8 ഗ്രാം</small></th><th scope="col">ഗ്രാം <small>22K</small></th><th scope="col">ഗ്രാം <small>24K</small></th><th scope="col">വെള്ളി <small>ഗ്രാം</small></th></tr></thead><tbody>${LANDS.map(([c, f, name, sign]) => `<tr><th scope="row">${flag(f)}<span>${name}</span></th>${metals(m, c, sign).map((v, i) => `<td data-metal="${c} ${i}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
 ${m.days.length > 5 ? `<figure class="month">${line(m.days)}<figcaption>ഒരു മാസത്തെ സ്വർണവില <b class="${arrow(month)}">${moved(month)}</b></figcaption></figure>` : ''}
 <p class="note">അന്താരാഷ്ട്ര വിപണിവില. ഇന്ത്യയിലെ കടകളിൽ ഇറക്കുമതി തീരുവ, GST, പണിക്കൂലി എന്നിവ കൂടി ചേരുന്നതിനാൽ വില ഇതിലും കൂടും. ${when(m.at, stamp)}. <a href="https://xaus.com" rel="noopener">xaus.com</a></p></div></aside>`;
@@ -91,10 +92,10 @@ export const approvePage = (districts) => `<h1 class="ptitle">റിപ്പോ
 // Leaderboards, filled in by static/player.js.
 export const boardBox = () => `<div class="ranks" hidden><div class="tabs" role="group" aria-label="ലീഡർബോർഡ്"><button type="button" aria-pressed="true">ഇന്ന്</button><button type="button" aria-pressed="false">ഈ ആഴ്ച</button><button type="button" aria-pressed="false">ആകെ</button></div><div class="lists">${[['day', 'ഇന്ന്'], ['week', 'ഈ ആഴ്ച'], ['all', 'ആകെ']].map(([k, n], i) => `<div data-rank="${k}"${i ? '' : ' class="on"'}><h3>${n}</h3><ol></ol></div>`).join('')}</div></div>`;
 export const gamesBox = () => `<section class="sec arena" id="games" aria-labelledby="gm"><h2 id="gm">കളിക്കളം<a href="/play/">കളിക്കാം</a></h2><div class="promos"><a href="/play/#cricket"><img src="/arcade/cricket.webp" alt="" width="480" height="300" loading="lazy"><b>ക്രിക്കറ്റ്</b><small>5 ഓവർ, ഒറ്റ വിക്കറ്റ്. സെഞ്ച്വറി അടിക്കുമോ?</small></a><a href="/play/#auto"><img src="/arcade/auto.webp" alt="" width="480" height="300" loading="lazy"><b>ഓട്ടോ ഓട്ടം</b><small>കുഴിയും പശുവും ബസും കടന്ന് എത്ര ദൂരം?</small></a></div>${boardBox()}</section>`;
-export const playPage = (districts) => `<h1 class="ptitle">കളിക്കളം</h1><p class="rules">എത്ര തവണയും കളിക്കാം; ദിവസത്തെ മികച്ച കളിയാണ് കണക്കാക്കുക. ക്രിക്കറ്റിൽ 2 റൺസിന് 1 പോയിന്റ്, ഓട്ടോയിൽ 40-ന് 1. ഓരോ കളിക്കും ദിവസം 50 പോയിന്റ് വരെ.</p>
+export const playPage = (districts, sponsor) => `<h1 class="ptitle">കളിക്കളം</h1><p class="rules">എത്ര തവണയും കളിക്കാം; ദിവസത്തെ മികച്ച കളിയാണ് കണക്കാക്കുക. ക്രിക്കറ്റിൽ 2 റൺസിന് 1 പോയിന്റ്, ഓട്ടോയിൽ 40-ന് 1. ഓരോ കളിക്കും ദിവസം 50 പോയിന്റ് വരെ.</p>
 <div class="you" role="status"><p>കളികൾ തുറക്കുന്നു…</p></div><noscript><p>കളിക്കാൻ JavaScript വേണം.</p></noscript>
 <section class="dare" hidden aria-live="polite"></section>
-<p class="hushed"><button type="button" class="mute" hidden></button></p><div class="yard"><section class="game" id="cricket" aria-labelledby="g1"><h2 id="g1">ക്രിക്കറ്റ്<span class="pts"></span></h2><div class="ground"></div></section>
+<p class="hushed"><button type="button" class="mute" hidden></button></p><div class="yard"><section class="game" id="cricket"${sponsor ? ` data-ad="${esc(sponsor.name)}"` : ''} aria-labelledby="g1"><h2 id="g1">ക്രിക്കറ്റ്<span class="pts"></span></h2><div class="ground"></div>${lineAd(sponsor)}</section>
 <section class="game" id="auto" aria-labelledby="g2"><h2 id="g2">ഓട്ടോ ഓട്ടം<span class="pts"></span></h2><div class="ground"></div></section></div>
 <section class="game" id="guess" aria-labelledby="g3"><h2 id="g3">പ്രവചിക്കൂ<span class="pts"></span></h2><p>ഇന്ത്യയുടെ അടുത്ത കളിയിലെ വിജയി: 25 പോയിന്റ്. അടുത്ത ദിവസത്തെ സ്വർണവില: 50 പോയിന്റ് വരെ. <a href="/#predict">പ്രവചിക്കാം</a></p></section>
 <section class="game" id="ranks" aria-labelledby="g4"><h2 id="g4">ലീഡർബോർഡ്</h2>${boardBox()}</section>

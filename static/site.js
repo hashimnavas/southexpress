@@ -25,6 +25,19 @@ for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('cl
   try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'ലിങ്ക് പകർത്തി'; } catch { b.textContent = b.dataset.copy; }
 });
 
+// Counts this browser once a day, after a few seconds of reading. Nothing about the reader is sent.
+const today = new Date(now.getTime() + 198e5).toISOString().slice(0, 10), counted = { get: () => localStorage.getItem('counted'), set: () => localStorage.setItem('counted', today) };
+if (root === '/' && today >= '2026-12-30' && !navigator.webdriver) setTimeout(() => {
+  const count = () => {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', count);
+    // A browser that keeps nothing would be counted on every page, so it is left out.
+    try { if (counted.get() === today) return; counted.set(); if (counted.get() !== today) return; } catch { return; }
+    fetch('/api/play/visitors', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
+  };
+  document.addEventListener('visibilitychange', count); count();
+}, 4000);
+
 // Search. Old and new ways of typing chillu letters count as the same.
 const CHILLU = { 'ൺ': 'ണ്', 'ൻ': 'ന്', 'ർ': 'ര്', 'ൽ': 'ല്', 'ൾ': 'ള്', 'ൿ': 'ക്' };
 const fold = (s) => s.normalize('NFC').replace(/[ൺൻർൽൾൿ]/g, (x) => CHILLU[x]).replace(/[\u200b-\u200d]/g, '').replace(/ൗ/g, 'ൌ').toLowerCase();

@@ -11,6 +11,7 @@ import { istDay } from '../play/day.mjs';
 import { gregorian, hijri, kollavarsham } from '../static/calendar.js';
 import { calendarBox, cricketBox, goldBox, gamesBox, moneyBoard, playPage, approvePage, guessBox, reportBox, weatherBox, helpBox, helpSection } from './lib/boxes.mjs';
 import { myPaperBox, myPaperPage } from './lib/mypaper.mjs';
+import { adsPage, lineAd, sponsorsOn, teaAd } from './lib/ads.mjs';
 import { frontKinds, KINDS, tipOf } from './lib/daily.mjs';
 
 const preview = process.argv.includes('--preview');
@@ -22,6 +23,7 @@ const districtName = Object.fromEntries(c.districts.map((d) => [d.id, d.name]));
 const pages = fixedPages(c);
 // Games, sign-in and leaderboards need the server, so the preview has none.
 const arena = !!c.googleClientId && !preview;
+const sponsors = sponsorsOn(readJson(join(process.env.CONTENT_DIR || join(ROOT, 'content'), 'sponsors.json'), {}), istDay(now.getTime()));
 const LOGO = existsSync(join(ROOT, 'static/logo-ink.png'));
 
 rmSync(OUT, { recursive: true, force: true });
@@ -80,7 +82,7 @@ function layout({ title, description, path, body, active, type = 'website', imag
 <link rel="canonical" href="${url}">${noindex || c.testing ? '<meta name="robots" content="noindex">' : '<meta name="robots" content="max-image-preview:large">'}${prev ? `<link rel="prev" href="${prev}">` : ''}${next ? `<link rel="next" href="${next}">` : ''}
 <meta property="og:type" content="${type}"><meta property="og:site_name" content="${esc(c.name)}"><meta property="og:title" content="${esc(title || c.name)}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:image" content="${c.url}${image || '/share.png'}"><meta property="og:locale" content="ml_IN"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#5b3420"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest"><link rel="alternate" type="application/rss+xml" title="${esc(c.name)}" href="/feed.xml">
-<link rel="preload" href="/fonts/anek-ml.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">${path === '/' ? '<link rel="stylesheet" href="/live.css">' : ''}${['/', '/daily/'].includes(path) ? '<link rel="stylesheet" href="/daily.css">' : ''}${!preview && ['/', '/mypaper/'].includes(path) ? '<link rel="stylesheet" href="/mypaper.css">' : ''}${arena && ['/', '/play/', '/approve/'].includes(path) ? '<link rel="stylesheet" href="/play.css">' : ''}${arena && ['/', '/approve/'].includes(path) ? '<link rel="stylesheet" href="/ask.css">' : ''}${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}</head>
+<link rel="preload" href="/fonts/anek-ml.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">${path === '/' ? '<link rel="stylesheet" href="/live.css">' : ''}${['/', '/daily/'].includes(path) ? '<link rel="stylesheet" href="/daily.css">' : ''}${!preview && ['/', '/mypaper/'].includes(path) ? '<link rel="stylesheet" href="/mypaper.css">' : ''}${arena && ['/', '/play/', '/approve/'].includes(path) ? '<link rel="stylesheet" href="/play.css">' : ''}${arena && ['/', '/approve/'].includes(path) ? '<link rel="stylesheet" href="/ask.css">' : ''}${['/', '/play/', '/advertise/'].includes(path) ? '<link rel="stylesheet" href="/ads.css">' : ''}${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}</head>
 <body${path === '/' ? ' class="home"' : ''}><a class="skip" href="#main">ഉള്ളടക്കത്തിലേക്ക്</a>
 ${path === '/' ? '' : `<header class="mast"><div class="wrap top"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p></div>
 <div class="wrap brand"><a class="logo${LOGO ? ' img' : ''}" href="/" aria-label="${esc(c.name)}, ഹോം">${wordmark}</a><form role="search" action="/search/"><label class="hide" for="q">വാർത്ത തിരയുക</label><input id="q" name="q" type="search" placeholder="വാർത്ത തിരയുക" autocomplete="off"><button>തിരയുക</button></form></div></header>`}
@@ -153,7 +155,7 @@ const spare = [...inner, ...blocks.flatMap((b) => b.list)].sort((a, b) => !(a.ph
 const proof = { day: gregorian(now), era: `കൊല്ലവർഷം ${kollavarsham(now).text}`, one: [a1, a2, a3, a4, a5].filter(Boolean).map((p) => print(p, 420)), two: spare.slice(0, 8).map((p) => print(p, 560)), three: spare.slice(8, 16).map((p) => print(p, 560)) };
 // Live boxes fill the gaps the stories leave: gold after the front stories, currency in Kerala, cricket beside a short section.
 const market = readJson(join(content, 'market.json'), null), game = readJson(join(content, 'cricket.json'), null);
-const gold = market ? goldBox(market, stamp) : '', money = market ? moneyBoard(market, stamp) : '', cricket = game ? cricketBox(game, now) : '';
+const gold = market ? goldBox(market, stamp, lineAd(sponsors.gold)) : '', money = market ? moneyBoard(market, stamp) : '', cricket = game ? cricketBox(game, now) : '';
 const sky = readJson(join(content, 'weather.json'), null);
 const weather = sky && now - Date.parse(sky.at) < 30 * 36e5 ? weatherBox(sky) : '', calendar = calendarBox(now);
 if (weather) save('/weather.json', JSON.stringify(sky.places));
@@ -181,7 +183,7 @@ const withBox = (b, items) => {
 const sceneTables = readdirSync(join(ROOT, 'static/table/tall')).filter((t) => ['tall', 'wide'].every((k) => existsSync(join(ROOT, 'static/table', k, t, 'cam.json')))).join(' ');
 const sceneVersion = createHash('sha1').update(sceneTables.split(' ').flatMap((t) => ['tall', 'wide'].map((k) => readFileSync(join(ROOT, 'static/table', k, t, 'cam.json')))).join('')).digest('hex').slice(0, 8);
 const home = lead.length ? `<section class="desk" aria-label="മേശപ്പുറത്തെ പത്രം"><div class="pin" data-tables="${sceneTables}" data-v="${sceneVersion}" data-alt="മേശപ്പുറത്ത് ആവി പറക്കുന്ന ഗ്ലാസും ഇന്നത്തെ സൗത്ത് എക്സ്പ്രസ്സ് പത്രവും"><noscript><img src="/table/wide/wood/still-chai.jpg" alt=""></noscript><script src="/pick.js"></script><canvas aria-hidden="true"></canvas>
-${worldTick()}
+${worldTick()}${teaAd(sponsors.tea)}
 <a class="cue" href="#main"><span>പത്രം തുറക്കാൻ താഴേക്ക് നീക്കുക</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
 <main id="main" class="broad"><header class="plate"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p><h1><img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347"></h1>
 <nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${arena ? '<a class="toplay" href="/play/">കളികൾ</a>' : ''}${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}<a href="#helps">അറിഞ്ഞിരിക്കാം</a>${arena ? '<a href="#predict">പ്രവചിക്കൂ</a><a href="#problems">നാട്ടിലെ പ്രശ്നം</a>' : ''}${preview ? '' : '<a href="#mypaper">എന്റെ പത്രം</a>'}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav><p class="ai">ഇവിടത്തെ വാർത്തകൾ AI സഹായത്തോടെ ചുരുക്കിയതാണ്; ഉറവിടം ഓരോ വാർത്തയിലുമുണ്ട്. <a href="/about/">കൂടുതൽ അറിയാം</a></p></header>
@@ -236,8 +238,8 @@ ${related.length ? `<aside class="rel" aria-labelledby="rl"><h2 id="rl">കൂ�
 
 // Fixed pages, search, 404
 const link = (s) => esc(s).replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}" rel="noopener">${u}</a>`).replace(c.email, `<a href="mailto:${c.email}">${c.email}</a>`);
-for (const p of pages) save(`/${p.slug}/`, layout({ title: p.title, path: `/${p.slug}/`, description: p.body[0], body: `<article class="story fixed"><h1>${p.title}</h1><div class="text">${p.body.map((x) => x.startsWith('## ') ? `<h2>${esc(x.slice(3))}</h2>` : `<p>${link(x)}</p>`).join('')}</div></article>` }));
-if (arena) save('/play/', layout({ title: 'കളിക്കളം', path: '/play/', active: 'play', description: 'ക്രിക്കറ്റ്, ഓട്ടോ ഓട്ടം, സ്വർണവില, ക്രിക്കറ്റ് പ്രവചനം: ലീഡർബോർഡ് സഹിതം മലയാളം കളികൾ.', script: '/play.js', body: playPage(c.districts) }));
+for (const p of pages) save(`/${p.slug}/`, layout({ title: p.title, path: `/${p.slug}/`, description: p.body[0], script: p.slug === 'advertise' && !preview ? '/ads.js' : '', body: p.slug === 'advertise' ? adsPage(c) : `<article class="story fixed"><h1>${p.title}</h1><div class="text">${p.body.map((x) => x.startsWith('## ') ? `<h2>${esc(x.slice(3))}</h2>` : `<p>${link(x)}</p>`).join('')}</div></article>` }));
+if (arena) save('/play/', layout({ title: 'കളിക്കളം', path: '/play/', active: 'play', description: 'ക്രിക്കറ്റ്, ഓട്ടോ ഓട്ടം, സ്വർണവില, ക്രിക്കറ്റ് പ്രവചനം: ലീഡർബോർഡ് സഹിതം മലയാളം കളികൾ.', script: '/play.js', body: playPage(c.districts, sponsors.cricket) }));
 if (!preview) save('/mypaper/', layout({ title: 'നിങ്ങളുടെ പേരും പത്രത്തിൽ', path: '/mypaper/', active: 'mypaper', image: '/mypaper-share.jpg', description: 'പിറന്നാളിനും വിവാഹത്തിനും പ്രിയപ്പെട്ടവരുടെ പേരിൽ ഒരു ഒന്നാം പേജ് ഉണ്ടാക്കി പങ്കിടാം. വിനോദത്തിനു മാത്രം.', script: '/mypaper.js', body: myPaperPage(c.districts) }));
 if (arena) save('/approve/', layout({ title: 'റിപ്പോർട്ടുകൾ പരിശോധിക്കാം', path: '/approve/', noindex: true, script: '/approve.js', body: approvePage(c.districts) }));
 save('/daily/', layout({ title: 'അറിഞ്ഞിരിക്കാം', path: '/daily/', active: 'daily', description: 'ആരോഗ്യം, പണം, തട്ടിപ്പുകൾ, പ്രവാസി സഹായം, നല്ല വാർത്ത, ഒരു വലിയ വാർത്തയുടെ ലളിതമായ വിശദീകരണം: ദിവസവും പുതിയത്.', body: `<h1 class="ptitle">അറിഞ്ഞിരിക്കാം</h1><p class="rules">${gregorian(now)}. ദിവസവും പുതിയ വിവരങ്ങൾ.</p><div class="helpers all">${KINDS.filter(([id]) => helpful[id]).map(([id]) => help(id, 2)).join('')}</div><p class="note">നൽകിയിരിക്കുന്ന ഉറവിടങ്ങൾ നോക്കി AI സഹായത്തോടെ തയ്യാറാക്കിയത്. നിയമങ്ങളും തുകകളും മാറാം; തീരുമാനമെടുക്കും മുമ്പ് ഉറവിടം നോക്കുക. ആരോഗ്യക്കുറിപ്പുകൾ ഡോക്ടറുടെ ഉപദേശത്തിന് പകരമല്ല. <a href="/about/">കൂടുതൽ അറിയാം</a></p>` }));
