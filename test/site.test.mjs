@@ -92,6 +92,9 @@ test('asks for the ready-made copy of a photo', () => assert.equal(thumbOf('http
 
 test('repairs doubled vowel signs and refuses letters from another script', () => {
   assert.equal(tidy('ഒത്തുുകളി'), 'ഒത്തുകളി');
+  assert.equal(tidy('ക കാലിഫോർണിയയിലെ വെടിവെപ്പിൽ'), 'കാലിഫോർണിയയിലെ വെടിവെപ്പിൽ');
+  assert.equal(tidy('പോലീസ് ക കാലിഫോർണിയയിൽ'), 'പോലീസ് കാലിഫോർണിയയിൽ');
+  for (const fine of ['ഈ വർഷം', 'ആ ആന', 'എ എസ് നായർ', 'കെ കരുണാകരൻ', '‘ക’ എന്ന അക്ഷരം']) assert.equal(tidy(fine), fine);
   assert.equal(mixedScript('പദ്ധ\u0ba4ി'), true);
   assert.equal(mixedScript('പദ്ധതി 2027 AI'), false);
   assert.equal(mixedScript('വൈസ് ചെയർമാൻ ളായെൻ'), true);

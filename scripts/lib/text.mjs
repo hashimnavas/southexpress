@@ -64,12 +64,14 @@ export function unsupportedNumbers(summary, source) {
   return [...new Set(numbersIn(summary))].filter((n) => !known.has(n));
 }
 
-// Tidies the model's Malayalam: a vowel sign typed twice is one sign.
 // A vowel sign with no letter before it, as in "50-ാം", shows as a dotted circle on iPhones. The full vowel reads the same: "50-ആം".
 const VOWELS = { '\u0d3e': 'ആ', '\u0d3f': 'ഇ', '\u0d40': 'ഈ', '\u0d41': 'ഉ', '\u0d42': 'ഊ', '\u0d43': 'ഋ', '\u0d46': 'എ', '\u0d47': 'ഏ', '\u0d48': 'ഐ', '\u0d4a': 'ഒ', '\u0d4b': 'ഓ', '\u0d4c': 'ഔ', '\u0d57': 'ഔ', '\u0d02': 'അം' };
 export const wholeVowels = (s) => s.replace(/https?:\/\/[^\s"'<>]+|(?<![\u0d00-\u0d7f\u200b-\u200d])[\u0d02\u0d3e-\u0d43\u0d46-\u0d4c\u0d57]/g, (m) => VOWELS[m] || m);
 
-export const tidy = (s) => wholeVowels(plain(s).replace(/([\u0d3e-\u0d4c])\1+/g, '$1'));
+// Tidies the model's Malayalam. A vowel sign typed twice is one sign.
+// A consonant alone between spaces is a slip, as in "ക കാലിഫോർണിയ". Vowels stay, because "ഈ" and "ആ" are words and "എ" and "ഐ" are initials.
+const LONE = /(?<=^|\s)[\u0d15-\u0d39]\s+(?=[\u0d05-\u0d39])/g;
+export const tidy = (s) => wholeVowels(plain(s).replace(/([\u0d3e-\u0d4c])\1+/g, '$1').replace(LONE, ''));
 
 // True when letters from another script are mixed in, such as Tamil inside a Malayalam word.
 // No Malayalam word begins with ള or ഴ; one that does is a slip.
