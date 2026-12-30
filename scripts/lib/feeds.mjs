@@ -31,6 +31,7 @@ export function parseWp(json, source) {
     url: safeUrl(p.link),
     date: day(p.date_gmt + 'Z'),
     text: paragraphs(p.content.rendered).join('\n'),
+    categories: p.categories || [],
     district: (p.categories || []).map((c) => source.categoryDistricts?.[c]).find(Boolean),
   })).filter((i) => i.title && i.url);
 }

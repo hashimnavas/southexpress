@@ -3,9 +3,10 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { get, parsePage, readSource } from './lib/feeds.mjs';
 import { similarity } from './lib/text.mjs';
-import { BRIEF_RULES, briefPrompt, briefSchema, checkBrief, dedupe, readHeadlines, toBrief } from './lib/headlines.mjs';
+import { BRIEF_RULES, briefPrompt, briefSchema, checkBrief, checkMore, dedupe, readHeadlines, toBrief } from './lib/headlines.mjs';
 import { createWriter, QuotaError, withNewModels } from './lib/writer.mjs';
 import { verify } from './lib/guard.mjs';
+import { toRelease } from './lib/releases.mjs';
 import { checkedPhoto } from './lib/photos.mjs';
 import { loadConfig, loadFolder, readJson, ROOT, writeJson } from './lib/store.mjs';
 
@@ -25,15 +26,42 @@ const wait = async () => {
   last = Date.now();
 };
 
-const recent = loadFolder(join(ROOT, 'content/posts')).filter((p) => now - Date.parse(p.date) < 5 * 864e5);
+const recent = loadFolder(join(ROOT, 'content/posts')).filter((p) => now - Date.parse(p.date) < 8 * 864e5);
 const known = recent.map((p) => p.sourceTitle).filter(Boolean);
+
+const usedPhotos = new Set(recent.map((p) => p.photo?.title).filter(Boolean));
+const checked = readJson(join(ROOT, 'content/checked-photos.json'), []);
+const photoFor = (story) => checkedPhoto(story, checked, usedPhotos);
+
+// Government releases go online in full and need no AI. A release that the government changes later is changed here too.
+let releases = 0;
+function saveReleases(source, items) {
+  return items.filter((i) => {
+    if (!i.date || now - Date.parse(i.date) > source.days * 864e5) return false;
+    const id = hash(i.url), date = Date.parse(i.date) > now ? new Date(now).toISOString() : i.date;
+    const old = recent.find((p) => p.id === id), slug = old?.slug || `${date.slice(0, 10).replaceAll('-', '')}-${id.slice(0, 8)}`;
+    if ((config.removed || []).includes(slug) || old?.corrected) return false;
+    const story = toRelease({ ...i, date: old?.date || date }, { id, slug, source });
+    if (!story) return true;
+    if (old?.release && old.title === story.title && old.body.join('\n') === story.body.join('\n')) return false;
+    if (dry) { console.log(`  [dry] release ${story.section}/${story.district || '-'} ${story.importance}: ${story.title}`); return false; }
+    story.photo = old?.photo || photoFor(story);
+    writeJson(join(ROOT, 'content/posts', story.date.slice(0, 7), `${slug}.json`), story);
+    state.seen[id] = { at: new Date(now).toISOString(), done: true, tries: 1 };
+    if (old) recent.splice(recent.indexOf(old), 1);
+    recent.push(story); known.push(story.sourceTitle);
+    releases++;
+    return false;
+  });
+}
 
 const queues = [];
 let working = 0;
 for (const source of settings.sources) {
   try {
-    const items = await readSource(source);
+    let items = await readSource(source);
     working++;
+    if (source.full) items = saveReleases(source, items);
     const fresh = items.filter((i) => !(state.seen[hash(i.url)]?.done) && (!i.date || now - Date.parse(i.date) < settings.maxAgeHours * 3600e3));
     console.log(`${source.id}: ${items.length} items, ${fresh.length} new`);
     queues.push(fresh.map((i) => ({ ...i, source, section: source.section, sourceName: source.name })));
@@ -49,9 +77,6 @@ while (queues.some((q) => q.length)) for (const q of queues) if (q.length) queue
 const writer = key && createWriter({ key, models: await withNewModels(settings.models, key), config, wait });
 if (!key && !dry) console.log('GEMINI_API_KEY is not set, so no stories were written.');
 let written = 0, asked = 0;
-const usedPhotos = new Set(recent.map((p) => p.photo?.title).filter(Boolean));
-const checked = readJson(join(ROOT, 'content/checked-photos.json'), []);
-const photoFor = (story) => checkedPhoto(story, checked, usedPhotos);
 const titles = recent.map((p) => p.title);
 const used = new Set();
 
@@ -81,19 +106,25 @@ try {
     if (rejected) console.log(`  briefs rejected: ${rejected}`);
     const drafts = (answer || []).slice(0, h.maxBriefs).filter((b) => {
       const problem = checkBrief(b, pick, config);
+      const extra = !problem && checkMore(b, pick, config);
+      if (extra) { if (b.more) console.log(`  longer part left out: ${extra}`); b.more = ''; }
       if (problem) console.log(`  brief dropped: ${problem}`);
       return !problem;
     });
     // A second look by the model, with only the headlines each brief is made from.
-    const doubts = await verify(drafts.map((b) => ({ text: `${b.title}\n${b.text}`, source: [...new Set(b.ids)].map((i) => pick[i - 1]?.title).filter(Boolean).join('\n') })), writer.request);
+    // The longer part of a big story is checked by itself, so a mistake there does not cost the whole story.
+    const long = drafts.filter((b) => b.more), of = (b) => [...new Set(b.ids)].map((i) => pick[i - 1]?.title).filter(Boolean).join('\n');
+    const answers = await verify([...drafts.map((b) => ({ text: `${b.title}\n${b.text}`, source: of(b) })), ...long.map((b) => ({ text: `${b.title}\n${b.more}`, source: of(b) }))], writer.request);
+    const doubts = answers.slice(0, drafts.length);
+    long.forEach((b, n) => { const doubt = answers[drafts.length + n]; if (doubt) { console.log(`  longer part left out: ${b.title} (${doubt})`); b.more = ''; } });
     for (const [n, b] of drafts.entries()) {
       if (doubts[n]) { console.log(`  brief dropped by the second check: ${b.title} (${doubts[n]})`); continue; }
-      const { title, summary, links, urls } = toBrief(b, pick);
+      const { title, summary, more, links, urls } = toBrief(b, pick);
       if (titles.some((t) => similarity(t, title) > 0.5)) continue;
       const date = new Date(now).toISOString();
       const id = hash(urls[0]);
       const slug = `${date.slice(0, 10).replaceAll('-', '')}-${id.slice(0, 8)}`;
-      writeJson(join(ROOT, 'content/posts', date.slice(0, 7), `${slug}.json`), { id, slug, ai: true, brief: true, title, summary, body: [summary], section: b.section, district: b.district !== 'none' ? b.district : undefined, importance: Math.min(5, Math.max(1, Number(b.importance) || 2)), date, links, photo: photoFor({ title, summary, district: b.district }) });
+      writeJson(join(ROOT, 'content/posts', date.slice(0, 7), `${slug}.json`), { id, slug, ai: true, brief: true, title, summary, body: [summary, ...more], section: b.section, district: b.district !== 'none' ? b.district : undefined, importance: Math.min(5, Math.max(1, Number(b.importance) || 2)), date, links, photo: photoFor({ title, summary, district: b.district }) });
       for (const u of urls) state.seen[hash(u)] = { at: date, done: true, tries: 1 };
       titles.push(title);
       written++;
@@ -151,5 +182,5 @@ for (const item of queue) {
 
 for (const [k, v] of Object.entries(state.seen)) if (now - Date.parse(v.at) > 45 * 864e5) delete state.seen[k];
 if (!dry) writeJson(statePath, state);
-console.log(`Done. ${working} of ${settings.sources.length + 1} sources reachable, ${written} stories written.`);
+console.log(`Done. ${working} of ${settings.sources.length + 1} sources reachable, ${releases} government releases, ${written} stories written.`);
 if (!working) process.exitCode = 1;

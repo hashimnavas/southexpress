@@ -21,6 +21,7 @@ import { asPosts } from './lib/own.mjs';
 import { festivals } from './lib/festivals.mjs';
 import { onAir, radioIndex, radioKey, radioTool } from './lib/radio.mjs';
 import { redirects } from './lib/redirects.mjs';
+import { releasesFirst } from './lib/releases.mjs';
 import { topFirst } from './lib/top.mjs';
 
 const preview = process.argv.includes('--preview');
@@ -134,7 +135,7 @@ function save(path, html) {
 const img = (p, lazy = true, i = picture(p)) => { const s = i && light(i.src); return i ? `<img src="${esc(i.src)}"${s ? ` srcset="${s} 900w, ${esc(i.src)} ${i.w || 1280}w" sizes="(max-width:640px) 60vw, 420px"` : ''} alt=""${i.w ? ` width="${i.w}" height="${i.h}"` : ''}${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : '<span class="nophoto"></span>'; };
 const credit = (i) => `${i.title ? `${esc(clip(i.title.replace(/\.jpe?g$/i, '').trim(), 60))}. ` : ''}<a href="${esc(i.page)}" rel="noopener">${esc(i.credit)}</a>, ${i.licenseUrl ? `<a href="${esc(i.licenseUrl)}" rel="noopener license">${esc(i.license)}</a>` : esc(i.license)}`;
 // Marks a story that we wrote ourselves, so that readers can tell it from the AI summaries.
-const ours = (p) => (p.own ? '<b class="ours">സ്വന്തം വാർത്ത</b> ' : '');
+const ours = (p) => (p.own ? '<b class="ours">സ്വന്തം വാർത്ത</b> ' : p.release ? '<b class="ours gov">സർക്കാർ അറിയിപ്പ്</b> ' : '');
 const kicker = (p) => `<p class="meta">${ours(p)}<a href="${labelPath(p)}">${label(p)}</a> ${time(p.date)}</p>`;
 const card = (p, { h = 3, sum = true, pic = picture } = {}) => `<article class="card"><a class="ph" href="${p.path}" tabindex="-1" aria-hidden="true">${img(p, true, pic(p))}</a><div><h${h}><a href="${p.path}">${esc(p.title)}</a></h${h}>${sum && p.summary ? `<p>${esc(clip(p.summary, 150))}</p>` : ''}${kicker(p)}</div></article>`;
 
@@ -148,26 +149,28 @@ const recent = (p) => now - Date.parse(p.date) < 3 * 864e5;
 const best = (list) => { const l = ranked.filter((p) => recent(p) && list(p)); return l.length ? l : posts.filter(list); };
 const from = (...ids) => (p) => ids.includes(p.section);
 const world = topFirst(best(from('world')), now, picture);
-const capital = ranked.filter((p) => recent(p) && p.district === 'thiruvananthapuram');
+// Beside them, today's government releases go before other news (Hashim, 2026-12-30).
+const official = (list) => releasesFirst(list, now);
+const capital = official(ranked.filter((p) => recent(p) && p.district === 'thiruvananthapuram'));
 const taken = capital.length ? capital.slice(0, 1) : [];
 // With no fresh story from the capital, another Kerala district stands in.
-const places = [world, best((p) => p.section === 'kerala' && !p.district), [...taken, ...best(from('districts')), ...best(from('kerala'))], best(from('india')), best(from('gulf'))];
+const places = [world, official(best((p) => p.section === 'kerala' && !p.district)), [...taken, ...official(best(from('districts'))), ...official(best(from('kerala')))], best(from('india')), best(from('gulf'))];
 const lead = places.flatMap((list) => { const one = fresh(list, 1); return one.length ? one : fresh(ranked, 1); });
-lead.push(...fresh(ranked, 3));
+lead.push(...fresh(official(ranked), 3));
 const heads = readJson(join(content, 'headlines.json'), null);
 const headlines = heads ? heads.items.filter((h) => safeUrl(h.url) && now - Date.parse(h.at) < 2 * 864e5) : [];
 const headline = (h) => `<li><a href="${esc(h.url)}" rel="noopener nofollow">${esc(h.title)}</a> <span>${esc(h.site)}, ${time(h.at)}</span></li>`;
 const gdelt = '<p class="note">തലക്കെട്ടുകൾ അതത് പ്രസാധകരുടേത്; വായിക്കാൻ അവരുടെ സൈറ്റ് തുറക്കും. ലിങ്കുകൾ കണ്ടെത്തിയത് <a href="https://www.gdeltproject.org/" rel="noopener">GDELT Project</a> വഴി.</p>';
 
-const blocks = c.sections.map((s) => ({ s, list: fresh(posts.filter((p) => p.section === s.id), 7) })).filter((b) => b.list.length);
+const blocks = c.sections.map((s) => ({ s, list: fresh(official(posts.filter((p) => p.section === s.id)), 7) })).filter((b) => b.list.length);
 const words = (p) => ((p.brief || !p.body.length ? p.summary : p.body.join(' ')) || p.summary).replace(/(^|\s)[#*]+|[#*]+(?=\s|$)/g, '$1').trim();
 // A file photo appears once on a page, not beside itself.
 const once = () => { const seen = new Set(); return (p) => { const i = picture(p); if (!i || p.image) return i; if (seen.has(i.src)) return null; seen.add(i.src); return i; }; };
 const onPage = once(), onPaper = once();
 // A story printed on the page. Long ones continue on their own page.
 const piece = (p, { h = 3, photo = true, room = 330, cls = '', first = false, pic = onPage } = {}) => {
-  const all = words(p), i = photo && pic(p), more = all.length > room + 60;
-  return `<article class="piece ${cls}"><p class="meta">${ours(p)}<a href="${labelPath(p)}">${label(p)}</a> ${time(p.date)}</p><h${h}><a href="${p.path}">${esc(p.title)}</a></h${h}>${i ? `<figure><a href="${p.path}" tabindex="-1" aria-hidden="true">${img(p, !first)}</a>${i.own ? '' : `<figcaption>ഫയൽ ചിത്രം: ${credit(i)}</figcaption>`}</figure>` : ''}<p class="body">${esc(more ? clip(all, room) : all)}${more ? ` <a class="more" href="${p.path}">തുടർന്ന് വായിക്കാം</a>` : ''}</p></article>`;
+  const all = words(p), i = photo && pic(p), more = all.length > room + 60 || (p.brief && p.body.length > 1);
+  return `<article class="piece ${cls}"><p class="meta">${ours(p)}<a href="${labelPath(p)}">${label(p)}</a> ${time(p.date)}</p><h${h}><a href="${p.path}">${esc(p.title)}</a></h${h}>${i ? `<figure><a href="${p.path}" tabindex="-1" aria-hidden="true">${img(p, !first)}</a>${i.own ? '' : `<figcaption>ഫയൽ ചിത്രം: ${credit(i)}</figcaption>`}</figure>` : ''}<p class="body">${esc(clip(all, all.length > room + 60 ? room : all.length))}${more ? ` <a class="more" href="${p.path}">തുടർന്ന് വായിക്കാം</a>` : ''}</p></article>`;
 };
 const print = (p, n) => ({ t: p.title, s: clip(words(p), n), l: label(p), i: ((x) => light(x) || x)(onPaper(p)?.src) });
 const [a1, a2, a3, a4, a5, ...inner] = lead;
@@ -213,7 +216,7 @@ ${worldTick()}${weather ? `<p class="now" hidden ${PLACES.slice(0, 14).map(([id,
 <a class="cue" href="#main"><span>പത്രം തുറക്കാൻ താഴേക്ക് നീക്കുക</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
 <main id="main" class="broad"><header class="plate"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p><h1><img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347"></h1>${facts.length ? `<p class="facts">${facts.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
 <nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${preview ? '' : radioIndex}${arena ? '<a class="toplay" href="/play/">കളികൾ</a>' : ''}${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}<a href="#helps">അറിഞ്ഞിരിക്കാം</a>${arena ? '<a href="#photo">ഇന്നത്തെ ഫോട്ടോ</a><a href="#predict">പ്രവചിക്കൂ</a><a href="#problems">നാട്ടിലെ പ്രശ്നം</a>' : ''}${preview ? '' : '<a href="#mypaper">എന്റെ പത്രം</a>'}${papers.length ? '<a href="#papers">പഴയ പത്രങ്ങൾ</a>' : ''}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
-${poster('top')}<section class="front" aria-label="പ്രധാന വാർത്തകൾ">${lead.map((p, i) => piece(p, { h: 2, cls: i ? 'side' : 'lead', room: i ? 260 : 700, first: !i })).join('')}${gold}</section>${poster('front')}
+${poster('top')}<section class="front" aria-label="പ്രധാന വാർത്തകൾ">${lead.map((p, i) => piece(p, { h: 2, cls: i ? 'side' : 'lead', room: i ? (p.release ? 130 : 260) : 700, first: !i })).join('')}${gold}</section>${poster('front')}
 ${blocks.map((b) => ({ ...b, items: withBox(b, b.list.map((p, i) => piece(p, { cls: i ? '' : 'big', photo: i < 4, room: i ? 280 : 620 }))) })).map(({ s, list, items }) => `<section class="sec" id="${s.id}" aria-labelledby="s-${s.id}"><h2 id="s-${s.id}">${s.name}<a href="/${s.id}/">എല്ലാ വാർത്തകളും</a></h2><div class="cols n${items.length > list.length && list.length < 3 ? 2 : Math.min(items.length, 4)}">${items.join('')}</div></section>`).join('')}
 ${helps}
 ${arena ? photoBox() : ''}
@@ -223,7 +226,7 @@ ${preview ? '' : myPaperBox()}
 ${papersBox(papers, img)}
 ${headlines.length ? `<section class="sec" id="others" aria-labelledby="el"><h2 id="el">മറ്റു മാധ്യമങ്ങളിൽ<a href="/headlines/">എല്ലാം കാണാം</a></h2><div class="else"><ul>${headlines.slice(0, 24).map(headline).join('')}</ul>${gdelt}</div></section>` : ''}
 <section class="sec mydist" aria-labelledby="md"><h2 id="md">നിങ്ങളുടെ ജില്ല</h2><div class="dl">${c.districts.map((d) => `<a href="/districts/${d.id}/" data-d="${d.id}">${d.name}</a>`).join('')}</div></section>
-${poster('foot')}<div class="imprint"><p><b>${esc(c.name)}</b> ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a> ${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join(' ')}</p><p class="ai">${posts.some((p) => p.own) ? '“സ്വന്തം വാർത്ത” എന്നു കാണുന്നവ ഞങ്ങൾ എഴുതിയത്. മറ്റുള്ളവ AI സഹായത്തോടെ ചുരുക്കിയതാണ്; ഉറവിടം അവയിലുണ്ട്.' : 'ഇവിടത്തെ വാർത്തകൾ AI സഹായത്തോടെ ചുരുക്കിയതാണ്; ഉറവിടം ഓരോ വാർത്തയിലുമുണ്ട്.'} <a href="/about/">കൂടുതൽ അറിയാം</a></p></div></main>
+${poster('foot')}<div class="imprint"><p><b>${esc(c.name)}</b> ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a> ${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join(' ')}</p><p class="ai">${[posts.some((p) => p.own) && '“സ്വന്തം വാർത്ത” എന്നു കാണുന്നവ ഞങ്ങൾ എഴുതിയത്.', posts.some((p) => p.release) && '“സർക്കാർ അറിയിപ്പ്” എന്നു കാണുന്നവ സർക്കാരിന്റെ പത്രക്കുറിപ്പുകൾ.'].filter(Boolean).join(' ')} ${posts.some((p) => p.own || p.release) ? 'മറ്റുള്ളവ' : 'ഇവിടത്തെ വാർത്തകൾ'} AI സഹായത്തോടെ ചുരുക്കിയതാണ്; ഉറവിടം അവയിലുണ്ട്. <a href="/about/">കൂടുതൽ അറിയാം</a></p></div></main>
 <p class="tools">${arena ? '<a class="playbtn" href="/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10a5 5 0 015 5l.8 5.2a2.6 2.6 0 01-4.6 1.9L16 15H8l-2.200 3.100a2.600 2.600 0 01-4.600-1.900L2 11a5 5 0 015-5zm0 3v1.500H5.500v1.500H7v1.500h1.500V12H10v-1.500H8.500V9zm8.500 0a1.200 1.200 0 100 2.400 1.200 1.200 0 000-2.400zm2.500 2.200a1.200 1.200 0 100 2.400 1.200 1.200 0 000-2.400z" fill-rule="evenodd"/></svg>കളിക്കാം</a>' : ''}<button type="button" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9z"/><path class="on" d="M16 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>കിളിനാദം കേൾക്കാം</span></button>${preview ? '' : radioTool}</p>${preview ? '' : onAir}
 ${market ? `<script type="application/json" id="market">${JSON.stringify({ ...market, days: market.days.slice(-3) })}</script>` : ''}
 <script type="application/json" id="print">${JSON.stringify(proof).replace(/</g, '\\u003c')}</script>`
@@ -262,6 +265,7 @@ for (const s of c.sections) listing(`/${s.id}/`, s.name, posts.filter((p) => p.s
 for (const d of c.districts) listing(`/districts/${d.id}/`, d.name, posts.filter((p) => p.district === d.id), 'districts', chips(d.id));
 
 // Articles
+const link = (s) => esc(s).replace(/https?:\/\/[^\s<]*[^\s<.,;)]/g, (u) => `<a href="${u}" rel="noopener">${u}</a>`).replace(c.email, `<a href="mailto:${c.email}">${c.email}</a>`);
 const first = (list, n, ok) => { const out = []; for (const x of list) { if (out.length === n) break; if (ok(x)) out.push(x); } return out; };
 posts.forEach((p) => {
   const url = c.url + encodeURI(p.path);
@@ -271,15 +275,14 @@ posts.forEach((p) => {
   const src = p.source && safeUrl(p.source.url);
   const share = encodeURIComponent(`${p.title}\n${url}`);
   save(p.path, layout({ title: p.title, description: p.summary, path: p.path, type: 'article', image: pic?.src, active: p.section,
-    jsonld: { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: clip(p.title, 110), datePublished: p.date, dateModified: p.corrected?.at || p.updated || p.date, inLanguage: 'ml', description: p.summary, mainEntityOfPage: url, image: [c.url + (pic?.src || '/share.png')], articleSection: sectionName[p.section], author: p.by ? { '@type': 'Person', name: p.by } : { '@type': 'Organization', name: c.nameEn, url: c.url }, publisher: { '@type': 'NewsMediaOrganization', name: c.nameEn, logo: { '@type': 'ImageObject', url: `${c.url}/share.png` } }, ...(src ? { isBasedOn: src } : {}) },
-    bare: true, body: `${pic ? `<figure class="hero${pic.w && pic.w < 900 ? ' small' : ''}"><div>${img(p, false)}</div><figcaption class="wrap">${pic.own ? (pic.by ? `ഫോട്ടോ: ${esc(pic.by)}` : '') : `ഫയൽ ചിത്രം: ${credit(pic)}`}</figcaption></figure>` : ''}<div class="wrap read"><article class="story">${kicker(p)}<h1>${esc(p.title)}</h1>${p.ai && !p.brief ? `<p class="sum">${esc(p.summary)}</p>` : ''}<div class="text">${p.body.map((x) => `<p>${esc(x)}</p>`).join('')}</div>${poster('story')}${p.corrected ? `<p class="fix"><b>തിരുത്ത്, ${time(p.corrected.at)}:</b> ${esc(p.corrected.note)}</p>` : ''}
-${p.own ? `<aside class="src">${p.by ? `<p><b>എഴുതിയത്:</b> ${esc(p.by)}</p>` : ''}<p>സൗത്ത് എക്സ്പ്രസ്സ് നേരിട്ട് തയ്യാറാക്കിയ വാർത്ത.</p></aside>` : ''}${src ? `<aside class="src"><p><b>ഉറവിടം:</b> <a href="${esc(src)}" rel="noopener">${esc(p.source.name)}</a></p>${p.ai ? '<p>ഉറവിടത്തെ ആധാരമാക്കി AI സഹായത്തോടെ തയ്യാറാക്കിയ ചുരുക്കം. <a href="/about/">കൂടുതൽ അറിയാം</a></p>' : ''}</aside>` : ''}${p.links ? `<aside class="src"><p><b>കൂടുതൽ വിവരങ്ങൾ ഈ മാധ്യമങ്ങളിൽ:</b></p><ul>${p.links.filter((l) => safeUrl(l.url)).map((l) => `<li><a href="${esc(l.url)}" rel="noopener nofollow">${esc(l.title)}</a> <span>${esc(l.name)}</span></li>`).join('')}</ul><p>ഈ മാധ്യമങ്ങളുടെ തലക്കെട്ടുകളെ മാത്രം ആധാരമാക്കി AI സഹായത്തോടെ തയ്യാറാക്കിയ ചുരുക്കം. <a href="/about/">കൂടുതൽ അറിയാം</a></p></aside>` : ''}
+    jsonld: { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: clip(p.title, 110), datePublished: p.date, dateModified: p.corrected?.at || p.updated || p.date, inLanguage: 'ml', description: p.summary, mainEntityOfPage: url, image: [c.url + (pic?.src || '/share.png')], articleSection: sectionName[p.section], author: p.release ? { '@type': 'GovernmentOrganization', name: 'Information and Public Relations Department, Government of Kerala', url: 'https://prdlive.kerala.gov.in/' } : p.by ? { '@type': 'Person', name: p.by } : { '@type': 'Organization', name: c.nameEn, url: c.url }, publisher: { '@type': 'NewsMediaOrganization', name: c.nameEn, logo: { '@type': 'ImageObject', url: `${c.url}/share.png` } }, ...(src ? { isBasedOn: src } : {}) },
+    bare: true, body: `${pic ? `<figure class="hero${pic.w && pic.w < 900 ? ' small' : ''}"><div>${img(p, false)}</div><figcaption class="wrap">${pic.own ? (pic.by ? `ഫോട്ടോ: ${esc(pic.by)}` : '') : `ഫയൽ ചിത്രം: ${credit(pic)}`}</figcaption></figure>` : ''}<div class="wrap read"><article class="story">${kicker(p)}<h1>${esc(p.title)}</h1>${p.ai && !p.brief ? `<p class="sum">${esc(p.summary)}</p>` : ''}<div class="text">${p.body.map((x) => `<p>${p.release ? link(x) : esc(x)}</p>`).join('')}</div>${poster('story')}${p.corrected ? `<p class="fix"><b>തിരുത്ത്, ${time(p.corrected.at)}:</b> ${esc(p.corrected.note)}</p>` : ''}
+${p.own ? `<aside class="src">${p.by ? `<p><b>എഴുതിയത്:</b> ${esc(p.by)}</p>` : ''}<p>സൗത്ത് എക്സ്പ്രസ്സ് നേരിട്ട് തയ്യാറാക്കിയ വാർത്ത.</p></aside>` : ''}${src ? `<aside class="src"><p><b>ഉറവിടം:</b> <a href="${esc(src)}" rel="noopener">${esc(p.source.name)}</a></p>${p.release ? '<p>കേരള സർക്കാരിന്റെ ഇൻഫർമേഷൻ-പബ്ലിക് റിലേഷൻസ് വകുപ്പ് മാധ്യമങ്ങൾക്ക് നൽകിയ പത്രക്കുറിപ്പ്, പൂർണരൂപത്തിൽ.</p>' : ''}${p.ai ? '<p>ഉറവിടത്തെ ആധാരമാക്കി AI സഹായത്തോടെ തയ്യാറാക്കിയ ചുരുക്കം. <a href="/about/">കൂടുതൽ അറിയാം</a></p>' : ''}</aside>` : ''}${p.links ? `<aside class="src"><p><b>കൂടുതൽ വിവരങ്ങൾ ഈ മാധ്യമങ്ങളിൽ:</b></p><ul>${p.links.filter((l) => safeUrl(l.url)).map((l) => `<li><a href="${esc(l.url)}" rel="noopener nofollow">${esc(l.title)}</a> <span>${esc(l.name)}</span></li>`).join('')}</ul><p>ഈ മാധ്യമങ്ങളുടെ തലക്കെട്ടുകളെ മാത്രം ആധാരമാക്കി AI സഹായത്തോടെ തയ്യാറാക്കിയ ചുരുക്കം. <a href="/about/">കൂടുതൽ അറിയാം</a></p></aside>` : ''}
 <p class="share"><a href="https://wa.me/?text=${share}" rel="noopener">WhatsApp-ൽ പങ്കിടുക</a><button type="button" data-copy="${esc(url)}">ലിങ്ക് പകർത്തുക</button><a href="mailto:${c.email}?subject=${encodeURIComponent('തിരുത്തൽ: ' + url)}">പിശക് അറിയിക്കുക</a></p>${poster('below')}</article>
 ${related.length ? `<aside class="rel" aria-labelledby="rl"><h2 id="rl">കൂടുതൽ വായിക്കാം</h2>${related.map((x, i) => card(x, { sum: false }) + (i === Math.min(1, related.length - 1) ? poster('side') : '')).join('')}${poster('small')}</aside>` : ''}</div>` }));
 });
 
 // Fixed pages, search, 404
-const link = (s) => esc(s).replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}" rel="noopener">${u}</a>`).replace(c.email, `<a href="mailto:${c.email}">${c.email}</a>`);
 for (const p of pages) save(`/${p.slug}/`, layout({ title: p.title, path: `/${p.slug}/`, description: p.body[0], script: p.slug === 'advertise' && !preview ? '/ads.js' : '', body: p.slug === 'advertise' ? adsPage(c) : `<article class="story fixed"><h1>${p.title}</h1><div class="text">${p.body.map((x) => x.startsWith('## ') ? `<h2>${esc(x.slice(3))}</h2>` : `<p>${link(x)}</p>`).join('')}</div></article>` }));
 if (!preview && ratesPage(c)) save('/rates/', layout({ title: 'പരസ്യ നിരക്കുകൾ', path: '/rates/', noindex: true, description: ratesText(c), body: ratesPage(c) }));
 if (arena) save('/play/', layout({ title: 'കളിക്കളം', path: '/play/', active: 'play', description: 'ക്രിക്കറ്റ്, ഓട്ടോ ഓട്ടം, സ്വർണവില, ക്രിക്കറ്റ് പ്രവചനം: ലീഡർബോർഡ് സഹിതം മലയാളം കളികൾ.', script: '/play.js', body: playPage(c.districts, sponsors.cricket) }));

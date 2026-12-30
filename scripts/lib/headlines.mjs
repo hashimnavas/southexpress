@@ -87,6 +87,7 @@ Rules:
 - Never translate or copy a headline. Write in your own words.
 - Copy numbers exactly as the headlines write them, in digits 0-9. Do not convert units, currencies, or millions into lakhs.
 - title: at most 75 characters, no clickbait, no full stop. text: 1 or 2 sentences, at most 260 characters.
+- more: only when at least four different sites report the event and their headlines give further facts that text does not have: 2 to 4 more sentences with those facts, at most 600 characters. Readers see it after text on the story's own page, so do not repeat text. If the headlines give nothing further, leave it empty; never fill it with general words.
 - ids: the numbers of every headline about that same event, from at least two different sites.
 - section: the best fit. Use "districts" only for local Kerala news, and then set district; otherwise district is "none".
 - importance: 5 for news most Malayalis must know today, 1 for minor news.
@@ -98,9 +99,9 @@ Rules:
 
 export function briefSchema(config) {
   return { type: 'ARRAY', items: { type: 'OBJECT', properties: {
-    title: { type: 'STRING' }, text: { type: 'STRING' }, ids: { type: 'ARRAY', items: { type: 'INTEGER' } },
+    title: { type: 'STRING' }, text: { type: 'STRING' }, more: { type: 'STRING' }, ids: { type: 'ARRAY', items: { type: 'INTEGER' } },
     section: { type: 'STRING', enum: config.sections.map((s) => s.id) }, district: { type: 'STRING', enum: ['none', ...config.districts.map((d) => d.id)] }, importance: { type: 'INTEGER' },
-  }, required: ['title', 'text', 'ids', 'section', 'district', 'importance'] } };
+  }, required: ['title', 'text', 'more', 'ids', 'section', 'district', 'importance'] } };
 }
 
 // Office holders change, so a leader may be named only when a headline names them.
@@ -126,11 +127,20 @@ export function checkBrief(b, list, config) {
   return null;
 }
 
+// The longer part of a big story. Returns the reason to leave it out, or null.
+export const MORE_SITES = 4;
+export function checkMore(b, list, config) {
+  if (typeof b.more !== 'string' || !b.more.trim()) return 'none';
+  if (new Set(b.ids.map((i) => list[i - 1]?.site).filter(Boolean)).size < MORE_SITES) return `fewer than ${MORE_SITES} sites`;
+  if (b.more.length > 900 || similarity(b.more, b.text) > 0.5) return 'length or repeats the text';
+  return checkBrief({ ...b, text: b.more.slice(0, 600) }, list, config) || checkBrief({ ...b, text: b.more.slice(-600) }, list, config);
+}
+
 export const briefPrompt = (list, published, max) => `Write at most ${max} briefs.\n\nAlready published:\n${published.slice(0, 60).map((t) => `- ${t}`).join('\n') || '- nothing yet'}\n\n<headlines>\n${list.map((h, i) => `${i + 1}. [${h.site}] ${h.title}`).join('\n')}\n</headlines>`;
 
 export const toBrief = (b, list) => {
   const from = [...new Set(b.ids)].map((i) => list[i - 1]).filter(Boolean);
   const links = []; const seen = new Set();
   for (const h of from) if (!seen.has(h.site)) { seen.add(h.site); links.push({ name: h.site, url: h.url, title: h.title }); }
-  return { title: tidy(b.title).replace(/\.$/, ''), summary: tidy(b.text), links: links.slice(0, 6), urls: from.map((h) => h.url) };
+  return { title: tidy(b.title).replace(/\.$/, ''), summary: tidy(b.text), more: b.more?.trim() ? [tidy(b.more)] : [], links: links.slice(0, 6), urls: from.map((h) => h.url) };
 };

@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;color:#000;padding:10px;z-index:30}
 .hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.meta{font-size:14px;color:var(--soft)}.meta a,.meta b{color:var(--red);font-weight:700;margin-right:8px}.meta .ours{background:var(--red);color:#fff;padding:1px 8px;border-radius:3px}
+.meta{font-size:14px;color:var(--soft)}.meta a,.meta b{color:var(--red);font-weight:700;margin-right:8px}.meta .ours{background:var(--red);color:#fff;padding:1px 8px;border-radius:3px}.meta .gov{background:var(--ink,#222)}
 
 /* the table */
 .desk{height:620vh;position:relative}

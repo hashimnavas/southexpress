@@ -37,8 +37,14 @@ To correct a story, edit its file and add `"corrected": { "at": "<time>", "note"
 - Drafts are only in the database and not in the weekly backup. Published stories are also kept here in the repository.
 - Photos are made smaller in the browser, which also removes the place where they were taken.
 
+## Government releases
+Press releases from PRD Live run in full and without AI (`scripts/lib/releases.mjs`; `"full": true` in `sources.json`), with the mark "സർക്കാർ അറിയിപ്പ്". `categorySections` gives each PRD category a section and an importance. For 24 hours those with importance 3 or more go before other news in the Kerala and Thiruvananthapuram places, the other front stories and each section; World, India and Gulf keep their places. Job and course notices (2) do not. The front page shows the beginning and the story page the full text. PRD's photos are not used.
+A release that PRD changes within 7 days is changed here too, unless it has a `corrected` note.
+
 ## How AI stories are kept in check
 Each one links to its sources and says AI helped. Before it goes online a second request (`scripts/lib/guard.mjs`) looks for every name, place and "who did what" in the sources and must quote them; what is not found, or could not be checked, is not published. Fixed rules also stop crimes involving children and named private people in crime stories. A story is thrown away if it has a number the source does not have, is not in Malayalam, or, for headline briefs, is not reported by two different sites. Mistakes can still get through.
+
+When four or more sites report an event, the brief may have a longer part (`more`), checked by itself and shown only on the story page.
 
 ## The newspaper on the table
 The front page is a 3D scene: scrolling moves a hand that takes the tea away and a hand that opens the paper. `static/table/wide` (computers) and `static/table/tall` (phones) hold the 100 rendered pictures of the movement, ten to a file (`cam.json` has each length), each with a mask that shows where bare paper is visible. `static/paper.js` prints today's stories onto the moving pages, so the pictures never need rendering again. Steam and leaf shadows are drawn live. People who ask their device for less motion get the newspaper directly.

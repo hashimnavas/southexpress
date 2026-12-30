@@ -12,18 +12,12 @@
     {
       "id": "prd",
       "name": "PRD Live, കേരള സർക്കാർ",
-      "type": "rss",
-      "url": "https://prdlive.kerala.gov.in/feed",
-      "section": "kerala",
-      "why": "Kerala government press releases"
-    },
-    {
-      "id": "prd-districts",
-      "name": "PRD Live, കേരള സർക്കാർ",
       "type": "wp",
-      "url": "https://prdlive.kerala.gov.in/wp-json/wp/v2/posts?per_page=30&categories=150,151,152,153,162,163,161,160,159,158,157,156,155,154",
-      "section": "districts",
-      "why": "Kerala government district news",
+      "full": true,
+      "days": 7,
+      "url": "https://prdlive.kerala.gov.in/wp-json/wp/v2/posts?per_page=50",
+      "section": "kerala",
+      "why": "Kerala government press releases, given to newspapers to print; used in full",
       "categoryDistricts": {
         "150": "thiruvananthapuram",
         "151": "kollam",
@@ -39,6 +33,19 @@
         "156": "wayanad",
         "155": "kannur",
         "154": "kasaragod"
+      },
+      "categorySections": {
+        "c9": ["kerala", 5],
+        "c27494": ["kerala", 5],
+        "c2239": ["kerala", 5],
+        "c13": ["jobs", 2],
+        "c6": ["education", 2],
+        "c7": ["health", 3],
+        "c8": ["culture", 3],
+        "c206": ["culture", 3],
+        "c168": ["india", 3],
+        "c209": ["kerala", 2],
+        "c5": ["kerala", 4]
       }
     },
     {
