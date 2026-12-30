@@ -94,9 +94,12 @@ export function checkedPhoto(story, list, avoid = new Set()) {
   return photo;
 }
 
-// A picked photo for the story's district or section. One that shows a named place is only for stories that name it.
+// A general photo for a story without its own: first by topic, in the order of the list, then by place.
+// The topic or the place must be named in the title. When nothing fits there is no photo: scenery beside hard news looks wrong.
 export function stockFor(p, stock) {
-  const about = `${p.title} ${p.summary || ''}`;
-  const set = (stock[p.district] || stock[p.section] || []).filter((x) => !x.only || x.only.some((w) => about.includes(w)));
-  return set.length ? set[[...p.id].reduce((n, x) => n + x.charCodeAt(0), 0) % set.length] : null;
+  const pick = (set) => set[[...p.id].reduce((n, x) => n + x.charCodeAt(0), 0) % set.length];
+  const title = same(p.title), topic = (stock.topics || []).find((t) => (!t.sections || t.sections.includes(p.section)) && (!t.words || has(title, t.words)));
+  if (topic) return pick(topic.photos);
+  const set = crime(p.title) ? [] : (stock[p.district] || stock[p.section] || []).filter((x) => x.only && has(title, x.only));
+  return set.length ? pick(set) : null;
 }

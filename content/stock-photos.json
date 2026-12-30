@@ -1,33 +1,13 @@
 {
- "kerala": [
-  {
-   "src": "/photos/8cbaa0130251.jpg",
-   "w": 1280,
-   "h": 960,
-   "title": "Kerala backwater scene.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Kerala_backwater_scene.jpg",
-   "license": "CC BY 2.0",
-   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-   "credit": "https://www.flickr.com/photos/thursdaynext/"
-  },
-  {
-   "src": "/photos/d2d5cf139662.jpg",
-   "w": 1280,
-   "h": 853,
-   "title": "Kerala backwaters, Houseboats, India.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Kerala_backwaters,_Houseboats,_India.jpg",
-   "license": "CC BY 4.0",
-   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-   "credit": "Vyacheslav Argenberg"
-  }
- ],
  "districts": [
   {
    "src": "/photos/c90dcadc4e4c.jpg",
    "w": 1280,
    "h": 720,
    "title": "The Rivers of Wayanad.jpg",
-   "only": ["വയനാട"],
+   "only": [
+    "വയനാട"
+   ],
    "page": "https://commons.wikimedia.org/wiki/File:The_Rivers_of_Wayanad.jpg",
    "license": "CC BY-SA 4.0",
    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
@@ -40,7 +20,12 @@
    "w": 1280,
    "h": 853,
    "title": "Dubai skyline unsplash.jpg",
-   "only": ["ദുബായ്", "ദുബൈ", "യുഎഇ", "യു.എ.ഇ"],
+   "only": [
+    "ദുബായ്",
+    "ദുബൈ",
+    "യുഎഇ",
+    "യു.എ.ഇ"
+   ],
    "page": "https://commons.wikimedia.org/wiki/File:Dubai_skyline_unsplash.jpg",
    "license": "CC0",
    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
@@ -51,23 +36,920 @@
    "w": 1280,
    "h": 844,
    "title": "Doha Skyline 02.jpg",
-   "only": ["ഖത്തർ", "ദോഹ"],
+   "only": [
+    "ഖത്തർ",
+    "ദോഹ"
+   ],
    "page": "https://commons.wikimedia.org/wiki/File:Doha_Skyline_02.jpg",
    "license": "CC BY 4.0",
    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
    "credit": "Zairon"
   }
  ],
- "india": [
+ "topics": [
   {
-   "src": "/photos/8f225a4be7fa.jpg",
-   "w": 1280,
-   "h": 782,
-   "title": "India Gate at night .JPG",
-   "page": "https://commons.wikimedia.org/wiki/File:India_Gate_at_night_.JPG",
-   "license": "CC BY-SA 3.0",
-   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-   "credit": "Yash stealth"
+   "topic": "UN",
+   "words": [
+    "യുഎൻ",
+    "ഐക്യരാഷ്ട്ര"
+   ],
+   "photos": [
+    {
+     "src": "/photos/3583d017c7a1.jpg",
+     "w": 960,
+     "h": 534,
+     "title": "Shore of the East River with Headquarters of the United Nations, New York City, 20231005 1131 2226.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Shore_of_the_East_River_with_Headquarters_of_the_United_Nations,_New_York_City,_20231005_1131_2226.jpg",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+     "credit": "Jakub Hałun"
+    },
+    {
+     "src": "/photos/a54d9eedcba1.jpg",
+     "w": 960,
+     "h": 768,
+     "title": "Boat passing United Nations Headquarters and surrounds, seen from the East River.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Boat_passing_United_Nations_Headquarters_and_surrounds,_seen_from_the_East_River.jpg",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+     "credit": "Jdforrester"
+    }
+   ]
+  },
+  {
+   "topic": "Computers",
+   "words": [
+    "ഹാക്ക",
+    "സൈബ",
+    "ക്രിപ്റ്റോ",
+    "എഐ ",
+    "എഐ:",
+    "ജെമിനി",
+    "നിർമിതബുദ്ധി"
+   ],
+   "photos": [
+    {
+     "src": "/photos/9a8cd068b7c4.jpg",
+     "w": 960,
+     "h": 640,
+     "title": "Code on computer monitor (Unsplash).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Code_on_computer_monitor_(Unsplash).jpg",
+     "license": "CC0",
+     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "credit": "Markus Spiske markusspiske"
+    },
+    {
+     "src": "/photos/83cfeaf35e2a.jpg",
+     "w": 960,
+     "h": 640,
+     "title": "CSS code on a screen (Unsplash).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:CSS_code_on_a_screen_(Unsplash).jpg",
+     "license": "CC0",
+     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "credit": "Sai Kiran Anagani _imkiran"
+    },
+    {
+     "src": "/photos/fec227586e23.jpg",
+     "w": 960,
+     "h": 640,
+     "title": "Digital Background.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Digital_Background.jpg",
+     "license": "CC0",
+     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "credit": "Smile_Eh"
+    },
+    {
+     "src": "/photos/98ad3770b148.jpg",
+     "w": 960,
+     "h": 640,
+     "title": "QWERTY keyboard.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:QWERTY_keyboard.jpg",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "credit": "MichaelMaggs"
+    }
+   ]
+  },
+  {
+   "topic": "Kerala Police",
+   "words": [
+    "പൊലീസ",
+    "പോലീസ",
+    "എഡിജിപി",
+    "ഡിജിപി",
+    "അറസ്റ്റ",
+    "എംആർ അജിത്",
+    "എം.ആർ. അജിത്"
+   ],
+   "sections": [
+    "kerala",
+    "districts"
+   ],
+   "photos": [
+    {
+     "src": "/photos/e0cb03701e93.jpg",
+     "w": 960,
+     "h": 639,
+     "title": "KeralaPolice@Kochi.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:KeralaPolice@Kochi.jpg",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "credit": "Captain"
+    },
+    {
+     "src": "/photos/305d7d32eeef.jpg",
+     "w": 960,
+     "h": 641,
+     "title": "Thrissur City Police111.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:Thrissur_City_Police111.JPG",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "credit": "Jpullokaran"
+    },
+    {
+     "src": "/photos/2b2c812f5791.jpg",
+     "w": 960,
+     "h": 625,
+     "title": "Kerala Police Academy - Ramavarmapuram Thrissur.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Kerala_Police_Academy_-_Ramavarmapuram_Thrissur.jpg",
+     "license": "CC0",
+     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "credit": "Krishnachandranvn"
+    }
+   ]
+  },
+  {
+   "topic": "Kerala High Court",
+   "words": [
+    "ഹൈക്കോടതി"
+   ],
+   "sections": [
+    "kerala",
+    "districts"
+   ],
+   "photos": [
+    {
+     "src": "/photos/21e524b369e4.jpg",
+     "w": 960,
+     "h": 519,
+     "title": "High Court of Kerala Building.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:High_Court_of_Kerala_Building.jpg",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "credit": "Augustus Binu / www.dreamsparrow.net / facebook"
+    }
+   ]
+  },
+  {
+   "topic": "Supreme Court",
+   "words": [
+    "സുപ്രീം കോട",
+    "സുപ്രീംകോട"
+   ],
+   "sections": [
+    "kerala",
+    "districts",
+    "india"
+   ],
+   "photos": [
+    {
+     "src": "/photos/689f62e362a7.jpg",
+     "w": 960,
+     "h": 598,
+     "title": "Supreme Court of India 01.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Supreme_Court_of_India_01.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Subhashish Panigrahi"
+    },
+    {
+     "src": "/photos/7f60d65f1702.jpg",
+     "w": 960,
+     "h": 640,
+     "title": "Supreme Court of India.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Supreme_Court_of_India.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Subhashish Panigrahi"
+    }
+   ]
+  },
+  {
+   "topic": "Courts",
+   "words": [
+    "കോടതി",
+    "ജാമ്യ",
+    "പരോള",
+    "തടവ്",
+    "ശിക്ഷ"
+   ],
+   "photos": [
+    {
+     "src": "/photos/65e629d36c01.jpg",
+     "w": 960,
+     "h": 727,
+     "title": "Legal Gavel (27571702173).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Legal_Gavel_(27571702173).jpg",
+     "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+     "credit": "Blogtrepreneur"
+    }
+   ]
+  },
+  {
+   "topic": "Parliament",
+   "words": [
+    "പാർലമെന്റ",
+    "ലോക്സഭ",
+    "രാജ്യസഭ",
+    "എംപിമാ"
+   ],
+   "sections": [
+    "kerala",
+    "districts",
+    "india",
+    "sports"
+   ],
+   "photos": [
+    {
+     "src": "/photos/d9478cddcd97.jpg",
+     "w": 960,
+     "h": 632,
+     "title": "Sansad Bhavan, Delhi, BNK.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sansad_Bhavan,_Delhi,_BNK.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Nikhilb239"
+    }
+   ]
+  },
+  {
+   "topic": "Elections",
+   "words": [
+    "തിരഞ്ഞെടുപ്പ",
+    "വോട്ട",
+    "സീറ്റ് വിഭജന"
+   ],
+   "sections": [
+    "kerala",
+    "districts",
+    "india"
+   ],
+   "photos": [
+    {
+     "src": "/photos/b726506705fb.jpg",
+     "w": 960,
+     "h": 540,
+     "title": "Contr Unit of Electronic Voting Machine 2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Contr_Unit_of_Electronic_Voting_Machine_2.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Shagil Kannur"
+    }
+   ]
+  },
+  {
+   "topic": "Kerala Assembly",
+   "words": [
+    "നിയമസഭ",
+    "മുഖ്യമന്ത്രി",
+    "മന്ത്രി"
+   ],
+   "sections": [
+    "kerala",
+    "districts"
+   ],
+   "photos": [
+    {
+     "src": "/photos/8abf210621c6.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "Kerala State Legislative Assembly building, Trivandrum - sautvmcc2k26 (1).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Kerala_State_Legislative_Assembly_building,_Trivandrum_-_sautvmcc2k26_(1).jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Vinayaraj"
+    },
+    {
+     "src": "/photos/9a20ceeb20e4.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "Kerala State Legislative Assembly building, Trivandrum - sautvmcc2k26 (14).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Kerala_State_Legislative_Assembly_building,_Trivandrum_-_sautvmcc2k26_(14).jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Vinayaraj"
+    }
+   ]
+  },
+  {
+   "topic": "Bird flu",
+   "words": [
+    "പക്ഷിപ്പനി"
+   ],
+   "photos": [
+    {
+     "src": "/photos/d1edaf8b6f14.jpg",
+     "w": 960,
+     "h": 640,
+     "title": "Poultry Farm in Namakkal, Tamil Nadu.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Poultry_Farm_in_Namakkal,_Tamil_Nadu.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Matthew T Rader"
+    }
+   ]
+  },
+  {
+   "topic": "Hospitals",
+   "words": [
+    "ആശുപത്രി",
+    "ചികിത്സ",
+    "ഹൃദയാഘാത",
+    "രോഗ",
+    "എബോള",
+    "മരുന്ന"
+   ],
+   "photos": [
+    {
+     "src": "/photos/818ccb080d47.jpg",
+     "w": 960,
+     "h": 656,
+     "title": "2023 Stetoskop.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:2023_Stetoskop.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Jacek Halicki"
+    },
+    {
+     "src": "/photos/d00bc675f0f9.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "Stethoscope-ja-2019.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Stethoscope-ja-2019.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "melvil"
+    }
+   ]
+  },
+  {
+   "topic": "Health",
+   "sections": [
+    "health"
+   ],
+   "photos": [
+    {
+     "src": "/photos/818ccb080d47.jpg",
+     "w": 960,
+     "h": 656,
+     "title": "2023 Stetoskop.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:2023_Stetoskop.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Jacek Halicki"
+    },
+    {
+     "src": "/photos/d00bc675f0f9.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "Stethoscope-ja-2019.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Stethoscope-ja-2019.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "melvil"
+    },
+    {
+     "src": "/photos/95a4fa0eee4b.jpg",
+     "w": 960,
+     "h": 734,
+     "title": "Doctors stethoscope 1.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Doctors_stethoscope_1.jpg",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "credit": "Stethoscopes"
+    }
+   ]
+  },
+  {
+   "topic": "Ships",
+   "words": [
+    "കപ്പ",
+    "ഹോർമുസ",
+    "ഹോർമൂസ"
+   ],
+   "photos": [
+    {
+     "src": "/photos/8b29fdde6d15.jpg",
+     "w": 960,
+     "h": 522,
+     "title": "Oil tanker approaching FPSO.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Oil_tanker_approaching_FPSO.jpg",
+     "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+     "credit": "Jon Olav Eikenes"
+    }
+   ]
+  },
+  {
+   "topic": "Money",
+   "words": [
+    "ബാങ്ക",
+    "ധനമന്ത്ര",
+    "രൂപയു"
+   ],
+   "sections": [
+    "kerala",
+    "districts",
+    "india"
+   ],
+   "photos": [
+    {
+     "src": "/photos/f66137c402f5.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "Indian 100 and 2000 rupee notes (32190943222).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Indian_100_and_2000_rupee_notes_(32190943222).jpg",
+     "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+     "credit": "Monito - Money Transfer Comparison"
+    }
+   ]
+  },
+  {
+   "topic": "Fog",
+   "words": [
+    "മൂടൽമഞ്ഞ",
+    "ശൈത്യം",
+    "അതിശൈത്യ"
+   ],
+   "sections": [
+    "india"
+   ],
+   "photos": [
+    {
+     "src": "/photos/ed427ecee8d8.jpg",
+     "w": 960,
+     "h": 640,
+     "title": "Approach to Humayun's tomb.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Approach_to_Humayun%27s_tomb.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Sudipta Maulik"
+    },
+    {
+     "src": "/photos/bab46a4c3605.jpg",
+     "w": 960,
+     "h": 640,
+     "title": "Symetry of Humayun's tomb.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Symetry_of_Humayun%27s_tomb.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Sudipta Maulik"
+    }
+   ]
+  },
+  {
+   "topic": "Fishing",
+   "words": [
+    "മത്സ്യത്തൊഴിലാളി"
+   ],
+   "sections": [
+    "kerala",
+    "districts",
+    "india"
+   ],
+   "photos": [
+    {
+     "src": "/photos/094c601da5e5.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "Fishing boats in Kerala, India.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Fishing_boats_in_Kerala,_India.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Josephgeorge23"
+    }
+   ]
+  },
+  {
+   "topic": "Fire",
+   "words": [
+    "തീപിടി"
+   ],
+   "sections": [
+    "kerala",
+    "districts"
+   ],
+   "photos": [
+    {
+     "src": "/photos/e3e99ce3df60.jpg",
+     "w": 960,
+     "h": 699,
+     "title": "Kerala Fire and Rescue Services Leyland water tender.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Kerala_Fire_and_Rescue_Services_Leyland_water_tender.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Shagil Kannur"
+    },
+    {
+     "src": "/photos/7ed953cd4745.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "Kerala Fire & Recue Service Vehicle.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Kerala_Fire_%26_Recue_Service_Vehicle.jpg",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+     "credit": "Vaikoovery"
+    }
+   ]
+  },
+  {
+   "topic": "Trains",
+   "words": [
+    "ട്രെയി",
+    "വന്ദേഭാരത",
+    "റെയിൽവേ"
+   ],
+   "sections": [
+    "kerala",
+    "districts",
+    "india"
+   ],
+   "photos": [
+    {
+     "src": "/photos/c696015b6b55.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "Vande Bharat Express at Anand Vihar Terminal.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Vande_Bharat_Express_at_Anand_Vihar_Terminal.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Ravi Dwivedi"
+    }
+   ]
+  },
+  {
+   "topic": "Highways",
+   "words": [
+    "ദേശീയപാത",
+    "ടോൾ"
+   ],
+   "sections": [
+    "india"
+   ],
+   "photos": [
+    {
+     "src": "/photos/9ba94691ae59.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "National Highway 28, Parsauni Khem, Bihar 845412,India.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:National_Highway_28,_Parsauni_Khem,_Bihar_845412,India.jpg",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+     "credit": "Saddam Hussain Ansari"
+    }
+   ]
+  },
+  {
+   "topic": "Autos",
+   "words": [
+    "ഓട്ടോ"
+   ],
+   "sections": [
+    "kerala",
+    "districts"
+   ],
+   "photos": [
+    {
+     "src": "/photos/edacb6ff9d9b.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "Auto Rickshaw - ഓട്ടോറിക്ഷ.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:Auto_Rickshaw_-_%E0%B4%93%E0%B4%9F%E0%B5%8D%E0%B4%9F%E0%B5%8B%E0%B4%B1%E0%B4%BF%E0%B4%95%E0%B5%8D%E0%B4%B7.JPG",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "credit": "കാക്കര"
+    }
+   ]
+  },
+  {
+   "topic": "Schools",
+   "words": [
+    "സ്കൂൾ",
+    "സ്കൂള",
+    "വിദ്യാഭ്യാസ",
+    "പരീക്ഷയ",
+    "പരീക്ഷാ"
+   ],
+   "sections": [
+    "kerala",
+    "districts"
+   ],
+   "photos": [
+    {
+     "src": "/photos/160418aa34e6.jpg",
+     "w": 960,
+     "h": 540,
+     "title": "A Classroom in a Government Primary school in Kerala.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:A_Classroom_in_a_Government_Primary_school_in_Kerala.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Ramjchandran"
+    }
+   ]
+  },
+  {
+   "topic": "Schools in India",
+   "words": [
+    "സ്കൂൾ",
+    "സ്കൂള",
+    "വിദ്യാഭ്യാസ",
+    "പരീക്ഷയ",
+    "പരീക്ഷാ"
+   ],
+   "sections": [
+    "india"
+   ],
+   "photos": [
+    {
+     "src": "/photos/28000a04ad10.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "Classroom in Mother's International School, Delhi.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:Classroom_in_Mother%27s_International_School,_Delhi.JPG",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Prateek Karandikar"
+    }
+   ]
+  },
+  {
+   "topic": "Rain",
+   "words": [
+    "മഴ"
+   ],
+   "sections": [
+    "kerala",
+    "districts"
+   ],
+   "photos": [
+    {
+     "src": "/photos/2490b6877765.jpg",
+     "w": 960,
+     "h": 541,
+     "title": "Umbrella and driving in monsoon rain.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Umbrella_and_driving_in_monsoon_rain.jpg",
+     "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+     "credit": "Prasad Pillai from Muscat, Oman"
+    }
+   ]
+  },
+  {
+   "topic": "Forest",
+   "words": [
+    "വനാന്തര",
+    "വനം",
+    "കാട്ടാന",
+    "കാട്ടുപോത്ത"
+   ],
+   "sections": [
+    "kerala",
+    "districts"
+   ],
+   "photos": [
+    {
+     "src": "/photos/959554e77f86.jpg",
+     "w": 960,
+     "h": 640,
+     "title": "Kulamavu Idukki SH33 Forest Kerala Mar22 A7C 01129.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Kulamavu_Idukki_SH33_Forest_Kerala_Mar22_A7C_01129.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "This Photo was taken by Timothy A. Gonsalves . Feel free to use my photos, but p"
+    }
+   ]
+  },
+  {
+   "topic": "Phones",
+   "words": [
+    "മൊബൈൽ",
+    "സോഷ്യൽ മീഡിയ",
+    "മെറ്റ"
+   ],
+   "photos": [
+    {
+     "src": "/photos/c313ebb92d0d.jpg",
+     "w": 960,
+     "h": 608,
+     "title": "Smartphone display screen.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Smartphone_display_screen.jpg",
+     "license": "CC0",
+     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "credit": "Skitterphoto"
+    }
+   ]
+  },
+  {
+   "topic": "Chess",
+   "words": [
+    "ചെസ"
+   ],
+   "sections": [
+    "sports"
+   ],
+   "photos": [
+    {
+     "src": "/photos/a41df92dba88.jpg",
+     "w": 960,
+     "h": 640,
+     "title": "Chess board with pieces.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Chess_board_with_pieces.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Aaaatu"
+    },
+    {
+     "src": "/photos/de998b236644.jpg",
+     "w": 960,
+     "h": 640,
+     "title": "Chess pieces close up.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Chess_pieces_close_up.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Aaaatu"
+    }
+   ]
+  },
+  {
+   "topic": "Cricket",
+   "words": [
+    "ക്രിക്കറ്റ",
+    "ട്വന്റി",
+    "ഐപിഎ"
+   ],
+   "sections": [
+    "sports"
+   ],
+   "photos": [
+    {
+     "src": "/photos/fb0b9449b415.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "Kookaburra red test cricket ball 02.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Kookaburra_red_test_cricket_ball_02.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "SpesBona"
+    },
+    {
+     "src": "/photos/e1d71cb2600b.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "Cricket ball and boundary rope at North London Cricket Club Crouch End London 2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Cricket_ball_and_boundary_rope_at_North_London_Cricket_Club_Crouch_End_London_2.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Acabashi"
+    }
+   ]
+  },
+  {
+   "topic": "Cinema",
+   "sections": [
+    "cinema"
+   ],
+   "photos": [
+    {
+     "src": "/photos/d3c0e6725a5f.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "Columbia City Cinema main hall.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Columbia_City_Cinema_main_hall.jpg",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+     "credit": "Joe Mabel"
+    },
+    {
+     "src": "/photos/ac99435eb122.jpg",
+     "w": 960,
+     "h": 679,
+     "title": "Luxury Movie Theater Seats.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Luxury_Movie_Theater_Seats.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Author0612"
+    },
+    {
+     "src": "/photos/3349daca9f84.jpg",
+     "w": 960,
+     "h": 720,
+     "title": "Bell & Howell film projector Recreation Hall The Retreat Hospital Aug25 02.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Bell_%26_Howell_film_projector_Recreation_Hall_The_Retreat_Hospital_Aug25_02.jpg",
+     "license": "CC0",
+     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "credit": "Malcolmxl5"
+    }
+   ]
+  },
+  {
+   "topic": "US Congress",
+   "words": [
+    "യുഎസ് കോൺഗ്രസ",
+    "യുഎസ് സെനറ്റ"
+   ],
+   "sections": [
+    "world"
+   ],
+   "photos": [
+    {
+     "src": "/photos/996a22d9b6ae.jpg",
+     "w": 960,
+     "h": 497,
+     "title": "US Capitol west side.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:US_Capitol_west_side.JPG",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "credit": "Martin Falbisoner"
+    }
+   ]
+  },
+  {
+   "topic": "White House",
+   "words": [
+    "വൈറ്റ് ഹൗസ"
+   ],
+   "sections": [
+    "world"
+   ],
+   "photos": [
+    {
+     "src": "/photos/86271dcf8a7b.jpg",
+     "w": 960,
+     "h": 711,
+     "title": "WhiteHouseSouthFacade.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:WhiteHouseSouthFacade.JPG",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "credit": "This image or media was taken or created by Matt H. Wade . To see his entire por"
+    }
+   ]
+  },
+  {
+   "topic": "Israel",
+   "words": [
+    "നെതന്യാഹു",
+    "ഇസ്രയേ",
+    "ഇസ്രാ"
+   ],
+   "sections": [
+    "world"
+   ],
+   "photos": [
+    {
+     "src": "/photos/7c53729de8d4.jpg",
+     "w": 960,
+     "h": 640,
+     "title": "Knesset front side - 2022.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Knesset_front_side_-_2022.jpg",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "credit": "Clema12"
+    }
+   ]
+  },
+  {
+   "topic": "Russia",
+   "words": [
+    "റഷ്യ",
+    "ക്രെംലി"
+   ],
+   "sections": [
+    "world"
+   ],
+   "photos": [
+    {
+     "src": "/photos/e2e5c292be48.jpg",
+     "w": 960,
+     "h": 606,
+     "title": "Moscow 05-2012 Kremlin 22.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Moscow_05-2012_Kremlin_22.jpg",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "credit": "A.Savin"
+    },
+    {
+     "src": "/photos/d52fa56c6d26.jpg",
+     "w": 960,
+     "h": 687,
+     "title": "Grand Kremlin Palace in summer sunset light 2025-8.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Grand_Kremlin_Palace_in_summer_sunset_light_2025-8.jpg",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+     "credit": "Юрий Д.К."
+    }
+   ]
   }
  ]
 }

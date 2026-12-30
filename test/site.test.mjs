@@ -113,6 +113,13 @@ test('a photo of one city is not put on a story about another', () => {
   assert.equal(stockFor({ id: 'a', section: 'gulf', title: 'ഒമാനിൽ വോട്ടെടുപ്പ്' }, stock), null);
   assert.equal(stockFor({ id: 'a', section: 'gulf', title: 'ദുബായ് മെട്രോ' }, stock).src, 'dubai');
 });
+test('a story gets a photo of its topic, or none', () => {
+  const stock = JSON.parse(readFileSync(new URL('../content/stock-photos.json', import.meta.url), 'utf8')), topic = (section, title) => { const p = stockFor({ id: 'a', section, title }, stock); return p && stock.topics.find((t) => t.photos.some((x) => x.src === p.src)).topic; };
+  assert.equal(topic('kerala', 'എഡിജിപി അജിത് കുമാറിന്റെ സസ്പെൻഷൻ പിൻവലിച്ചത് നടപടിക്രമം പാലിച്ചെന്ന് മുഖ്യമന്ത്രി'), 'Kerala Police');
+  assert.equal(topic('world', 'ഗൂഗിൾ ജെമിനി എഐ മോഡലുകളുടെ കോഡ് ഹാക്കർമാർ ചോർത്തി'), 'Computers');
+  assert.equal(topic('kerala', 'ചരിത്രകാരി അന്തരിച്ചു'), null);
+  assert.equal(topic('india', 'ഗോവയിൽ കോൺഗ്രസ് സഖ്യം യാഥാർഥ്യമായി'), null);
+});
 test('moves to the next model when one does not answer in time', async () => {
   const { write } = createWriter({ key: 'k', models: ['a', 'b'], config, wait: async () => {}, fetcher: async (u) => { if (u.includes('/a:')) throw new DOMException('late', 'TimeoutError'); return reply(good); } });
   assert.equal((await write(item)).title, good.title);

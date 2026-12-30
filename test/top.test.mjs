@@ -13,7 +13,8 @@ test('with nothing under six hours old the newest leads', () => {
   assert.equal(order(story('a', 20, 5)), 'a');
   assert.equal(order(), '');
 });
-test('a photo is preferred among stories that are about as important', () => {
+test('the top story has a photo if any story under six hours old has one', () => {
   assert.equal(order(story('a', 2, 4, false), story('b', 3, 3)), 'ba');
-  assert.equal(order(story('a', 2, 5, false), story('b', 3, 3)), 'ab');
+  assert.equal(order(story('a', 2, 5, false), story('b', 3, 3)), 'ba');
+  assert.equal(order(story('a', 2, 5, false), story('b', 9, 5)), 'ab');
 });

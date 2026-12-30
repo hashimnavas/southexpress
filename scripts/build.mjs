@@ -48,7 +48,7 @@ let posts = [
 ].filter((p) => Date.parse(p.date) <= now.getTime() + 6e5 && sectionName[p.section])
   .sort((a, b) => b.date.localeCompare(a.date));
 
-// Every story gets a picture: its own, a file photo, or one for its district or section.
+// A story's picture: its own, a file photo, or a general one for its topic. Some have none.
 const stock = readJson(join(content, 'stock-photos.json'), {});
 const picture = (p) => {
   if (p.image) return { src: p.image, w: p.imageWidth, h: p.imageHeight, by: p.photoBy, own: true };
