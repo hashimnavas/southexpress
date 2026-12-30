@@ -13,7 +13,7 @@ import { PLACES } from './lib/weather.mjs';
 import { calendarBox, cricketBox, goldBox, gamesBox, moneyBoard, playPage, approvePage, photoBox, photoPage, writePage, visitorsPage, guessBox, reportBox, weatherBox, helpBox, helpSection } from './lib/boxes.mjs';
 import { myPaperBox, myPaperPage } from './lib/mypaper.mjs';
 import { banner, bannersOn } from './lib/banners.mjs';
-import { adsPage, lineAd, ratesPage, ratesText, sponsorsOn, teaAd } from './lib/ads.mjs';
+import { adsPage, lineAd, ratesPage, ratesText, readTariff, sponsorsOn, teaAd } from './lib/ads.mjs';
 import { frontKinds, KINDS, tipOf } from './lib/daily.mjs';
 import { dayName, edition, noon, papersBox, papersOf, papersPage } from './lib/papers.mjs';
 import { asPosts } from './lib/own.mjs';
@@ -33,6 +33,10 @@ const pages = fixedPages(c);
 const arena = !!c.googleClientId && !preview;
 const sponsors = sponsorsOn(readJson(join(process.env.CONTENT_DIR || join(ROOT, 'content'), 'sponsors.json'), {}), istDay(now.getTime()), console.warn, readJson(join(process.env.CONTENT_DIR || join(ROOT, 'content'), 'booked.json'), []));
 const banners = bannersOn(readJson(join(process.env.CONTENT_DIR || join(ROOT, 'content'), 'banners.json'), {}), istDay(now.getTime()), join(ROOT, 'static/posters')), poster = (id) => banner(banners, id);
+const privateRates = readTariff(process.env.AD_TARIFF);
+if (privateRates) c.tariff = privateRates;
+// Says only where the rates came from: this log is public.
+console.log(`Main ad rates: ${privateRates ? 'private setting' : c.tariff ? 'config.json' : 'missing, so there is no /rates/ page'}`);
 const LOGO = existsSync(join(ROOT, 'static/logo-ink.png'));
 
 rmSync(OUT, { recursive: true, force: true });

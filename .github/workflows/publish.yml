@@ -85,6 +85,8 @@ jobs:
         continue-on-error: true
         run: pip install -q pillow
       - run: npm run build
+        env:
+          AD_TARIFF: ${{ secrets.AD_TARIFF }}
       - name: Record the radio news
         continue-on-error: true
         timeout-minutes: 8

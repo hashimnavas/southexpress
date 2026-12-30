@@ -62,8 +62,13 @@ ${priced(c) ? bookForm(c, number) : ''}${bannerPlaces(number)}<section aria-labe
 }
 
 // The tariff at /rates/, a short link to send to advertisers: first the main banners by the month, then the three small places by the week. It prints on three A4 sheets.
-// Main rates are "tariff" and the contact person is "adsEditor" in config.json; the small ones are adPrices, so they always agree with the booking form.
+// The main rates are private: they come from the repository secret AD_TARIFF, never from a file here. The contact person is "adsEditor" in config.json; the small rates are adPrices, so they always agree with the booking form.
 const ENGLISH = { tea: 'Tea Glass', cricket: 'Cricket Boundary', gold: 'Gold Price Box' };
+// AD_TARIFF is seven whole numbers with commas between them, in the order of BANNERS.
+export function readTariff(text) {
+  const n = String(text || '').split(',').map((x) => Number(x.trim())), ids = Object.keys(BANNERS);
+  return n.length === ids.length && n.every((x) => Number.isInteger(x) && x > 0) ? Object.fromEntries(ids.map((id, i) => [id, n[i]])) : null;
+}
 const tariffed = (c) => priced(c) && Object.keys(BANNERS).every((id) => Number.isInteger(c.tariff?.[id]) && c.tariff[id] > 0);
 export const ratesText = (c) => `ബാനർ പരസ്യങ്ങൾ മാസം ${rupees(Math.min(...Object.keys(BANNERS).map((id) => c.tariff[id])))} മുതൽ. ചെറിയ പരസ്യങ്ങൾ ആഴ്ചയ്ക്ക് ${rupees(Math.min(...SPOTS.map((id) => c.adPrices[id])))} മുതൽ.`;
 export function ratesPage(c) {
