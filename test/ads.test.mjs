@@ -23,6 +23,7 @@ test('WhatsApp appears only when a number is given', () => {
 test('the price list uses the booking prices and is absent without them', () => {
   const c = { email: 'a@b.c', url: 'https://x.example', adsWhatsapp: '919800000000', adsPay: '9800000000', adPrices: { tea: 1000, cricket: 500, gold: 700 }, tariff: { top: 910000, front: 820000, story: 730000, side: 640000, below: 55000, small: 46000, foot: 37000 } };
   for (const sum of ['₹1,000', '₹4,000', '₹500', '₹2,000', '₹700', '₹2,800', '₹9,10,000', '₹46,000']) assert.ok(ratesPage(c).includes(`<td>${sum}</td>`), sum);
+  const open = adsPage(c); assert.match(open, /Footer Banner/); for (const sum of ['₹9,10,000', '₹8,20,000', '₹7,30,000', '₹6,40,000', '₹55,000', '₹46,000', '₹37,000', '/rates']) assert.ok(!open.includes(sum), `${sum} is public`);
   assert.match(ratesText(c), /₹37,000.*₹500/); assert.equal(ratesPage({ ...c, adPrices: { ...c.adPrices, gold: 0 } }), '');
 });
 test('a main banner shows only on its days, labelled, and a faulty one is left out', () => {

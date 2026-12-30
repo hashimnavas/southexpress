@@ -41,13 +41,23 @@ const bookForm = (c, number) => `<section class="book" aria-labelledby="bk" data
 <p class="note">പണം കിട്ടിയെന്ന് ഉറപ്പാക്കി, പരസ്യം ചട്ടപ്രകാരമാണെന്ന് നോക്കിയ ശേഷമേ പ്രസിദ്ധീകരിക്കൂ. സ്വീകരിക്കാനായില്ലെങ്കിൽ പണം തിരികെ നൽകും.</p>
 <p class="say" role="alert"></p><button class="go">ബുക്ക് ചെയ്യാം</button></form><noscript><p>ബുക്ക് ചെയ്യാൻ JavaScript വേണം. താഴെയുള്ള WhatsApp-ലും ചോദിക്കാം.</p></noscript></section>`;
 
+// The banner places, for /rates/ (with rates) and /advertise/ (without: Hashim keeps the main rates off public pages).
+const head = (ml, en, cls = '') => `<th scope="col"${cls && ` class="${cls}"`}>${ml} <span lang="en">${en}</span></th>`;
+const bannerTable = (last, price) => `<table class="main"><thead><tr>${head('പരസ്യ സ്ഥാനം', 'Position')}${head('കാണുന്ന സ്ഥലം', 'Where It Shows', 'wide')}${head('വലിപ്പം', 'Size', 'wide')}${head(...last)}</tr></thead><tbody>${Object.entries(BANNERS).map(([id, b], i) => `<tr><th scope="row">${i + 1}. ${b.ml} <span lang="en">${b.en}</span><span class="narrow">${b.where}</span><span class="narrow">${b.w} x ${b.h} px</span></th><td class="wide">${b.where}</td><td class="wide px">${b.w} x ${b.h} px</td><td>${price(id)}</td></tr>`).join('')}</tbody></table>`;
+const MAPS = `<div class="maps"><figure><img src="/tariff/front.webp" alt="ഒന്നാം പേജിൽ 1, 2, 7 ബാനറുകൾ" width="800" height="1500" loading="lazy" decoding="async"><figcaption><b>ഒന്നാം പേജ്</b>1, 2, 7</figcaption></figure><figure><img src="/tariff/story.webp" alt="വാർത്താ പേജിൽ 1, 3, 4, 5, 6, 7 ബാനറുകൾ" width="800" height="1500" loading="lazy" decoding="async"><figcaption><b>വാർത്താ പേജ്</b>1, 3, 4, 5, 6, 7</figcaption></figure></div><p class="sample">നമ്പറിട്ട പെട്ടികൾ മാതൃക മാത്രം.</p>`;
+const bannerPlaces = (number) => {
+  const ask = number ? `<a href="https://wa.me/${number}?text=${encodeURIComponent('സൗത്ത് എക്സ്പ്രസ്സിലെ ബാനർ പരസ്യങ്ങളുടെ നിരക്ക് അറിയണം.')}" rel="noopener">അന്വേഷിക്കുക</a>` : 'അന്വേഷിക്കുക';
+  return `<section class="tariff" aria-labelledby="bn"><h2 id="bn">ബാനർ പരസ്യങ്ങൾ</h2><p>കൂടുതൽ വലിയ പരസ്യങ്ങൾക്ക് മാസക്കണക്കിൽ ഏഴ് സ്ഥലങ്ങൾ. നിരക്ക് അറിയാൻ ഞങ്ങളെ ബന്ധപ്പെടുക.</p>${bannerTable(['നിരക്ക്', 'Enquiry for rates'], () => ask)}${MAPS}</section>
+`;
+};
+
 export function adsPage(c) {
   const number = String(c.adsWhatsapp || '').replace(/\D/g, ''), hello = encodeURIComponent('സൗത്ത് എക്സ്പ്രസ്സിൽ പരസ്യം നൽകാൻ താൽപര്യമുണ്ട്.');
   const shot = (id, w, h, name, text) => `<figure class="shot-${id}"><div><img src="/ads/${id}.webp" alt="" width="${w}" height="${h}" decoding="async">${id === 'tea' ? '<canvas class="cup" width="1440" height="1080" aria-hidden="true"></canvas>' : ''}<span class="on-${id}"><small>പരസ്യം</small><b data-name></b></span></div><figcaption><b>${name}</b>${text}</figcaption></figure>`;
   return `<article class="adpage"><h1 class="ptitle">പരസ്യങ്ങൾ നൽകാൻ</h1><p class="lead-in">വായനക്കാർ കാണുന്ന മൂന്നിടത്ത് നിങ്ങളുടെ സ്ഥാപനത്തിന്റെ പേര്. ഓരോ സ്ഥലത്തും ഒരു സമയം ഒരു പരസ്യം മാത്രം.</p>
 <form class="try" hidden><label for="shop">സ്ഥാപനത്തിന്റെ പേര് എഴുതി നോക്കൂ</label><input id="shop" maxlength="24" autocomplete="off" placeholder="നിങ്ങളുടെ കട"><small>മാതൃക മാത്രം. എഴുതുന്നത് എവിടേക്കും അയക്കില്ല.</small></form>
 <div class="shots">${SPOTS.map((id) => shot(id, 720, 540, NAMES[id], WHERE[id])).join('')}</div>
-${priced(c) ? bookForm(c, number) : ''}<section aria-labelledby="ac"><h2 id="ac">ബന്ധപ്പെടാൻ</h2><p class="reach-us">${number ? `<a class="go" href="https://wa.me/${number}?text=${hello}" rel="noopener">WhatsApp-ൽ ചോദിക്കാം</a>` : ''}<a class="${number ? 'mail' : 'go'}" href="mailto:${c.email}?subject=${encodeURIComponent('പരസ്യം')}">ഇമെയിൽ: ${c.email}</a></p><p>സ്ഥാപനത്തിന്റെ പേര്, ഇഷ്ടമുള്ള സ്ഥലം, എത്ര നാളത്തേക്ക് എന്നിവ എഴുതുക.${priced(c) ? '' : ' നിരക്ക് മറുപടിയിൽ അറിയിക്കാം.'}</p></section>
+${priced(c) ? bookForm(c, number) : ''}${bannerPlaces(number)}<section aria-labelledby="ac"><h2 id="ac">ബന്ധപ്പെടാൻ</h2><p class="reach-us">${number ? `<a class="go" href="https://wa.me/${number}?text=${hello}" rel="noopener">WhatsApp-ൽ ചോദിക്കാം</a>` : ''}<a class="${number ? 'mail' : 'go'}" href="mailto:${c.email}?subject=${encodeURIComponent('പരസ്യം')}">ഇമെയിൽ: ${c.email}</a></p><p>സ്ഥാപനത്തിന്റെ പേര്, ഇഷ്ടമുള്ള സ്ഥലം, എത്ര നാളത്തേക്ക് എന്നിവ എഴുതുക.${priced(c) ? '' : ' നിരക്ക് മറുപടിയിൽ അറിയിക്കാം.'}</p></section>
 <section aria-labelledby="ar"><h2 id="ar">ഞങ്ങളുടെ ചട്ടം</h2><ul><li>എല്ലാ പരസ്യത്തിലും “പരസ്യം” എന്ന് എഴുതിയിരിക്കും.</li><li>പരസ്യം നൽകുന്നവർക്ക് വാർത്തകളിൽ സ്വാധീനമില്ല.</li><li>ചൂതാട്ടം, മദ്യം, പുകയില, വ്യാജ ചികിത്സ എന്നിവയുടെ പരസ്യം സ്വീകരിക്കില്ല.</li><li>പരസ്യങ്ങൾ വായനക്കാരെ പിന്തുടരില്ല.</li></ul></section></article>`;
 }
 
@@ -61,14 +71,13 @@ export function ratesPage(c) {
   const number = String(c.adsWhatsapp || '').replace(/\D/g, ''), hello = encodeURIComponent('പരസ്യ നിരക്ക് കണ്ടു. സൗത്ത് എക്സ്പ്രസ്സിൽ പരസ്യം നൽകാൻ താൽപര്യമുണ്ട്.');
   const ask = number ? `<a class="go" href="https://wa.me/${number}?text=${hello}" rel="noopener">WhatsApp-ൽ ചോദിക്കാം</a>` : '';
   const e = c.adsEditor, sign = e ? `<address lang="en"><b>${esc(e.name)}</b>${esc(e.role)}<br><a href="tel:${e.phone.replace(/[^+\d]/g, '')}">${esc(e.phone)}</a><br>${e.address.map(esc).join('<br>')}</address>` : '';
-  const head = (ml, en, cls = '') => `<th scope="col"${cls && ` class="${cls}"`}>${ml} <span lang="en">${en}</span></th>`;
   return `<article class="tariff"><h1>പരസ്യ നിരക്കുകൾ<span lang="en">Advertisement Tariff (Digital Portal)</span></h1>
-<table class="main"><thead><tr>${head('പരസ്യ സ്ഥാനം', 'Position')}${head('കാണുന്ന സ്ഥലം', 'Where It Shows', 'wide')}${head('വലിപ്പം', 'Size', 'wide')}${head('നിരക്ക് / മാസം', 'Rate / Month')}</tr></thead><tbody>${Object.entries(BANNERS).map(([id, b], i) => `<tr><th scope="row">${i + 1}. ${b.ml} <span lang="en">${b.en}</span><span class="narrow">${b.where}</span><span class="narrow">${b.w} x ${b.h} px</span></th><td class="wide">${b.where}</td><td class="wide px">${b.w} x ${b.h} px</td><td>${rupees(c.tariff[id])}</td></tr>`).join('')}</tbody></table>
+${bannerTable(['നിരക്ക് / മാസം', 'Rate / Month'], (id) => rupees(c.tariff[id]))}
 <p class="terms">ഓരോ സ്ഥലത്തും ഒരു സമയം ഒരു പരസ്യം മാത്രം. പരസ്യത്തിൽ അമർത്തിയാൽ നിങ്ങളുടെ വെബ്സൈറ്റോ WhatsApp-ഓ തുറക്കും. ചിത്രം JPG അല്ലെങ്കിൽ PNG ആയി അയക്കുക. ഫോണിലും കമ്പ്യൂട്ടറിലും അതേ ചിത്രം തനിയെ പാകത്തിലാകും.</p>
 <p class="act">${ask}<a href="mailto:${c.email}?subject=${encodeURIComponent('പരസ്യം')}">ഇമെയിൽ അയക്കാം</a></p>
 <p class="reach">${number ? `WhatsApp: +${number.slice(0, -10)} ${number.slice(-10, -5)} ${number.slice(-5)}<br>` : ''}ഇമെയിൽ: ${c.email}</p>${sign}
 <p class="terms">എല്ലാ പരസ്യത്തിലും “പരസ്യം” എന്ന് എഴുതിയിരിക്കും. ചൂതാട്ടം, മദ്യം, പുകയില, വ്യാജ ചികിത്സ എന്നിവയുടെ പരസ്യം സ്വീകരിക്കില്ല.</p>
-<section class="map" aria-labelledby="mp"><h2 id="mp">ബാനറുകൾ കാണുന്ന സ്ഥലങ്ങൾ<span lang="en">Where the Banners Show</span></h2><div class="maps"><figure><img src="/tariff/front.webp" alt="ഒന്നാം പേജിൽ 1, 2, 7 ബാനറുകൾ" width="800" height="1500" loading="lazy" decoding="async"><figcaption><b>ഒന്നാം പേജ്</b>1, 2, 7</figcaption></figure><figure><img src="/tariff/story.webp" alt="വാർത്താ പേജിൽ 1, 3, 4, 5, 6, 7 ബാനറുകൾ" width="800" height="1500" loading="lazy" decoding="async"><figcaption><b>വാർത്താ പേജ്</b>1, 3, 4, 5, 6, 7</figcaption></figure></div><p class="sample">നമ്പറിട്ട പെട്ടികൾ മാതൃക മാത്രം.</p></section>
+<section class="map" aria-labelledby="mp"><h2 id="mp">ബാനറുകൾ കാണുന്ന സ്ഥലങ്ങൾ<span lang="en">Where the Banners Show</span></h2>${MAPS}</section>
 <section aria-labelledby="sm"><h2 id="sm">ചെറിയ പരസ്യങ്ങൾ<span lang="en">Small Ads, by the week</span></h2>
 <table><thead><tr>${head('പരസ്യ സ്ഥാനം', 'Position')}${[1, 2, 4].map((w) => head(`${w} ആഴ്ച`, `${w} week${w > 1 ? 's' : ''}`)).join('')}</tr></thead><tbody>${SPOTS.map((id) => `<tr><th scope="row">${NAMES[id]} <span lang="en">${ENGLISH[id]}</span></th>${[1, 2, 4].map((w) => `<td>${rupees(c.adPrices[id] * w)}</td>`).join('')}</tr>`).join('')}</tbody></table>
 <p class="intro">വായനക്കാർ കാണുന്ന മൂന്നിടത്ത് നിങ്ങളുടെ സ്ഥാപനത്തിന്റെ പേര് നൽകാം. പേരിൽ അമർത്തിയാൽ നിങ്ങളുടെ വെബ്സൈറ്റോ Instagram പേജോ WhatsApp-ഓ തുറക്കും. ഓരോ സ്ഥലത്തും ഒരു സമയം ഒരു പരസ്യം മാത്രം.</p>
