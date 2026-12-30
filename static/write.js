@@ -1,5 +1,6 @@
 // The editor's writing page. The server answers only to editors; unsaved words also stay in this browser.
 import { api, make, signInLink } from './player.js';
+import { shrink } from './shrink.js';
 const box = document.querySelector('.desk-w'), form = box.querySelector('form'), f = form.elements, wait = box.querySelector('.wait'), say = form.querySelector('.say'), now = form.querySelector('.now'), shot = form.querySelector('.shot'), mine = box.querySelector('.mine-w');
 const KEY = 'story', TEXT = ['title', 'body', 'section', 'district', 'photoBy', 'by'];
 const ERRORS = { title: 'തലക്കെട്ട് എഴുതൂ (8 മുതൽ 140 അക്ഷരം വരെ).', body: 'വാർത്ത കുറച്ചുകൂടി എഴുതൂ (80 അക്ഷരമെങ്കിലും).', district: 'ജില്ല തിരഞ്ഞെടുക്കൂ.', photo: 'ഈ ഫോട്ടോ എടുക്കാനായില്ല. മറ്റൊന്നു നോക്കൂ.', gone: 'ഈ വാർത്ത ഇപ്പോൾ ഇല്ല.', unknown: 'സൈൻ ഇൻ തീർന്നു. കളികളുടെ പേജിൽ വീണ്ടും സൈൻ ഇൻ ചെയ്യൂ. എഴുതിയത് ഈ ബ്രൗസറിലുണ്ട്; ഫോട്ടോ വീണ്ടും ചേർക്കണം.' };
@@ -21,13 +22,8 @@ f.photo.addEventListener('change', async () => {
   if (!file) return;
   tell('');
   try {
-    const full = await createImageBitmap(file), k = Math.min(1, 1280 / Math.max(full.width, full.height)), c = document.createElement('canvas');
-    c.width = Math.round(full.width * k); c.height = Math.round(full.height * k);
-    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(full, 0, 0, c.width, c.height); full.close();
-    // Drawing it again leaves out the hidden details, such as the place where it was taken.
-    let q = 0.84, url = c.toDataURL('image/jpeg', q);
-    while (url.length > 800000 && q > 0.4) url = c.toDataURL('image/jpeg', q -= 0.12);
-    photo = { data: url.slice(url.indexOf(',') + 1), w: c.width, h: c.height }; picture(url);
+    const { url, w, h } = await shrink(file, 800000);
+    photo = { data: url.slice(url.indexOf(',') + 1), w, h }; picture(url);
   } catch { f.photo.value = ''; tell(ERRORS.photo); }
 });
 form.querySelector('.drop').addEventListener('click', () => { photo = null; f.photo.value = ''; picture(''); });

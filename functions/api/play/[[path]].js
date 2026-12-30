@@ -6,15 +6,16 @@ import sponsors from '../../../content/sponsors.json';
 import { play } from '../../../play/server.mjs';
 export async function onRequest({ request, env, waitUntil }) {
   // The lists are the same for everybody, so one answer serves many readers.
-  const { pathname, hostname } = new URL(request.url), board = request.method === 'GET' && /^\/api\/play\/(board|districts|guess|reports)$/.test(pathname);
-  const key = board && new Request(new URL(pathname, request.url));
+  const { pathname, hostname, searchParams } = new URL(request.url), pic = pathname === '/api/play/pic', board = request.method === 'GET' && (pic || /^\/api\/play\/(board|districts|guess|reports|photoday)$/.test(pathname));
+  const key = board && new Request(new URL(pic ? `${pathname}?id=${encodeURIComponent(searchParams.get('id') || '')}` : pathname, request.url));
   // Cloudflare's speed limit guards our own address only, so the games don't open at the pages.dev one.
   if (hostname.endsWith('.pages.dev')) return Response.json({ error: 'rest' }, { status: 404 });
   try {
     const kept = board && await caches.default.match(key);
     if (kept) return kept;
     const r = await play(request, env, { clientId: config.googleClientId, facts: { cricket, market, sponsors }, prices: config.adPrices, districts: config.districts.map((d) => d.id), sections: config.sections.map((s) => s.id), later: (p) => waitUntil(p.catch(() => {})) });
-    if (board && r.ok) waitUntil(caches.default.put(key, r.clone()));
+    // A photo that is not public yet is never kept.
+    if (board && r.ok && /public/.test(r.headers.get('cache-control'))) waitUntil(caches.default.put(key, r.clone()));
     return r;
   } catch (e) {
     // The free plan's daily limit also ends up here: the games rest until the next day.

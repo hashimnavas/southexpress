@@ -7,6 +7,7 @@ import { answerOf, fits, pointsSql, questions } from './predict.mjs';
 import { HOLD, checkBooking, overlap } from './bookings.mjs';
 import { checkReport } from './report.mjs';
 import { checkStory } from './stories.mjs';
+import { KEEP_PHOTOS, checkSnap } from './snaps.mjs';
 import { copy } from './backup.mjs';
 
 export const SCHEMA = [
@@ -50,11 +51,15 @@ export const SCHEMA = [
   // The editor's own stories (play/stories.mjs). at: first published, empty for a draft. photo: a number that changes with the photo, 0 for none.
   `CREATE TABLE IF NOT EXISTS stories (id TEXT PRIMARY KEY, status INTEGER NOT NULL DEFAULT 0, title TEXT NOT NULL, body TEXT NOT NULL, section TEXT NOT NULL, district TEXT, top INTEGER NOT NULL DEFAULT 0, writer TEXT NOT NULL DEFAULT '', photo INTEGER NOT NULL DEFAULT 0, w INTEGER, h INTEGER, photo_by TEXT NOT NULL DEFAULT '', at INTEGER, edited INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS story_photos (story TEXT PRIMARY KEY, data TEXT NOT NULL)`,
+  // Readers' photos (play/snaps.mjs). status 0: waits for an editor, 1: allowed, 2: refused, its picture is gone. shown: its day on the front page.
+  `CREATE TABLE IF NOT EXISTS reader_photos (id TEXT PRIMARY KEY, day TEXT NOT NULL, player TEXT NOT NULL, by TEXT NOT NULL, place TEXT NOT NULL, text TEXT NOT NULL, w INTEGER NOT NULL, h INTEGER NOT NULL, status INTEGER NOT NULL DEFAULT 0, shown TEXT, at INTEGER NOT NULL, data TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS reader_photos_shown ON reader_photos (status, shown)`,
+  `CREATE INDEX IF NOT EXISTS reader_photos_by ON reader_photos (player)`,
   `CREATE TABLE IF NOT EXISTS salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL) WITHOUT ROWID`,
 ];
 // Daily limits, so that a robot can't use up the free database (100,000 written rows a day) for everybody.
 // Guests share theirs; when it is used up, readers who have signed in can still play.
-export const LIMITS = { newGuests: 2500, guests: 8000, member: 400, logins: 40, visitors: 20000, address: 20, bookings: 40, bookingsEach: 4 };
+export const LIMITS = { newGuests: 2500, guests: 8000, member: 400, logins: 40, visitors: 20000, address: 20, bookings: 40, bookingsEach: 4, photosEach: 3, photosWaiting: 60 };
 // Counting visitors begins on this day, announced on the privacy page.
 const COUNT_FROM = '2026-12-30';
 // Columns that came later. On a new database the tables above already have them.
@@ -85,8 +90,8 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     // Only our own pages may write.
     if (request.headers.get('origin') !== url.origin || !/^application\/json/.test(request.headers.get('content-type') || '')) return reply({ error: 'origin' }, 403);
     const text = await request.text();
-    // Only a story with its photo may be longer.
-    if (text.length > (what === 'write' ? 1000000 : 30000)) return reply({ error: 'size' }, 413);
+    // Only a story or a reader's photo may be longer.
+    if (text.length > (['write', 'snap'].includes(what) ? 1000000 : 30000)) return reply({ error: 'size' }, 413);
     try { body = JSON.parse(text); } catch { return reply({ error: 'json' }, 400); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply({ error: 'json' }, 400);
   }
@@ -94,7 +99,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   // The tables are made once, on the very first request.
   const setup = async () => {
     if (ready.has(db)) return;
-    try { await db.prepare('SELECT 1 FROM stories LIMIT 1').first(); } catch (e) {
+    try { await db.prepare('SELECT 1 FROM reader_photos LIMIT 1').first(); } catch (e) {
       if (!/no such table/i.test(e.message)) throw e;
       for (const s of LATER) try { await db.prepare(s).run(); } catch (x) { if (!/no such table|duplicate column/i.test(x.message)) throw x; }
       await db.batch(SCHEMA.map((s) => db.prepare(s)));
@@ -140,6 +145,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       db.prepare('DELETE FROM guesses WHERE day < ? OR player IN (SELECT id FROM players WHERE sub IS NULL AND joined < ?)').bind(addDays(today, -60), addDays(today, -8)),
       db.prepare('DELETE FROM answers WHERE day < ?').bind(addDays(today, -60)),
       db.prepare('DELETE FROM reports WHERE day < ? OR (status = 2 AND day < ?)').bind(addDays(today, -60), addDays(today, -14)),
+      db.prepare('DELETE FROM reader_photos WHERE COALESCE(shown, day) < ?').bind(addDays(today, -KEEP_PHOTOS)),
       db.prepare('DELETE FROM bookings WHERE stop < ?').bind(addDays(today, -180)),
       db.prepare('DELETE FROM challenges WHERE day < ?').bind(addDays(today, -KEEP)),
       db.prepare('DELETE FROM tries WHERE challenge NOT IN (SELECT id FROM challenges)'),
@@ -261,6 +267,20 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     if (!s || (s.status !== 1 && !(await who())?.editor)) return reply({ error: 'gone' }, 404);
     return new Response(Uint8Array.from(atob(s.data), (c) => c.charCodeAt(0)), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' } });
   }
+  // The reader's photo of the day: today's, or else the last one of the past week.
+  if (what === 'photoday' && !post) {
+    await setup();
+    const photo = await db.prepare('SELECT id, by, place, text, w, h, shown AS day FROM reader_photos WHERE status = 1 AND shown <= ? AND shown > ? ORDER BY shown DESC, at DESC LIMIT 1').bind(today, addDays(today, -7)).first();
+    return reply({ photo }, 200, { 'cache-control': 'public, max-age=60' });
+  }
+  // The picture itself. Before its day only its sender and an editor can open it.
+  if (what === 'pic' && !post) {
+    await setup();
+    const s = await db.prepare('SELECT status, shown, player, data FROM reader_photos WHERE id = ? AND status <> 2').bind(url.searchParams.get('id') || '').first();
+    const open = s?.status === 1 && s.shown <= today, p = s && !open ? await who() : null;
+    if (!s || !(open || p?.editor || p?.id === s.player)) return reply({ error: 'gone' }, 404);
+    return new Response(Uint8Array.from(atob(s.data), (c) => c.charCodeAt(0)), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': open ? 'public, max-age=600' : 'no-store' } });
+  }
   if (what === 'login' && !post) {
     if (!clientId) return reply({ error: 'off' }, 503);
     const nonce = random();
@@ -341,7 +361,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       db.prepare('SELECT q, pick, points FROM guesses WHERE player = ? AND day >= ?').bind(p.id, addDays(today, -14)),
       db.prepare('SELECT report FROM voices WHERE voter = ?').bind(p.id),
       db.prepare('SELECT text, place, status FROM reports WHERE player = ? ORDER BY at DESC LIMIT 3').bind(p.id),
-      db.prepare('SELECT (SELECT COUNT(*) FROM reports WHERE status = 0) + (SELECT COUNT(*) FROM bookings WHERE status = 0) AS n'),
+      db.prepare('SELECT (SELECT COUNT(*) FROM reports WHERE status = 0) + (SELECT COUNT(*) FROM bookings WHERE status = 0) + (SELECT COUNT(*) FROM reader_photos WHERE status = 0) AS n'),
       db.prepare('SELECT c.id, c.game, c.score, t.score AS theirs, p.nick FROM (SELECT * FROM challenges WHERE player = ? ORDER BY at DESC LIMIT 3) c LEFT JOIN tries t ON t.challenge = c.id LEFT JOIN players p ON p.id = t.player ORDER BY c.at DESC, t.score DESC LIMIT 30').bind(p.id),
     ]);
     return reply({ member: !!p.sub, nick: p.nick, points, place, games: Object.fromEntries(plays.filter((x) => !x.game.startsWith('c:')).map((x) => [x.game, x.points])), district: p.district, challenges: dares.results, guesses: guesses.results, voices: voices.results.map((x) => x.report), reports: reports.results, ...(p.editor ? { waiting: waiting.results[0].n } : {}) });
@@ -396,6 +416,14 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       const r = await db.prepare('UPDATE bookings SET status = 1, start = ?2, stop = ?3 WHERE id = ?1 AND status = 0').bind(b.id, from, to).run();
       return r.meta.changes ? reply({ ok: true, from, to }) : reply({ error: 'gone' }, 409);
     }
+    if (post && body.photo !== undefined) {
+      if (typeof body.photo !== 'string' || !['show', 'refuse'].includes(body.act)) return reply({ error: 'unknown' }, 400);
+      // One photo a day: an allowed one gets the first day after those already allowed.
+      const r = body.act === 'show'
+        ? await db.prepare("UPDATE reader_photos SET status = 1, shown = MAX(?2, COALESCE((SELECT date(MAX(shown), '+1 day') FROM reader_photos WHERE status = 1), ?2)) WHERE id = ?1 AND status = 0").bind(body.photo, today).run()
+        : await db.prepare("UPDATE reader_photos SET status = 2, data = '' WHERE id = ? AND status <> 2").bind(body.photo).run();
+      return r.meta.changes ? reply({ ok: true }) : reply({ error: 'gone' }, 404);
+    }
     if (post) {
       const to = { show: 1, refuse: 2, solved: 3 }[body.act];
       if (!to || typeof body.id !== 'string') return reply({ error: 'unknown' }, 400);
@@ -404,7 +432,13 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     }
     const list = await db.prepare('SELECT id, day, district, kind, place, text, status, votes FROM reports WHERE status <> 2 ORDER BY status, at DESC LIMIT 200').all();
     const ads = await db.prepare('SELECT id, day, spot, name, url, phone, utr, amount, start AS "from", stop AS "to", status FROM bookings WHERE status <> 2 AND (status = 0 OR stop >= ?) ORDER BY status, start LIMIT 100').bind(today).all();
-    return reply({ list: list.results, ads: ads.results });
+    const photos = await db.prepare('SELECT id, day, by, place, text, w, h, status, shown FROM reader_photos WHERE status = 0 OR (status = 1 AND shown > ?) ORDER BY status, shown DESC, at LIMIT 100').bind(addDays(today, -7)).all();
+    return reply({ list: list.results, ads: ads.results, photos: photos.results });
+  }
+  // A reader's own photos, so that they can follow them and take them back.
+  if (what === 'snap' && !post) {
+    const p = await who();
+    return reply({ member: !!p?.sub, list: p?.sub ? (await db.prepare('SELECT id, by, place, status, shown FROM reader_photos WHERE player = ? ORDER BY at DESC LIMIT 20').bind(p.id).all()).results : [] });
   }
   if (!post) return reply({ error: 'unknown' }, 404);
 
@@ -476,6 +510,19 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const r = await db.prepare('INSERT INTO reports (id, day, player, district, kind, place, text, at) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8 WHERE (SELECT COUNT(*) FROM reports WHERE player = ?3 AND day = ?2) < 3 AND (SELECT COUNT(*) FROM reports WHERE status = 0) < 300').bind(random().slice(0, 16), today, p.id, c.district, c.kind, c.place, c.text, now).run();
     return r.meta.changes ? reply({ ok: true }) : reply({ error: 'tries' }, 429);
   }
+  if (what === 'snap') {
+    const s = checkSnap(body);
+    if (s.error) return reply({ error: s.error }, 400);
+    if ((await db.prepare('SELECT COUNT(*) AS n FROM reader_photos WHERE status = 0').first()).n >= LIMITS.photosWaiting) return reply({ error: 'full' }, 429);
+    if (!await take(`photo:${p.id}`, LIMITS.photosEach)) return reply({ error: 'tries' }, 429);
+    await db.prepare('INSERT INTO reader_photos (id, day, player, by, place, text, w, h, at, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(random().slice(0, 16), today, p.id, s.by, s.place, s.text, s.w, s.h, now, s.data).run();
+    return reply({ ok: true });
+  }
+  // The sender takes a photo back, also one that is already on the front page.
+  if (what === 'unsnap') {
+    const r = await db.prepare('DELETE FROM reader_photos WHERE id = ? AND player = ?').bind(typeof body.id === 'string' ? body.id : '', p.id).run();
+    return r.meta.changes ? reply({ ok: true }) : reply({ error: 'gone' }, 404);
+  }
   if (what === 'nick') {
     const n = checkName(body.nick);
     if (n.error) return reply({ error: n.error }, 400);
@@ -495,7 +542,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     return reply({ ok: true }, 200, { 'set-cookie': cookie('play', '', 0) });
   }
   if (what === 'delete') {
-    await db.batch([db.prepare('DELETE FROM hearts WHERE voter = ? OR caption IN (SELECT id FROM captions WHERE player = ?)').bind(p.id, p.id), db.prepare('DELETE FROM captions WHERE player = ?').bind(p.id), db.prepare('DELETE FROM guesses WHERE player = ?').bind(p.id), db.prepare('DELETE FROM voices WHERE voter = ?1 OR report IN (SELECT id FROM reports WHERE player = ?1)').bind(p.id), db.prepare('DELETE FROM reports WHERE player = ?').bind(p.id), db.prepare('DELETE FROM editors WHERE player = ?').bind(p.id), db.prepare('DELETE FROM tries WHERE player = ?1 OR challenge IN (SELECT id FROM challenges WHERE player = ?1)').bind(p.id), db.prepare('DELETE FROM challenges WHERE player = ?').bind(p.id), db.prepare('DELETE FROM plays WHERE player = ?').bind(p.id), db.prepare('DELETE FROM sessions WHERE player = ?').bind(p.id), db.prepare('DELETE FROM players WHERE id = ?').bind(p.id)]);
+    await db.batch([db.prepare('DELETE FROM hearts WHERE voter = ? OR caption IN (SELECT id FROM captions WHERE player = ?)').bind(p.id, p.id), db.prepare('DELETE FROM captions WHERE player = ?').bind(p.id), db.prepare('DELETE FROM guesses WHERE player = ?').bind(p.id), db.prepare('DELETE FROM voices WHERE voter = ?1 OR report IN (SELECT id FROM reports WHERE player = ?1)').bind(p.id), db.prepare('DELETE FROM reports WHERE player = ?').bind(p.id), db.prepare('DELETE FROM reader_photos WHERE player = ?').bind(p.id), db.prepare('DELETE FROM editors WHERE player = ?').bind(p.id), db.prepare('DELETE FROM tries WHERE player = ?1 OR challenge IN (SELECT id FROM challenges WHERE player = ?1)').bind(p.id), db.prepare('DELETE FROM challenges WHERE player = ?').bind(p.id), db.prepare('DELETE FROM plays WHERE player = ?').bind(p.id), db.prepare('DELETE FROM sessions WHERE player = ?').bind(p.id), db.prepare('DELETE FROM players WHERE id = ?').bind(p.id)]);
     return reply({ ok: true }, 200, { 'set-cookie': cookie('play', '', 0) });
   }
   return reply({ error: 'unknown' }, 404);

@@ -268,7 +268,7 @@ test('a challenge: the same balls for a friend, and the best try is kept', async
 });
 test('district against district, also on a database from before', async () => {
   const DB = memoryDb(), clock = { now: T }, a = browser(DB, clock);
-  for (const s of SCHEMA.filter((x) => !/district, week|challenges|tries|visits|salts|bookings|stories|story_photos/.test(x))) await DB.prepare(s.replace(', district TEXT)', ')')).run();
+  for (const s of SCHEMA.filter((x) => !/district, week|challenges|tries|visits|salts|bookings|stories|story_photos|reader_photos/.test(x))) await DB.prepare(s.replace(', district TEXT)', ')')).run();
   await a.go('board'); assert.equal((await a.go('home', { district: 'kollam' })).status, 401);
   await a.login('2000003'); assert.equal((await a.go('home', { district: 'kollam' })).status, 403);
   await a.say('nick', { nick: 'Chandu' }); assert.equal((await a.go('home', { district: 'mars' })).status, 400);

@@ -91,6 +91,12 @@ Six boxes on `/daily/`, three of them on the front page in turn (`scripts/lib/da
 - Local problems (`play/report.mjs`, `static/report.js`): signed-in readers send up to three a day; nothing shows before an editor allows it at `/approve/` (`static/approve.js`). The sender's nickname is never shown. Reports leave after 60 days.
 - To make somebody an editor, after they have signed in and chosen a nickname, in the database Console: `INSERT INTO editors (player) SELECT id FROM players WHERE nick = 'the name';`
 
+## Reader's photo of the day
+Signed-in readers send a photo on `/photo/` (`static/photo.js`, `play/snaps.mjs`); an editor allows it at `/approve/`, and `static/snap.js` shows it on the front page. One a day: each allowed photo takes the next free day. Without one for today, the last one of the past week stays, then the invitation.
+- Photos are only in the database, never in this public repository, so that a photo taken back is really gone. They are not in the weekly backup.
+- The browser makes the photo smaller and draws it again, and the server cuts out all hidden details (`cleanJpeg`).
+- The sender must say that the photo is their own and that people in it agree, and can take it back on `/photo/`. A refused photo is deleted at once, the others after 60 days. Up to three a day from one reader, at most 60 waiting.
+
 ## Sponsors and "Advertise with us"
 - One sponsor at a time in each of three places: `tea` (a band on the glass and a card beside it), `cricket` (the boundary boards and a line under the game), `gold` (a line in the gold box). Each one is labelled "പരസ്യം" and comes and goes by itself on its days (India time).
 - To add one, edit `content/sponsors.json`: `{ "tea": { "name": "Shop", "url": "https://shop.example/", "from": "2027-01-01", "to": "2027-01-31" }, "cricket": null, "gold": null }`. The name has up to 24 letters. A faulty entry is left out and named in the build log.

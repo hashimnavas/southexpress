@@ -87,6 +87,11 @@ export const guessBox = () => `<section class="sec guess" id="predict" aria-labe
 // Local problems, filled in by static/report.js.
 export const reportBox = (districts) => `<section class="sec report" id="problems" aria-labelledby="pr"><h2 id="pr">നാട്ടിലെ പ്രശ്നം</h2><div class="civic"><div><p class="soft">പൊട്ടിയ റോഡ്, കിട്ടാത്ത വെള്ളം, കത്താത്ത വിളക്ക്: നിങ്ങളുടെ നാട്ടിലെ പ്രശ്നം അറിയിക്കൂ. എഡിറ്റർ വായിച്ച ശേഷമേ പ്രസിദ്ധീകരിക്കൂ.</p><div class="write"></div></div>
 <div><label class="where"><span>ജില്ല</span><select><option value="">എല്ലാ ജില്ലകളും</option>${districts.map((d) => `<option value="${d.id}">${d.name}</option>`).join('')}</select></label><ol class="wall"></ol></div></div></section>`;
+// The reader's photo of the day (play/snaps.mjs). static/snap.js puts the photo in place of the invitation.
+export const photoBox = () => `<section class="sec snap" id="photo" aria-labelledby="ph"><h2 id="ph">ഇന്നത്തെ ഫോട്ടോ</h2><div class="snap-in"><div class="snap-empty"><p>ഇന്നത്തെ ഫോട്ടോ നിങ്ങളുടേതാകട്ടെ.</p><p>കേരളത്തിലോ ഗൾഫിലോ നിങ്ങൾ എടുത്ത ഒരു ഫോട്ടോ അയക്കൂ. തിരഞ്ഞെടുത്താൽ നിങ്ങളുടെ പേരോടെ ഇവിടെ കാണാം.</p><a class="go" href="/photo/">ഫോട്ടോ അയക്കാം</a></div></div></section>`;
+export const photoPage = () => `<h1 class="ptitle">ഇന്നത്തെ ഫോട്ടോ</h1><div class="snap-page"><p>കേരളത്തിലോ ഗൾഫിലോ നിങ്ങൾ എടുത്ത ഒരു ഫോട്ടോ അയക്കൂ. എഡിറ്റർ തിരഞ്ഞെടുത്താൽ ഒരു ദിവസം മുൻപേജിൽ നിങ്ങളുടെ പേരോടെ കാണാം.</p>
+<ul class="snap-rules"><li>നിങ്ങൾ തന്നെ എടുത്ത യഥാർഥ ഫോട്ടോ മാത്രം. AI ചിത്രവും ഇന്റർനെറ്റിൽ നിന്നെടുത്തതും വേണ്ട.</li><li>തിരിച്ചറിയാവുന്ന കുട്ടികളുള്ള ഫോട്ടോ അയക്കരുത്. മുതിർന്നവരുണ്ടെങ്കിൽ അവരുടെ സമ്മതം വാങ്ങുക.</li><li>വീട്ടുവിലാസം, ഫോൺ നമ്പർ, വണ്ടി നമ്പർ എന്നിവ കാണരുത്.</li></ul>
+<div class="snap-form"><p>തുറക്കുന്നു…</p></div><section class="snap-mine" hidden><h2>നിങ്ങൾ അയച്ചവ</h2><ol></ol></section></div>`;
 export const approvePage = (districts) => `<h1 class="ptitle">പരിശോധിക്കാൻ</h1><div class="approve" data-districts="${esc(JSON.stringify(Object.fromEntries(districts.map((d) => [d.id, d.name]))))}"><p>തുറക്കുന്നു…</p></div>`;
 
 // Where the editor writes stories. static/write.js opens it for editors only.

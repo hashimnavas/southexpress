@@ -158,6 +158,8 @@ const note = new URLSearchParams(location.hash.slice(1)), token = note.get('id_t
 if (token || refused) history.replaceState(null, '', asked ? `/play/?c=${encodeURIComponent(asked)}` : '/play/');
 let trouble = refused ? 'സൈൻ ഇൻ പൂർത്തിയായില്ല.' : '';
 if (token && (await api('login', { token })).error) trouble = 'സൈൻ ഇൻ നടന്നില്ല. വീണ്ടും ശ്രമിക്കൂ.';
+// Somebody who came from the photo page goes back there.
+try { if (token || refused) { const back = sessionStorage.getItem('back'); sessionStorage.removeItem('back'); if (back === '/photo/' && !trouble) location.replace(back); } } catch { /* private window */ }
 if (await know()) {
   if (trouble) you.prepend(make('p', 'say', trouble));
   ranks(); war();

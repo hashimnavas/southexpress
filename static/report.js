@@ -28,7 +28,7 @@ export async function problems(box) {
   where.addEventListener('change', draw);
 
   const write = (thanks) => {
-    if (me.waiting) { const a = make('a', 'go', `${me.waiting} റിപ്പോർട്ടുകൾ പരിശോധിക്കാനുണ്ട്`); a.href = '/approve/'; box.querySelector('.go.queue')?.remove(); a.classList.add('queue'); desk.before(a); }
+    if (me.waiting) { const a = make('a', 'go', `${me.waiting} എണ്ണം പരിശോധിക്കാനുണ്ട്`); a.href = '/approve/'; box.querySelector('.go.queue')?.remove(); a.classList.add('queue'); desk.before(a); }
     if (!me.member) { desk.replaceChildren(make('p', '', 'പ്രശ്നം അറിയിക്കാൻ സൈൻ ഇൻ ചെയ്യൂ. നിങ്ങളുടെ പേര് എവിടെയും കാണിക്കില്ല. "എനിക്കും" അമർത്താൻ സൈൻ ഇൻ വേണ്ട.'), signInLink()); return; }
     if (thanks) {
       const again = make('button', 'again', 'മറ്റൊന്ന് അറിയിക്കാം'); again.type = 'button'; again.addEventListener('click', () => write());
