@@ -76,5 +76,6 @@ test('the form shows the real prices, and only when they are set', () => {
 test('there is a QR code for every sum', () => {
   const c = loadConfig(), page = adsPage(c), codes = new Set([...page.matchAll(/data-code="(\d+)"/g)].map((x) => Number(x[1])));
   for (const p of Object.values(c.adPrices)) for (const w of [1, 2, 4]) assert.ok(codes.has(p * w));
+  assert.ok(!page.includes(c.adsUpi)); // the owner's name is in the UPI ID, so it isn't printed
   assert.ok(!adsPage({ ...c, adsUpi: '' }).includes('data-code')); assert.equal(qr('upi://pay').length, 41); assert.throws(() => qr('x'.repeat(107)));
 });
