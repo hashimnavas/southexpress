@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkBooking, linkOf } from '../play/bookings.mjs';
+import { qr } from '../scripts/lib/qr.mjs';
 import { adsPage, sponsorsOn } from '../scripts/lib/ads.mjs';
 import { memoryDb } from '../scripts/lib/memory-db.mjs';
 import { loadConfig } from '../scripts/lib/store.mjs';
@@ -71,4 +72,9 @@ test('the form shows the real prices, and only when they are set', () => {
   const c = loadConfig(), page = adsPage(c);
   for (const n of Object.values(c.adPrices)) assert.ok(page.includes(`₹${n.toLocaleString('en-IN')}`));
   assert.ok(page.includes(c.adsPay)); assert.ok(!adsPage({ ...c, adPrices: { tea: 0 } }).includes('class="book"'));
+});
+test('there is a QR code for every sum', () => {
+  const c = loadConfig(), page = adsPage(c), codes = new Set([...page.matchAll(/data-code="(\d+)"/g)].map((x) => Number(x[1])));
+  for (const p of Object.values(c.adPrices)) for (const w of [1, 2, 4]) assert.ok(codes.has(p * w));
+  assert.ok(!adsPage({ ...c, adsUpi: '' }).includes('data-code')); assert.equal(qr('upi://pay').length, 41); assert.throws(() => qr('x'.repeat(107)));
 });

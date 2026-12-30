@@ -12,6 +12,7 @@ if (part) {
   const free = () => { let d = add(today, 1), x; while ((x = clash(d))) d = add(x.to, 1); return d; };
   const show = () => {
     form.querySelector('[data-sum]').textContent = money(prices[f.spot.value] * weeks());
+    for (const q of form.querySelectorAll('[data-code]')) q.hidden = Number(q.dataset.code) !== prices[f.spot.value] * weeks();
     const d = f.from.value, bad = d && clash(d);
     when.classList.toggle('bad', !!bad);
     when.textContent = !d ? '' : bad ? `ഈ ദിവസങ്ങളിൽ ഒഴിവില്ല. ${nice(free())} മുതൽ ഒഴിവുണ്ട്.` : `${nice(d)} മുതൽ ${nice(end(d))} വരെ`;

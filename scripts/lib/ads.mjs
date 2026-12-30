@@ -1,4 +1,5 @@
 // Sponsor spots (content/sponsors.json) and the "Advertise with us" page. Every sponsor is labelled പരസ്യം.
+import { qrSvg } from './qr.mjs';
 import { esc, safeUrl } from './text.mjs';
 export const SPOTS = ['tea', 'cricket', 'gold'];
 const DAY = /^\d{4}-\d\d-\d\d$/;
@@ -23,6 +24,8 @@ export const lineAd = (s) => (s ? `<p class="ad">${link(s, '', `<small>പരസ
 const priced = (c) => /^\d{10}$/.test(c.adsPay || '') && SPOTS.every((id) => Number.isInteger(c.adPrices?.[id]) && c.adPrices[id] > 0);
 const NAMES = { tea: 'ചായഗ്ലാസ്', cricket: 'ക്രിക്കറ്റ് ബൗണ്ടറി', gold: 'സ്വർണവില' };
 const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
+// One QR code for each sum that can come up; static/book.js shows the right one.
+const codes = (c) => (/^[\w.-]+@[a-z]+$/i.test(c.adsUpi || '') ? `<div class="scan">${[...new Set(SPOTS.flatMap((id) => [1, 2, 4].map((w) => c.adPrices[id] * w)))].map((n) => `<figure data-code="${n}" hidden>${qrSvg(`upi://pay?pa=${c.adsUpi}&pn=South%20Express%20News&am=${n}.00&cu=INR&tn=Ad`)}<figcaption>സ്കാൻ ചെയ്താൽ ${rupees(n)} തനിയെ വരും</figcaption></figure>`).join('')}</div><p class="or">അല്ലെങ്കിൽ ഈ നമ്പറിലേക്ക് അയക്കാം. UPI ID: <b>${esc(c.adsUpi)}</b></p>` : '');
 // The booking form. It appears once adsPay and all adPrices are set in config.json.
 const bookForm = (c, number) => `<section class="book" aria-labelledby="bk" data-prices="${esc(JSON.stringify(c.adPrices))}" data-whatsapp="${number}"><h2 id="bk">പരസ്യം ബുക്ക് ചെയ്യാം</h2><form hidden>
 <fieldset><legend>സ്ഥലം</legend>${SPOTS.map((id, i) => `<label class="opt"><input type="radio" name="spot" value="${id}"${i ? '' : ' checked'}><span>${NAMES[id]}<b>${rupees(c.adPrices[id])} <small>/ ആഴ്ച</small></b></span></label>`).join('')}</fieldset>
@@ -31,7 +34,7 @@ const bookForm = (c, number) => `<section class="book" aria-labelledby="bk" data
 <label>സ്ഥാപനത്തിന്റെ പേര്<input name="name" maxlength="24" autocomplete="organization" required></label>
 <label>വെബ്സൈറ്റ്, Instagram ലിങ്ക് അല്ലെങ്കിൽ WhatsApp നമ്പർ<small>പരസ്യത്തിൽ അമർത്തുമ്പോൾ തുറക്കുന്നത്</small><input name="url" maxlength="300" autocomplete="off" required></label>
 <label>നിങ്ങളുടെ ഫോൺ നമ്പർ<small>ഞങ്ങൾക്കു വിളിക്കാൻ മാത്രം; പ്രസിദ്ധീകരിക്കില്ല</small><input name="phone" type="tel" maxlength="20" autocomplete="tel" required></label>
-<div class="pay"><p>Google Pay, PhonePe, അല്ലെങ്കിൽ മറ്റേതെങ്കിലും UPI ആപ്പിൽ ഈ നമ്പറിലേക്ക് പണം അയക്കുക:</p><p class="sum"><b data-sum></b><span>${c.adsPay.slice(0, 5)} ${c.adsPay.slice(5)}</span><button type="button" class="copy" data-copy="${c.adsPay}">നമ്പർ പകർത്താം</button></p>
+<div class="pay"><p>Google Pay, PhonePe, അല്ലെങ്കിൽ മറ്റേതെങ്കിലും UPI ആപ്പിൽ ${c.adsUpi ? 'പണം അയക്കുക:' : 'ഈ നമ്പറിലേക്ക് പണം അയക്കുക:'}</p>${codes(c)}<p class="sum"><b data-sum></b><span>${c.adsPay.slice(0, 5)} ${c.adsPay.slice(5)}</span><button type="button" class="copy" data-copy="${c.adsPay}">നമ്പർ പകർത്താം</button></p>
 <label>UPI പേയ്മെന്റ് നമ്പർ (UTR)<small>പണമയച്ച ശേഷം ആപ്പിൽ കാണുന്ന 12 അക്കം. Google Pay-യിൽ “UPI transaction ID”</small><input name="utr" inputmode="numeric" maxlength="16" autocomplete="off" required></label></div>
 <p class="note">പണം കിട്ടിയെന്ന് ഉറപ്പാക്കി, പരസ്യം ചട്ടപ്രകാരമാണെന്ന് നോക്കിയ ശേഷമേ പ്രസിദ്ധീകരിക്കൂ. സ്വീകരിക്കാനായില്ലെങ്കിൽ പണം തിരികെ നൽകും.</p>
 <p class="say" role="alert"></p><button class="go">ബുക്ക് ചെയ്യാം</button></form><noscript><p>ബുക്ക് ചെയ്യാൻ JavaScript വേണം. താഴെയുള്ള WhatsApp-ലും ചോദിക്കാം.</p></noscript></section>`;
