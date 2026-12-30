@@ -51,7 +51,7 @@ ${priced(c) ? bookForm(c, number) : ''}<section aria-labelledby="ac"><h2 id="ac"
 }
 
 // The tariff at /rates/, a short link to send to advertisers: first the main banners by the month, then the three small places by the week. It prints on two A4 sheets.
-// Main rates are "tariff" in config.json; the small ones are adPrices, so they always agree with the booking form.
+// Main rates are "tariff" and the contact person is "adsEditor" in config.json; the small ones are adPrices, so they always agree with the booking form.
 const BANNERS = [
   ['header', 'ഹെഡർ പ്രീമിയം ബാനർ', 'Premium Header Banner', 'Inner Cover (Front)', '728 x 90 px'],
   ['floating', 'ഹോംപേജ് ഫ്ലോട്ടിംഗ് ബാനർ', 'Homepage Floating Banner', 'Inner Cover (Back)', '970 x 250 px'],
@@ -67,11 +67,12 @@ export function ratesPage(c) {
   if (!tariffed(c)) return '';
   const number = String(c.adsWhatsapp || '').replace(/\D/g, ''), hello = encodeURIComponent('പരസ്യ നിരക്ക് കണ്ടു. സൗത്ത് എക്സ്പ്രസ്സിൽ പരസ്യം നൽകാൻ താൽപര്യമുണ്ട്.');
   const ask = number ? `<a class="go" href="https://wa.me/${number}?text=${hello}" rel="noopener">WhatsApp-ൽ ചോദിക്കാം</a>` : '';
+  const e = c.adsEditor, sign = e ? `<address lang="en"><b>${esc(e.name)}</b>${esc(e.role)}<br><a href="tel:${e.phone.replace(/[^+\d]/g, '')}">${esc(e.phone)}</a><br>${esc(e.address)}</address>` : '';
   const head = (ml, en, cls = '') => `<th scope="col"${cls && ` class="${cls}"`}>${ml} <span lang="en">${en}</span></th>`;
   return `<article class="tariff"><h1>പരസ്യ നിരക്കുകൾ<span lang="en">Advertisement Tariff (Digital Portal)</span></h1>
 <table class="main"><thead><tr>${head('പരസ്യ സ്ഥാനം', 'Position')}${head('പ്രിന്റ് സ്ലോട്ട്', 'Print Equivalent', 'wide')}${head('വലിപ്പം', 'Size', 'wide')}${head('നിരക്ക് / മാസം', 'Rate / Month')}</tr></thead><tbody>${BANNERS.map(([id, ml, en, print, size]) => `<tr><th scope="row">${ml} <span lang="en">${en}</span><span class="narrow">${size}</span></th><td class="wide">${print}</td><td class="wide">${size}</td><td>${rupees(c.tariff[id])}</td></tr>`).join('')}</tbody></table>
 <p class="act">${ask}<a href="mailto:${c.email}?subject=${encodeURIComponent('പരസ്യം')}">ഇമെയിൽ അയക്കാം</a></p>
-<p class="reach">${number ? `WhatsApp: +${number.slice(0, -10)} ${number.slice(-10, -5)} ${number.slice(-5)}<br>` : ''}ഇമെയിൽ: ${c.email}</p>
+<p class="reach">${number ? `WhatsApp: +${number.slice(0, -10)} ${number.slice(-10, -5)} ${number.slice(-5)}<br>` : ''}ഇമെയിൽ: ${c.email}</p>${sign}
 <p class="terms">എല്ലാ പരസ്യത്തിലും “പരസ്യം” എന്ന് എഴുതിയിരിക്കും. ചൂതാട്ടം, മദ്യം, പുകയില, വ്യാജ ചികിത്സ എന്നിവയുടെ പരസ്യം സ്വീകരിക്കില്ല.</p>
 <section aria-labelledby="sm"><h2 id="sm">ചെറിയ പരസ്യങ്ങൾ<span lang="en">Small Ads, by the week</span></h2>
 <table><thead><tr>${head('പരസ്യ സ്ഥാനം', 'Position')}${[1, 2, 4].map((w) => head(`${w} ആഴ്ച`, `${w} week${w > 1 ? 's' : ''}`)).join('')}</tr></thead><tbody>${SPOTS.map((id) => `<tr><th scope="row">${NAMES[id]} <span lang="en">${ENGLISH[id]}</span></th>${[1, 2, 4].map((w) => `<td>${rupees(c.adPrices[id] * w)}</td>`).join('')}</tr>`).join('')}</tbody></table>
