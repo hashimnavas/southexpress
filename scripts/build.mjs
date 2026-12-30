@@ -23,7 +23,7 @@ const districtName = Object.fromEntries(c.districts.map((d) => [d.id, d.name]));
 const pages = fixedPages(c);
 // Games, sign-in and leaderboards need the server, so the preview has none.
 const arena = !!c.googleClientId && !preview;
-const sponsors = sponsorsOn(readJson(join(process.env.CONTENT_DIR || join(ROOT, 'content'), 'sponsors.json'), {}), istDay(now.getTime()));
+const sponsors = sponsorsOn(readJson(join(process.env.CONTENT_DIR || join(ROOT, 'content'), 'sponsors.json'), {}), istDay(now.getTime()), console.warn, readJson(join(process.env.CONTENT_DIR || join(ROOT, 'content'), 'booked.json'), []));
 const LOGO = existsSync(join(ROOT, 'static/logo-ink.png'));
 
 rmSync(OUT, { recursive: true, force: true });
@@ -246,7 +246,7 @@ const link = (s) => esc(s).replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}" 
 for (const p of pages) save(`/${p.slug}/`, layout({ title: p.title, path: `/${p.slug}/`, description: p.body[0], script: p.slug === 'advertise' && !preview ? '/ads.js' : '', body: p.slug === 'advertise' ? adsPage(c) : `<article class="story fixed"><h1>${p.title}</h1><div class="text">${p.body.map((x) => x.startsWith('## ') ? `<h2>${esc(x.slice(3))}</h2>` : `<p>${link(x)}</p>`).join('')}</div></article>` }));
 if (arena) save('/play/', layout({ title: 'കളിക്കളം', path: '/play/', active: 'play', description: 'ക്രിക്കറ്റ്, ഓട്ടോ ഓട്ടം, സ്വർണവില, ക്രിക്കറ്റ് പ്രവചനം: ലീഡർബോർഡ് സഹിതം മലയാളം കളികൾ.', script: '/play.js', body: playPage(c.districts, sponsors.cricket) }));
 if (!preview) save('/mypaper/', layout({ title: 'നിങ്ങളുടെ പേരും പത്രത്തിൽ', path: '/mypaper/', active: 'mypaper', image: '/mypaper-share.jpg', description: 'പിറന്നാളിനും വിവാഹത്തിനും പ്രിയപ്പെട്ടവരുടെ പേരിൽ ഒരു ഒന്നാം പേജ് ഉണ്ടാക്കി പങ്കിടാം. വിനോദത്തിനു മാത്രം.', script: '/mypaper.js', body: myPaperPage(c.districts) }));
-if (arena) save('/approve/', layout({ title: 'റിപ്പോർട്ടുകൾ പരിശോധിക്കാം', path: '/approve/', noindex: true, script: '/approve.js', body: approvePage(c.districts) }));
+if (arena) save('/approve/', layout({ title: 'പരിശോധിക്കാൻ', path: '/approve/', noindex: true, script: '/approve.js', body: approvePage(c.districts) }));
 save('/daily/', layout({ title: 'അറിഞ്ഞിരിക്കാം', path: '/daily/', active: 'daily', description: 'ആരോഗ്യം, പണം, തട്ടിപ്പുകൾ, പ്രവാസി സഹായം, നല്ല വാർത്ത, ഒരു വലിയ വാർത്തയുടെ ലളിതമായ വിശദീകരണം: ദിവസവും പുതിയത്.', body: `<h1 class="ptitle">അറിഞ്ഞിരിക്കാം</h1><p class="rules">${gregorian(now)}. ദിവസവും പുതിയ വിവരങ്ങൾ.</p><div class="helpers all">${KINDS.filter(([id]) => helpful[id]).map(([id]) => help(id, 2)).join('')}</div><p class="note">നൽകിയിരിക്കുന്ന ഉറവിടങ്ങൾ നോക്കി AI സഹായത്തോടെ തയ്യാറാക്കിയത്. നിയമങ്ങളും തുകകളും മാറാം; തീരുമാനമെടുക്കും മുമ്പ് ഉറവിടം നോക്കുക. ആരോഗ്യക്കുറിപ്പുകൾ ഡോക്ടറുടെ ഉപദേശത്തിന് പകരമല്ല. <a href="/about/">കൂടുതൽ അറിയാം</a></p>` }));
 save('/search/', layout({ title: 'തിരയുക', path: '/search/', noindex: true, body: '<h1 class="ptitle">തിരയുക</h1><p id="found" role="status">മുകളിലെ കള്ളിയിൽ ഒരു വാക്ക് എഴുതൂ.</p><div id="results" class="list"></div>' }));
 // Cloudflare keeps a deleted page online for days, so a removed story gets a page that says so.

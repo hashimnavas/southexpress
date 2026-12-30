@@ -17,3 +17,4 @@
 .approve{max-width:820px}.approve h2{margin:26px 0 8px;font-size:26px}.acts{display:flex;gap:12px;margin-top:10px}.acts button{min-height:50px;padding:8px 22px;border:2px solid var(--ink);border-radius:4px;background:none;font-size:18px;font-weight:700}.acts .yes{background:#0b6237;border-color:#0b6237;color:#fff}.acts .no{border-color:var(--red);color:var(--red)}.acts button:disabled{opacity:.5}
 @media(max-width:760px){.civic{grid-template-columns:minmax(0,1fr)}.report .wall{max-height:none}}
 @media(prefers-reduced-motion:reduce){.pick{transition:none}}
+.approve .who{overflow-wrap:anywhere}.approve .who a{color:var(--red);text-decoration:underline}.approve .money{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}

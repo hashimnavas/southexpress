@@ -1,4 +1,5 @@
 // The "Advertise with us" page: tries a shop's name on the three places, and shows the visitor numbers.
+import './book.js';
 import { HIGH, WIDE, label, onBand } from './band.js';
 const names = document.querySelectorAll('[data-name]'), form = document.querySelector('.try'), box = form.querySelector('input');
 // The name on the glass bends with it: thin upright slices, each put where the 3D scene has that part of the band.

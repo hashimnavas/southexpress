@@ -87,7 +87,7 @@ export const guessBox = () => `<section class="sec guess" id="predict" aria-labe
 // Local problems, filled in by static/report.js.
 export const reportBox = (districts) => `<section class="sec report" id="problems" aria-labelledby="pr"><h2 id="pr">നാട്ടിലെ പ്രശ്നം</h2><div class="civic"><div><p class="soft">പൊട്ടിയ റോഡ്, കിട്ടാത്ത വെള്ളം, കത്താത്ത വിളക്ക്: നിങ്ങളുടെ നാട്ടിലെ പ്രശ്നം അറിയിക്കൂ. എഡിറ്റർ വായിച്ച ശേഷമേ പ്രസിദ്ധീകരിക്കൂ.</p><div class="write"></div></div>
 <div><label class="where"><span>ജില്ല</span><select><option value="">എല്ലാ ജില്ലകളും</option>${districts.map((d) => `<option value="${d.id}">${d.name}</option>`).join('')}</select></label><ol class="wall"></ol></div></div></section>`;
-export const approvePage = (districts) => `<h1 class="ptitle">റിപ്പോർട്ടുകൾ പരിശോധിക്കാം</h1><div class="approve" data-districts="${esc(JSON.stringify(Object.fromEntries(districts.map((d) => [d.id, d.name]))))}"><p>തുറക്കുന്നു…</p></div>`;
+export const approvePage = (districts) => `<h1 class="ptitle">പരിശോധിക്കാൻ</h1><div class="approve" data-districts="${esc(JSON.stringify(Object.fromEntries(districts.map((d) => [d.id, d.name]))))}"><p>തുറക്കുന്നു…</p></div>`;
 
 // Leaderboards, filled in by static/player.js.
 export const boardBox = () => `<div class="ranks" hidden><div class="tabs" role="group" aria-label="ലീഡർബോർഡ്"><button type="button" aria-pressed="true">ഇന്ന്</button><button type="button" aria-pressed="false">ഈ ആഴ്ച</button><button type="button" aria-pressed="false">ആകെ</button></div><div class="lists">${[['day', 'ഇന്ന്'], ['week', 'ഈ ആഴ്ച'], ['all', 'ആകെ']].map(([k, n], i) => `<div data-rank="${k}"${i ? '' : ' class="on"'}><h3>${n}</h3><ol></ol></div>`).join('')}</div></div>`;

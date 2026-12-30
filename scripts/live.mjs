@@ -1,7 +1,7 @@
 // Refreshes gold, currency, cricket and weather. Each keeps its last good values when its source fails.
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { readJson, ROOT } from './lib/store.mjs';
+import { loadConfig, readJson, ROOT } from './lib/store.mjs';
 import { market } from './lib/market.mjs';
 import { cricket } from './lib/cricket.mjs';
 import { playerPhoto } from './lib/player.mjs';
@@ -16,7 +16,9 @@ const game = async () => {
   if (c.last) try { c.last.photo = await playerPhoto(get, c.last.bestPage, old('cricket')?.last?.photo); } catch (e) { console.warn(`player photo: ${e.message}`); }
   return c;
 };
-const jobs = { market: () => market(get, old('market')), cricket: game, weather: () => weather(get, old('weather')) };
+// Ads that shops booked and an editor allowed (play/bookings.mjs).
+const booked = async () => { const { list } = await get(`${loadConfig().url}/api/play/ads`); if (!Array.isArray(list)) throw new Error('no list'); return list; };
+const jobs = { market: () => market(get, old('market')), cricket: game, weather: () => weather(get, old('weather')), booked };
 const file = (n) => join(ROOT, 'content', `${n}.json`);
 const old = (n) => (existsSync(file(n)) ? readJson(file(n), null) : null);
 for (const [n, job] of Object.entries(jobs)) {

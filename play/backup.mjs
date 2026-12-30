@@ -10,6 +10,7 @@ export const TABLES = {
   voices: ['report', 'voter'],
   editors: ['player'],
   visits: ['day', 'n'],
+  bookings: ['id', 'day', 'spot', 'name', 'url', 'phone', 'utr', 'amount', 'start', 'stop', 'status', 'at'],
 };
 const SIZE = 2000, WEEKS = 5, HOUR = 36e5;
 const TABLE = 'CREATE TABLE IF NOT EXISTS copies (week TEXT NOT NULL, name TEXT NOT NULL, part INTEGER NOT NULL, rows TEXT NOT NULL, PRIMARY KEY (week, name, part))';

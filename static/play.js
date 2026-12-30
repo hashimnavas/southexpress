@@ -40,7 +40,7 @@ function show() {
     if (!sure) { sure = true; wipe.textContent = 'ഉറപ്പാണോ? എല്ലാ പോയിന്റും എന്നേക്കുമായി പോകും'; wipe.className = 'sure'; return; }
     if ((await api('delete', {})).ok) location.replace('/play/'); else wipe.textContent = sorry();
   });
-  const desk = make('a', 'go', `റിപ്പോർട്ടുകൾ പരിശോധിക്കാം (${me.waiting})`); desk.href = '/approve/';
+  const desk = make('a', 'go', `പരിശോധിക്കാനുള്ളവ (${me.waiting})`); desk.href = '/approve/';
   if (me.waiting !== undefined) you.append(desk);
   if (me.challenges?.length) you.append(mine());
   account.replaceChildren(...(me.nick ? [rename] : []), out, wipe);

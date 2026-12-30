@@ -44,3 +44,15 @@ jobs:
           elif [ -n "$open" ]; then
             gh issue close "$open" --comment "News is back. $why"
           fi
+      # A shop has booked an ad and waits for an answer on /approve/. The repository is public, so no names here.
+      - if: ${{ !cancelled() && inputs.test != true }}
+        run: |
+          title="A new ad booking is waiting"
+          n=$(curl -fsS --retry 2 -m 30 -A "SouthExpressBot/1.0 (+https://southexpressnews.com)" https://southexpressnews.com/api/play/ads | jq -r '.waiting | numbers') || n=
+          [ -n "$n" ] || { echo "No answer from the site."; exit 0; }
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ "$n" -gt 0 ]; then
+            [ -n "$open" ] || gh issue create --title "$title" --assignee "$OWNER" --body "@$OWNER Waiting: $n. Check the payment in Google Pay, then allow or refuse it: https://southexpressnews.com/approve/"
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "Every booking has been answered."
+          fi

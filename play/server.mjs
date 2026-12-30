@@ -4,6 +4,7 @@ import { addDays, istDay, weekStart } from './day.mjs';
 import { checkToken, signInUrl } from './google.mjs';
 import { checkName } from './names.mjs';
 import { answerOf, fits, pointsSql, questions } from './predict.mjs';
+import { HOLD, checkBooking, overlap } from './bookings.mjs';
 import { checkReport } from './report.mjs';
 import { copy } from './backup.mjs';
 
@@ -43,11 +44,13 @@ export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS limits (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, who)) WITHOUT ROWID`,
   // Visitors a day. The salt hides today's addresses in `limits`; both go the next day.
   `CREATE TABLE IF NOT EXISTS visits (day TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,
+  // Ads booked by shops. status 0: waits for an editor, 1: allowed, 2: refused.
+  `CREATE TABLE IF NOT EXISTS bookings (id TEXT PRIMARY KEY, day TEXT NOT NULL, spot TEXT NOT NULL, name TEXT NOT NULL, url TEXT NOT NULL, phone TEXT NOT NULL, utr TEXT NOT NULL, amount INTEGER NOT NULL, start TEXT NOT NULL, stop TEXT NOT NULL, status INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL) WITHOUT ROWID`,
   `CREATE TABLE IF NOT EXISTS salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL) WITHOUT ROWID`,
 ];
 // Daily limits, so that a robot can't use up the free database (100,000 written rows a day) for everybody.
 // Guests share theirs; when it is used up, readers who have signed in can still play.
-export const LIMITS = { newGuests: 2500, guests: 8000, member: 400, logins: 40, visitors: 20000, address: 20 };
+export const LIMITS = { newGuests: 2500, guests: 8000, member: 400, logins: 40, visitors: 20000, address: 20, bookings: 40, bookingsEach: 4 };
 // Counting visitors begins on this day, announced on the privacy page.
 const COUNT_FROM = '2026-12-30';
 // Columns that came later. On a new database the tables above already have them.
@@ -69,7 +72,7 @@ const cookie = (name, value, age) => `__Host-${name}=${value}; Path=/; HttpOnly;
 export const ARCADE = { cricket: { replay: cricketReplay, points: (n) => Math.min(50, Math.floor(n / 2)) }, auto: { replay: autoReplay, points: (n) => Math.min(50, Math.floor(n / 40)) } };
 const seedOf = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 2;
 
-export async function play(request, env, { clientId, facts = {}, districts = [], now = Date.now(), get = fetch, later = () => {} }) {
+export async function play(request, env, { clientId, facts = {}, districts = [], prices = null, now = Date.now(), get = fetch, later = () => {} }) {
   const url = new URL(request.url), what = url.pathname.replace(/^\/api\/play\/?/, '').replace(/\/$/, ''), post = request.method === 'POST';
   const db = env.DB, today = istDay(now), week = weekStart(today);
   if (!post && request.method !== 'GET') return reply({ error: 'method' }, 405);
@@ -86,7 +89,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   // The tables are made once, on the very first request.
   const setup = async () => {
     if (ready.has(db)) return;
-    try { await db.prepare('SELECT 1 FROM visits LIMIT 1').first(); } catch (e) {
+    try { await db.prepare('SELECT 1 FROM bookings LIMIT 1').first(); } catch (e) {
       if (!/no such table/i.test(e.message)) throw e;
       for (const s of LATER) try { await db.prepare(s).run(); } catch (x) { if (!/no such table|duplicate column/i.test(x.message)) throw x; }
       await db.batch(SCHEMA.map((s) => db.prepare(s)));
@@ -107,6 +110,18 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   };
   // Counts one more, and says no once today's limit is reached. A refusal writes nothing.
   const take = async (who, most) => (await db.prepare('INSERT INTO limits (day, who, n) VALUES (?1, ?2, 1) ON CONFLICT (day, who) DO UPDATE SET n = n + 1 WHERE n < ?3').bind(today, who, most).run()).meta.changes === 1;
+  // A code for the reader's address that changes every day, so that one address can't use up a limit for everybody.
+  const address = async () => {
+    const fresh = await db.prepare('INSERT OR IGNORE INTO salts (day, salt) VALUES (?, ?)').bind(today, random()).run();
+    if (fresh.meta.changes) later(db.batch([db.prepare('DELETE FROM limits WHERE day < ?').bind(today), db.prepare('DELETE FROM salts WHERE day < ?').bind(today)]));
+    const { salt } = await db.prepare('SELECT salt FROM salts WHERE day = ?').bind(today).first();
+    return (await sha(`${salt}${request.headers.get('cf-connecting-ip') || ''}`)).slice(0, 24);
+  };
+  // Days that are gone in a place: allowed ads, those put in by hand, and new bookings for a few days.
+  const taken = async (but = '') => [
+    ...Object.entries(facts.sponsors || {}).filter(([, a]) => a?.from && a?.to).map(([spot, a]) => ({ spot, from: a.from, to: a.to, sure: 1 })),
+    ...(await db.prepare('SELECT spot, start AS "from", stop AS "to", status AS sure FROM bookings WHERE id <> ? AND stop >= ? AND (status = 1 OR (status = 0 AND day > ?))').bind(but, today, addDays(today, -HOLD)).all()).results,
+  ];
   const rest = () => reply({ error: 'rest' }, 429);
   // Old guests, sessions and answers go away by themselves; points stay in the player's total.
   const tidy = async () => {
@@ -120,6 +135,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       db.prepare('DELETE FROM guesses WHERE day < ? OR player IN (SELECT id FROM players WHERE sub IS NULL AND joined < ?)').bind(addDays(today, -60), addDays(today, -8)),
       db.prepare('DELETE FROM answers WHERE day < ?').bind(addDays(today, -60)),
       db.prepare('DELETE FROM reports WHERE day < ? OR (status = 2 AND day < ?)').bind(addDays(today, -60), addDays(today, -14)),
+      db.prepare('DELETE FROM bookings WHERE stop < ?').bind(addDays(today, -180)),
       db.prepare('DELETE FROM challenges WHERE day < ?').bind(addDays(today, -KEEP)),
       db.prepare('DELETE FROM tries WHERE challenge NOT IN (SELECT id FROM challenges)'),
       db.prepare('DELETE FROM voices WHERE report NOT IN (SELECT id FROM reports)'),
@@ -226,6 +242,13 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const back = (n) => addDays(today, -n), r = await db.prepare('SELECT MIN(day) AS first, SUM(CASE WHEN day >= ? THEN n ELSE 0 END) AS week, SUM(n) AS month FROM visits WHERE day >= ? AND day < ?').bind(back(7), back(30), today).first();
     return reply(r.first && r.first <= back(7) ? { week: Math.round(r.week / 7), month: r.month } : { since: r.first }, 200, { 'cache-control': 'public, max-age=900' });
   }
+  // Ads: `list` is what the next build prints, `taken` the days that can't be booked. No phone or payment numbers here.
+  if (what === 'ads' && !post) {
+    await setup();
+    const list = await db.prepare('SELECT spot, name, url, start AS "from", stop AS "to" FROM bookings WHERE status = 1 AND stop >= ? ORDER BY start').bind(today).all();
+    const n = await db.prepare('SELECT COUNT(*) AS n FROM bookings WHERE status = 0').first();
+    return reply({ today, list: list.results, taken: (await taken()).map(({ spot, from, to }) => ({ spot, from, to })), waiting: n.n }); // never kept: a shop must see today's free days before it pays
+  }
   if (what === 'login' && !post) {
     if (!clientId) return reply({ error: 'off' }, 503);
     const nonce = random();
@@ -236,12 +259,24 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   // One more visitor today. An address may count up to 20 times, because many phones share one.
   if (what === 'visitors') {
     if (today < COUNT_FROM || /bot|crawl|spider|headless|lighthouse/i.test(request.headers.get('user-agent') || 'bot')) return reply({ ok: false });
-    const fresh = await db.prepare('INSERT OR IGNORE INTO salts (day, salt) VALUES (?, ?)').bind(today, random()).run();
-    if (fresh.meta.changes) later(db.batch([db.prepare('DELETE FROM limits WHERE day < ?').bind(today), db.prepare('DELETE FROM salts WHERE day < ?').bind(today)]));
-    const v = await db.prepare('SELECT salt, COALESCE((SELECT n FROM visits WHERE day = ?1), 0) AS n FROM salts WHERE day = ?1').bind(today).first();
-    if (v.n >= LIMITS.visitors || !await take(`at:${(await sha(`${v.salt}${request.headers.get('cf-connecting-ip') || ''}`)).slice(0, 24)}`, LIMITS.address)) return reply({ ok: false });
+    const v = await db.prepare('SELECT n FROM visits WHERE day = ?').bind(today).first();
+    if (v?.n >= LIMITS.visitors || !await take(`at:${await address()}`, LIMITS.address)) return reply({ ok: false });
     await db.prepare('INSERT INTO visits (day, n) VALUES (?, 1) ON CONFLICT (day) DO UPDATE SET n = n + 1').bind(today).run();
     return reply({ ok: true });
+  }
+
+  if (what === 'book') {
+    const b = checkBooking(body, prices, today);
+    if (b.error) return reply({ error: b.error }, 400);
+    if ((await taken()).some((x) => x.spot === b.spot && overlap(x, b.from, b.to))) return reply({ error: 'taken' }, 409);
+    if (await db.prepare('SELECT 1 FROM bookings WHERE utr = ? AND status <> 2').bind(b.utr).first()) return reply({ error: 'used' }, 409);
+    if (!await take(`ad:${await address()}`, LIMITS.bookingsEach) || !await take('ads', LIMITS.bookings)) return rest();
+    const id = random().slice(0, 12);
+    // Looks once more while saving, in case somebody else has just booked the same days.
+    const r = await db.prepare(`INSERT INTO bookings (id, day, spot, name, url, phone, utr, amount, start, stop, at) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11
+      WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE (utr = ?7 AND status <> 2) OR (spot = ?3 AND start <= ?10 AND stop >= ?9 AND (status = 1 OR (status = 0 AND day > ?12))))`)
+      .bind(id, today, b.spot, b.name, b.url, b.phone, b.utr, b.amount, b.from, b.to, now, addDays(today, -HOLD)).run();
+    return r.meta.changes ? reply({ ok: true, from: b.from, to: b.to, amount: b.amount }) : reply({ error: 'taken' }, 409);
   }
 
   if (what === 'login') {
@@ -294,7 +329,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       db.prepare('SELECT q, pick, points FROM guesses WHERE player = ? AND day >= ?').bind(p.id, addDays(today, -14)),
       db.prepare('SELECT report FROM voices WHERE voter = ?').bind(p.id),
       db.prepare('SELECT text, place, status FROM reports WHERE player = ? ORDER BY at DESC LIMIT 3').bind(p.id),
-      db.prepare('SELECT COUNT(*) AS n FROM reports WHERE status = 0'),
+      db.prepare('SELECT (SELECT COUNT(*) FROM reports WHERE status = 0) + (SELECT COUNT(*) FROM bookings WHERE status = 0) AS n'),
       db.prepare('SELECT c.id, c.game, c.score, t.score AS theirs, p.nick FROM (SELECT * FROM challenges WHERE player = ? ORDER BY at DESC LIMIT 3) c LEFT JOIN tries t ON t.challenge = c.id LEFT JOIN players p ON p.id = t.player ORDER BY c.at DESC, t.score DESC LIMIT 30').bind(p.id),
     ]);
     return reply({ member: !!p.sub, nick: p.nick, points, place, games: Object.fromEntries(plays.filter((x) => !x.game.startsWith('c:')).map((x) => [x.game, x.points])), district: p.district, challenges: dares.results, guesses: guesses.results, voices: voices.results.map((x) => x.report), reports: reports.results, ...(p.editor ? { waiting: waiting.results[0].n } : {}) });
@@ -303,6 +338,17 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   if (what === 'desk') {
     const p = await who();
     if (!p?.editor) return reply({ error: 'unknown' }, 404);
+    if (post && body.ad !== undefined) {
+      const b = typeof body.ad === 'string' && await db.prepare('SELECT id, spot, start, stop FROM bookings WHERE id = ?').bind(body.ad).first();
+      if (!b) return reply({ error: 'gone' }, 404);
+      if (body.act === 'refuse') { await db.prepare('UPDATE bookings SET status = 2 WHERE id = ?').bind(b.id).run(); return reply({ ok: true }); }
+      if (body.act !== 'show') return reply({ error: 'unknown' }, 400);
+      // Allowed late: the shop still gets all the days it paid for.
+      const late = Math.max(0, Math.round((Date.parse(addDays(today, 1)) - Date.parse(b.start)) / 864e5)), from = addDays(b.start, late), to = addDays(b.stop, late);
+      if ((await taken(b.id)).some((x) => x.sure && x.spot === b.spot && overlap(x, from, to))) return reply({ error: 'taken' }, 409);
+      const r = await db.prepare('UPDATE bookings SET status = 1, start = ?2, stop = ?3 WHERE id = ?1 AND status = 0').bind(b.id, from, to).run();
+      return r.meta.changes ? reply({ ok: true, from, to }) : reply({ error: 'gone' }, 409);
+    }
     if (post) {
       const to = { show: 1, refuse: 2, solved: 3 }[body.act];
       if (!to || typeof body.id !== 'string') return reply({ error: 'unknown' }, 400);
@@ -310,7 +356,8 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       return r.meta.changes ? reply({ ok: true }) : reply({ error: 'gone' }, 404);
     }
     const list = await db.prepare('SELECT id, day, district, kind, place, text, status, votes FROM reports WHERE status <> 2 ORDER BY status, at DESC LIMIT 200').all();
-    return reply({ list: list.results });
+    const ads = await db.prepare('SELECT id, day, spot, name, url, phone, utr, amount, start AS "from", stop AS "to", status FROM bookings WHERE status <> 2 AND (status = 0 OR stop >= ?) ORDER BY status, start LIMIT 100').bind(today).all();
+    return reply({ list: list.results, ads: ads.results });
   }
   if (!post) return reply({ error: 'unknown' }, 404);
 
