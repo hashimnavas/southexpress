@@ -8,6 +8,7 @@
     "daily": "node scripts/daily.mjs",
     "live": "node scripts/live.mjs",
     "build": "node scripts/build.mjs",
+    "radio": "node scripts/radio.mjs",
     "serve": "node scripts/serve.mjs",
     "test": "node --test test/*.test.mjs"
   }

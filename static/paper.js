@@ -2,6 +2,7 @@
 // Nothing here moves unless the reader scrolls, so it also runs for people who ask for less motion; for them the steam and shadows stand still.
 // The pictures are rendered in 3D beforehand; today's stories are printed onto the moving pages here.
 import { FS_LIGHT, FS_RAIN, follow } from './mood.js';
+import { radio } from './radio.js';
 
 const stage = document.querySelector('.desk');
 const news = JSON.parse(document.querySelector('#print')?.textContent || 'null');
@@ -9,6 +10,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement.dataset.root || '/';
 const W = 0.34, H = 0.48, H0 = 0.0045, NS = 48, NT = 24;
 const DISH = [[0.05, 0.345, 0.094, 0], [-0.415, 0.232, 0.094, 0]]; // where the snack plate stands on phones and computers
+// The old radio: its picture's place in the first picture of the scene (x0, y0, x1, y1), the radio itself in it, the ground it hides from the rain (middle and half size, metres), and when it fades.
+const SET = [{ kind: 'tall', box: [0.46, 0.10, 0.86, 0.30], body: [0.52, 0.113, 0.784, 0.226], ground: [0.245, 0.355, 0.105, 0.09], gone: 0.40 }, { kind: 'wide', box: [0.21, 0.05, 0.49, 0.39], body: [0.235, 0.12, 0.423, 0.365], ground: [-0.126, 0.166, 0.112, 0.105], gone: 0.19 }];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ss = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const wave = (x, y) => 0.0011 * Math.sin(x * 21 + 1.3) * Math.sin(y * 13 + 0.4) + 0.0007 * Math.sin(x * 47 + y * 31);
@@ -154,7 +157,7 @@ function engine(canvas, cams, pages, tall, dish) {
   for (let j = 0; j <= NT; j++) for (let i = 0; i <= NS; i++) { const x = i / NS * W, y = (j / NT - 0.5) * H; under[n++] = x; under[n++] = y; under[n++] = H0 + wave(x, y) + crease(j / NT); }
   const cover = new Float32Array(count * 3), G1 = grid(under), G2 = grid(cover);
   const ratio = tall ? 9 / 16 : 16 / 9;
-  let fit = [1, 1, 0, 0], shown = -1, wrap = null;
+  let fit = [1, 1, 0, 0], shown = -1, wrap = null, set = null;
   const size = () => { const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } const v = w / h; const sx = Math.max(1, ratio / v), sy = Math.max(1, v / ratio); fit = [sx, sy, tall ? (1 - 1 / sx) * 0.7 : 0, tall ? 0 : 0]; };
   const cam4 = (m) => { const [a, b, c, x, d, e, f, y, g, h, i, z] = m; return new Float32Array([a, b, c, 0, d, e, f, 0, g, h, i, 0, -(a * x + d * y + g * z), -(b * x + e * y + h * z), -(c * x + f * y + i * z), 1]); };
   return {
@@ -166,6 +169,10 @@ function engine(canvas, cams, pages, tall, dish) {
       const o = gl.createVertexArray(); gl.bindVertexArray(o); for (const [i, d, n] of [[0, v, 3], [1, t, 2]]) { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); }
       gl.activeTexture(gl.TEXTURE1); wrap = { ...E, o, n: v.length / 3, ink: tex(ink, true) };
     },
+    // The radio's two pictures, with its dial dark and lit.
+    radio(off, lit, at) { const S = prog(VS_SET, FS_SET); gl.activeTexture(gl.TEXTURE1); set = { ...S, at, off: tex(off, true), lit: tex(lit, true) }; },
+    // Where a point of the first picture is on the screen, in CSS pixels.
+    spot(x, y) { return [((x * 2 - 1 + fit[2]) * fit[0] * 0.5 + 0.5) * canvas.clientWidth, (0.5 - (1 - y * 2 + fit[3]) * fit[1] * 0.5) * canvas.clientHeight]; },
     // Where a point beside the glass is on the screen, in CSS pixels.
     place(dx, dy) { const k = cams[0], M = cam4(k.m), p = [k.t[0] + dx, k.t[1] + dy, k.t[2]], q = [0, 1, 2].map((r) => M[r] * p[0] + M[4 + r] * p[1] + M[8 + r] * p[2] + M[12 + r]); return [((k.f * q[0] / -q[2] + fit[2]) * fit[0] * 0.5 + 0.5) * canvas.clientWidth, (0.5 - (k.f * ratio * q[1] / -q[2] + fit[3]) * fit[1] * 0.5) * canvas.clientHeight]; },
     inner([a, b]) { gl.activeTexture(gl.TEXTURE1); p2 = tex(a, true); p3 = tex(b, true); },
@@ -176,6 +183,7 @@ function engine(canvas, cams, pages, tall, dish) {
       gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, frame);
       gl.useProgram(A.p); gl.uniform4fv(A.u.fit, fit); gl.uniform1i(A.u.frame, 0); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (set && air.radio > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(set.p); gl.uniform4fv(set.u.fit, fit); gl.uniform4fv(set.u.box, set.at.box); gl.uniform1f(set.u.show, air.radio); gl.uniform1f(set.u.glow, air.glow); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, set.off); gl.uniform1i(set.u.off, 1); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, set.lit); gl.uniform1i(set.u.lit, 2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND); }
       gl.enable(gl.DEPTH_TEST); gl.useProgram(B.p); gl.uniform4fv(B.u.fit, fit); gl.uniform2fv(B.u.lens, lens); gl.uniformMatrix4fv(B.u.cam, false, M); gl.uniform1i(B.u.frame, 0); gl.uniform1i(B.u.front, 1); gl.uniform1i(B.u.back, 2);
       const page = (g, f, b, two) => { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, f); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, b); gl.uniform1f(B.u.two, two); gl.bindVertexArray(g.v); gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0); };
       if (k.p > 0) page(G1, p3, p3, 0);
@@ -184,7 +192,7 @@ function engine(canvas, cams, pages, tall, dish) {
       const mood = air.mood, onTable = (g) => { gl.useProgram(g.p); gl.uniform4fv(g.u.fit, fit); gl.uniform2fv(g.u.lens, lens); gl.uniformMatrix4fv(g.u.cam, false, M); gl.uniform3f(g.u.eye, k.m[3], k.m[7], k.m[11]); gl.uniform1f(g.u.time, time); gl.bindVertexArray(quad); };
       if (mood.rain) {
         R ??= prog(VS_FULL, FS_RAIN); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); onTable(R);
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, frame); gl.uniform1i(R.u.frame, 0); gl.uniform1f(R.u.rain, mood.rain); gl.uniform1f(R.u.show, air.drops); gl.uniform1f(R.u.ratio, canvas.width / canvas.height); gl.uniform3f(R.u.cup, cams[0].t[0], cams[0].t[1], 0); gl.uniform4f(R.u.dish, ...dish); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, frame); gl.uniform1i(R.u.frame, 0); gl.uniform1f(R.u.rain, mood.rain); gl.uniform1f(R.u.show, air.drops); gl.uniform1f(R.u.ratio, canvas.width / canvas.height); gl.uniform3f(R.u.cup, cams[0].t[0], cams[0].t[1], 0); gl.uniform4f(R.u.dish, ...dish); gl.uniform4fv(R.u.set, set && air.radio > 0 ? set.at.ground : [9, 9, 0, 0]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       // steam and leaf shadows are alive even when nobody scrolls
       const [x, y, z] = k.t, e = (a, b, c) => { const q = [0, 1, 2].map((r) => M[r] * a + M[4 + r] * b + M[8 + r] * c + M[12 + r]); return [lens[0] * q[0] / -q[2] * 0.5 + 0.5, lens[1] * q[1] / -q[2] * 0.5 + 0.5, -q[2]]; };
@@ -204,6 +212,12 @@ function engine(canvas, cams, pages, tall, dish) {
   };
 }
 
+// The radio stands in the picture itself, so it is drawn with the table: under the page, the steam and the light of the hour.
+const VS_SET = `#version 300 es
+in vec2 v;uniform vec4 fit,box;out vec2 uv;void main(){vec2 f=mix(box.xy,box.zw,v);uv=v;gl_Position=vec4((vec2(f.x,1.-f.y)*2.-1.+fit.zw)*fit.xy,0.,1.);}`;
+const FS_SET = `#version 300 es
+precision mediump float;in vec2 uv;uniform sampler2D off,lit;uniform float show,glow;out vec4 o;void main(){vec4 c=mix(texture(off,uv),texture(lit,uv),glow);float a=c.a*show;o=vec4(c.rgb*a,a);}`;
+
 // ---------- the sponsor's name, printed on a band of paper around the glass
 const VS_BAND = `#version 300 es
 in vec3 v;in vec2 t;uniform mat4 cam;uniform vec4 fit;uniform vec2 lens;out vec2 uv;void main(){vec4 q=cam*vec4(v,1);vec2 n=lens*q.xy/-q.z;uv=t;float d=-q.z;gl_Position=vec4((n+fit.zw)*fit.xy*d,0.,d);}`;
@@ -213,7 +227,7 @@ precision mediump float;in vec2 uv;uniform sampler2D ink;uniform float show;out 
 // ---------- birds, and the rustle of the page
 const sound = (() => {
   const b = document.querySelector('.sound'); if (!b) return { rustle() {} };
-  let ctx, air, birds, on = false, busy = false;
+  let ctx, air, birds, on = false, busy = false; const loud = () => (radio.on ? 0.1 : 0.7);
   const keep = { get: () => { try { return localStorage.getItem('sound'); } catch { return null; } }, set: (v) => { try { localStorage.setItem('sound', v); } catch { /* not saved */ } } };
   const show = () => { b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'ശബ്ദം നിർത്തുക' : 'കിളിനാദം കേൾക്കാം'; };
   const loop = (buffer, to) => { const n = ctx.createBufferSource(); n.buffer = buffer; n.loop = true; n.connect(to); n.start(); };
@@ -229,14 +243,16 @@ const sound = (() => {
         for (let i = 0; i < a.length; i++) { if (Math.random() < 0.0009) c = 1; c *= 0.9965; a[i] = (Math.random() * 2 - 1) * (0.18 + c); }
         const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3400; f.Q.value = 0.6; air = ctx.createGain(); air.gain.value = 0; loop(d, f); f.connect(air).connect(ctx.destination);
       }
-      if (on) birds.gain.setTargetAtTime(0.7, ctx.currentTime, 1.2);
+      if (on) birds.gain.setTargetAtTime(loud(), ctx.currentTime, 1.2);
     } catch { on = false; show(); }
     busy = false;
   }
   const stop = () => { on = false; birds?.gain.setTargetAtTime(0, ctx.currentTime, 0.3); air?.gain.setTargetAtTime(0, ctx.currentTime, 0.05); show(); };
   b.addEventListener('click', (e) => { e.stopPropagation(); if (on) { stop(); keep.set('off'); } else { start(); keep.set('on'); } });
   // Browsers allow sound only after a tap or key press, so the birds begin with the first one.
-  if (keep.get() !== 'off') { const first = (e) => { if (e.target.closest?.('.sound,a:not(.cue)')) return; for (const t of ['pointerup', 'keydown']) removeEventListener(t, first); if (!on) start(); }; for (const t of ['pointerup', 'keydown']) addEventListener(t, first); }
+  if (keep.get() !== 'off') { const first = (e) => { if (e.target.closest?.('.sound,[data-radio],.onair,a:not(.cue)')) return; for (const t of ['pointerup', 'keydown']) removeEventListener(t, first); if (!on) start(); }; for (const t of ['pointerup', 'keydown']) addEventListener(t, first); }
+  // The birds grow quiet while the radio speaks.
+  addEventListener('radio', () => { if (birds && on) birds.gain.setTargetAtTime(loud(), ctx.currentTime, 0.4); });
   document.addEventListener('visibilitychange', () => { if (ctx && on) document.hidden ? ctx.suspend() : ctx.resume(); });
   return { rustle: (v) => { if (air && on) air.gain.setTargetAtTime(Math.min(0.16, v), ctx.currentTime, 0.05); } };
 })();
@@ -247,7 +263,7 @@ async function begin() {
   const { dir, v } = stage.dataset, tall = dir.includes('/tall/');
   let { drink } = stage.dataset;
   // The drops leave before the hand arrives. A phone that cannot keep up gets only the falling rain.
-  let pace = 16, weak = false; const chosen = /[?&]sky=/.test(location.search), wet = () => (weak ? 0 : 1 - ss((pos - 0.05) / 0.06));
+  let drawn = 0, seen = -1, pace = 16, weak = false; const chosen = /[?&]sky=/.test(location.search), wet = () => (weak ? 0 : 1 - ss((pos - 0.05) / 0.06));
   const light = follow(root, stage.querySelector('.now'));
   const [{ cams, cups }, pages] = await Promise.all([fetch(`${dir}cam.json${v}`).then((r) => r.json()), print(tall ? 1100 : Math.min(devicePixelRatio, 2) > 1.2 ? 1500 : 1100)]);
   const N = cams.length, e = engine(canvas, cams, pages, tall, tall ? DISH[0] : DISH[1]); if (!e) return false;
@@ -285,8 +301,13 @@ async function begin() {
   const tag = stage.querySelector('.tag'), named = () => 1 - ss((pos - 0.05) / 0.04);
   const put = () => { if (!tag) return; const [x, y] = tall ? e.place(0.05, 0.035) : e.place(-0.05, -0.055); tag.style.left = `${Math.max(12, x)}px`; tag.style.top = `${y}px`; };
   if (tag) { const { label, onBand } = await import('./band.js'); e.wrap(await label(tag.querySelector('b').textContent), onBand); }
+  // The radio, once there is something to hear. The button over it belongs to static/radio.js.
+  const set = SET[tall ? 0 : 1], key = stage.querySelector('.radio'); let seenAt = 0, glow = 0;
+  const heard = () => (seenAt ? (calm ? 1 : clamp((performance.now() - seenAt) / 700)) * (1 - ss((pos - set.gone) / 0.06)) : 0);
+  const stand = () => { const [x0, y0] = e.spot(set.body[0], set.body[1]), [x1, y1] = e.spot(set.body[2], set.body[3]); Object.assign(key.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px` }); };
+  radio.ready.then((ok) => ok && Promise.all(['off', 'on'].map((s) => photo(`/radio/${set.kind}-${s}.webp${v}`)))).then((p) => { if (!p || !p[0] || !p[1]) return; e.radio(...p, set); stand(); key.hidden = false; seenAt = performance.now(); seen = -1; });
   e.size(); put(); e.load(want, still); at = want; e.draw(calm ? 7 : 0, { steam: heat, shade: light().shade, name: named(), mood: light(), drops: wet() }); stage.classList.add('live');
-  addEventListener('resize', () => { e.size(); put(); });
+  addEventListener('resize', () => { e.size(); put(); stand(); });
   new IntersectionObserver(([x]) => { const was = run; run = x.isIntersecting; if (run && !was) requestAnimationFrame(tick); }).observe(stage.querySelector('.pin'));
   // The arrow plays the whole movement by itself; any touch or wheel takes over.
   cue.addEventListener('click', (ev) => {
@@ -300,10 +321,10 @@ async function begin() {
     broad.style.opacity = ss((pos - 0.955) / 0.045);
     broad.style.pointerEvents = pos > 0.97 ? '' : 'none';
     cue.style.opacity = 1 - ss(pos / 0.06);
+    if (seenAt) { const h = heard(); key.style.opacity = h; key.style.visibility = h > 0.05 ? '' : 'hidden'; }
     if (tag) { tag.style.opacity = named(); tag.style.visibility = named() > 0.05 ? '' : 'hidden'; }
     document.body.classList.toggle('reading', pos > 0.9);
   };
-  let drawn = 0, seen = -1;
   function tick(now) {
     if (!run) { sound.rustle(0); pos = go(); reveal(); return; }
     const goal = go(), gap = Math.min(100, now - last || 16), dt = Math.min(50, gap); last = now;
@@ -319,7 +340,8 @@ async function begin() {
     sound.rustle(p > 0.01 && p < 0.99 ? fast * 0.35 : 0);
     const cool = clamp((Date.now() - poured) / LONG); if (cool === 1 && !finished) finish();
     if (at !== seen || now - drawn > (calm ? 250 : 31)) { drawn = now; seen = at;
-    e.draw(calm ? 7 : now / 1000, { steam: drink === 'empty' ? 0 : heat * (1 - 0.65 * cool) * (1 - ss((pos - 0.24) / 0.12)), shade: light().shade * (1 - 0.75 * ss((pos - 0.8) / 0.2)), name: named(), mood: light(), drops: wet() });
+    glow += ((radio.on ? 1 : 0) - glow) * (calm ? 1 : 0.15);
+    e.draw(calm ? 7 : now / 1000, { radio: heard(), glow, steam: drink === 'empty' ? 0 : heat * (1 - 0.65 * cool) * (1 - ss((pos - 0.24) / 0.12)), shade: light().shade * (1 - 0.75 * ss((pos - 0.8) / 0.2)), name: named(), mood: light(), drops: wet() });
     }
     reveal();
     requestAnimationFrame(tick);

@@ -85,6 +85,14 @@ jobs:
         continue-on-error: true
         run: pip install -q pillow
       - run: npm run build
+      - name: Record the radio news
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          pip install -q lameenc
+          npm run radio
       - name: Save new stories
         if: ${{ github.event_name != 'push' }}
         run: |

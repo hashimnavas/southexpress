@@ -160,7 +160,7 @@ test('styles that load together on the front page never share a bare class name'
   const { readFileSync } = await import('node:fs');
   const owner = new Map(), shared = new Set();
   const bare = (css) => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{/g)].flatMap((m) => m[1].split(/,(?![^(]*\))/)).map((q) => q.trim().match(/^\.([\w-]+)(?:::?[\w-]+(?:\([^)]*\))?)*$/)?.[1]).filter(Boolean);
-  for (const f of ['style', 'live', 'daily', 'mypaper', 'play', 'ask', 'ads', 'snap']) for (const name of new Set(bare(readFileSync(new URL(`../static/${f}.css`, import.meta.url), 'utf8')))) {
+  for (const f of ['style', 'live', 'daily', 'mypaper', 'play', 'ask', 'ads', 'snap', 'radio']) for (const name of new Set(bare(readFileSync(new URL(`../static/${f}.css`, import.meta.url), 'utf8')))) {
     if (owner.has(name)) shared.add(`${name}: ${owner.get(name)}.css and ${f}.css`); else owner.set(name, f);
   }
   assert.deepEqual([...shared], []);

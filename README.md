@@ -126,3 +126,10 @@ Browsers keep these files for hours, so the build adds `?v=` and a code to their
 
 ## Addresses
 The site lives at southexpressnews.com; www and new.southexpressnews.com forward to it (Cloudflare, the domain's Rules, Redirect Rules), and every page names the main address as its own. A second rule there sends old WordPress links written with small letters (`%e0`) to the front page; `scripts/lib/redirects.mjs` handles the others. `"testing": true` in `config.json` keeps a copy of the site out of search engines.
+
+## The radio
+
+The old radio on the table reads the five top front page stories. `npm run radio` runs after the build in every publish and costs nothing: it uses the free limits of three Gemini voices (`scripts/lib/radio.mjs`), about ten recordings a day each.
+- It asks for a new recording only when the five stories changed. Otherwise it takes the sound from the live site again. Nothing is kept in the repository.
+- When every voice is used up or down, the last bulletin stays for up to 12 hours, but only if all its stories are still online. After that, readers with a Malayalam voice on their own device hear that one; for others the radio is not shown.
+- `tools/3d/radio.py` and `tools/3d/radiocut.py` draw the radio's pictures (`static/radio`).
