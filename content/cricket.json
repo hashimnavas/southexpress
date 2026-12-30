@@ -1,51 +1,42 @@
 {
- "at": "2026-12-30T18:09:07.628Z",
+ "at": "2026-12-30T19:49:59.040Z",
  "last": {
   "type": "T20I",
-  "no": 2,
+  "no": 3,
   "women": true,
   "teams": [
-   {
-    "code": "SA",
-    "inns": [
-     {
-      "r": "179/6",
-      "o": "20"
-     }
-    ],
-    "bat": "Marizanne Kapp 71 (39)"
-   },
    {
     "code": "IND",
     "inns": [
      {
-      "r": "150/9",
+      "r": "134/7",
       "o": "20"
      }
     ],
-    "bat": "Amanjot Kaur 39* (32)"
+    "bat": "Smriti Mandhana 37 (28)"
+   },
+   {
+    "code": "SA",
+    "inns": [
+     {
+      "r": "136/3",
+      "o": "17.2"
+     }
+    ],
+    "bat": "Suné Luus 66* (51)"
    }
   ],
-  "result": "South Africa won by 29 runs",
-  "day": "2026-12-29",
-  "endDay": "2026-12-29",
+  "result": "South Africa won by 7 wickets",
+  "day": "2026-12-30",
+  "endDay": "2026-12-30",
   "at": null,
   "ends": null,
   "venue": "Potchefstroom",
-  "best": "Chloe Tryon",
-  "bestPage": "Chloe Tryon",
-  "card": "https://www.cricinfo.com/ci/engine/match/1548869.html",
+  "best": "Tumi Sekhukhune",
+  "bestPage": "Tumi Sekhukhune",
+  "card": "https://www.cricinfo.com/ci/engine/match/1548870.html",
   "source": "https://en.wikipedia.org/wiki/India_women's_cricket_team_in_South_Africa_in_2026%E2%80%9327",
-  "photo": {
-   "of": "Chloe Tryon",
-   "src": "/photos/player-d6bcb2a0d056.jpg",
-   "w": 960,
-   "h": 961,
-   "page": "https://commons.wikimedia.org/wiki/File:2019%E2%80%9320_WBBL_PS_v_HH_19-12-01_Tryon_(01).jpg",
-   "credit": "Bahnfrend",
-   "license": "CC BY-SA 4.0",
-   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
-  }
+  "photo": null
  },
  "next": [
   {
@@ -145,7 +136,7 @@
      "code": "SA"
     }
    ],
-   "winner": null
+   "winner": "other"
   },
   {
    "type": "T20I",
