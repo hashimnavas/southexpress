@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { adsPage, lineAd, ratesPage, ratesText, sponsorsOn, teaAd } from '../scripts/lib/ads.mjs';
+import { BANNERS, banner, bannersOn } from '../scripts/lib/banners.mjs';
 import { memoryDb } from '../scripts/lib/memory-db.mjs';
 import { LIMITS, play } from '../play/server.mjs';
 const ok = { name: 'A & B <Shop>', url: 'https://shop.example/', from: '2027-01-01', to: '2027-01-31' };
@@ -20,9 +21,17 @@ test('WhatsApp appears only when a number is given', () => {
   assert.ok(!adsPage({ email: 'a@b.c', adsWhatsapp: '' }).includes('wa.me')); assert.ok(adsPage({ email: 'a@b.c', adsWhatsapp: '+971 50 000 0000' }).includes('wa.me/971500000000?'));
 });
 test('the price list uses the booking prices and is absent without them', () => {
-  const c = { email: 'a@b.c', url: 'https://x.example', adsWhatsapp: '919800000000', adsPay: '9800000000', adPrices: { tea: 1000, cricket: 500, gold: 700 }, tariff: { header: 910000, floating: 820000, article: 730000, side: 640000, below: 55000, small: 46000 } };
+  const c = { email: 'a@b.c', url: 'https://x.example', adsWhatsapp: '919800000000', adsPay: '9800000000', adPrices: { tea: 1000, cricket: 500, gold: 700 }, tariff: { top: 910000, front: 820000, story: 730000, side: 640000, below: 55000, small: 46000 } };
   for (const sum of ['₹1,000', '₹4,000', '₹500', '₹2,000', '₹700', '₹2,800', '₹9,10,000', '₹46,000']) assert.ok(ratesPage(c).includes(`<td>${sum}</td>`), sum);
   assert.match(ratesText(c), /₹46,000.*₹500/); assert.equal(ratesPage({ ...c, adPrices: { ...c.adPrices, gold: 0 } }), '');
+});
+test('a main banner shows only on its days, labelled, and a faulty one is left out', () => {
+  const folder = new URL('../static/ads/', import.meta.url).pathname, b = { name: 'A <B>', image: 'tea.webp', url: 'https://shop.example/', from: '2027-01-01', to: '2027-01-31' };
+  const on = (x, day = '2027-01-10') => bannersOn({ top: x }, day, folder, () => {});
+  assert.ok(on(b).top && on(b, '2027-01-31').top && !on(b, '2027-02-01').top && !on(b, '2026-12-31').top);
+  assert.equal(on([{ ...b, to: '2027-01-05' }, { ...b, name: 'Next', from: '2027-01-06' }]).top.name, 'Next');
+  for (const bad of [{ image: 'none.webp' }, { image: '../logo.png' }, { url: 'javascript:alert(1)' }, { name: '' }, { to: '' }]) assert.deepEqual(on({ ...b, ...bad }), {}, JSON.stringify(bad));
+  assert.match(banner(on(b), 'top'), /പരസ്യം.*rel="sponsored noopener".*A &lt;B&gt;/); for (const id of Object.keys(BANNERS)) assert.equal(banner({}, id), '');
 });
 
 const SITE = 'https://southexpressnews.com', later = [];

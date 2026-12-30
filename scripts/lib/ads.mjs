@@ -1,4 +1,5 @@
 // Sponsor spots (content/sponsors.json) and the "Advertise with us" page. Every sponsor is labelled പരസ്യം.
+import { BANNERS } from './banners.mjs';
 import { qrSvg } from './qr.mjs';
 import { esc, safeUrl } from './text.mjs';
 export const SPOTS = ['tea', 'cricket', 'gold'];
@@ -50,19 +51,11 @@ ${priced(c) ? bookForm(c, number) : ''}<section aria-labelledby="ac"><h2 id="ac"
 <section aria-labelledby="ar"><h2 id="ar">ഞങ്ങളുടെ ചട്ടം</h2><ul><li>എല്ലാ പരസ്യത്തിലും “പരസ്യം” എന്ന് എഴുതിയിരിക്കും.</li><li>പരസ്യം നൽകുന്നവർക്ക് വാർത്തകളിൽ സ്വാധീനമില്ല.</li><li>ചൂതാട്ടം, മദ്യം, പുകയില, വ്യാജ ചികിത്സ എന്നിവയുടെ പരസ്യം സ്വീകരിക്കില്ല.</li><li>പരസ്യങ്ങൾ വായനക്കാരെ പിന്തുടരില്ല.</li></ul></section></article>`;
 }
 
-// The tariff at /rates/, a short link to send to advertisers: first the main banners by the month, then the three small places by the week. It prints on two A4 sheets.
+// The tariff at /rates/, a short link to send to advertisers: first the main banners by the month, then the three small places by the week. It prints on three A4 sheets.
 // Main rates are "tariff" and the contact person is "adsEditor" in config.json; the small ones are adPrices, so they always agree with the booking form.
-const BANNERS = [
-  ['header', 'ഹെഡർ പ്രീമിയം ബാനർ', 'Premium Header Banner', 'Inner Cover (Front)', '728 x 90 px'],
-  ['floating', 'ഹോംപേജ് ഫ്ലോട്ടിംഗ് ബാനർ', 'Homepage Floating Banner', 'Inner Cover (Back)', '970 x 250 px'],
-  ['article', 'വാർത്തകൾക്ക് ഉള്ളിൽ', 'Full In-Article Banner', 'Full Page', '600 x 500 px'],
-  ['side', 'സൈഡ്ബാർ ടോപ്പ് ബാനർ', 'Sidebar Top Banner', 'Quarter Page', '300 x 250 px'],
-  ['below', 'വാർത്തകൾക്ക് താഴെ', 'Below Article Banner', 'Minimum Ad Slot', '468 x 60 px'],
-  ['small', 'ചെറിയ സൈഡ്ബാർ പരസ്യങ്ങൾ', 'Small Sidebar Ad', 'Small / 10 cm Column', '300 x 100 px'],
-];
 const ENGLISH = { tea: 'Tea Glass', cricket: 'Cricket Boundary', gold: 'Gold Price Box' };
-const tariffed = (c) => priced(c) && BANNERS.every(([id]) => Number.isInteger(c.tariff?.[id]) && c.tariff[id] > 0);
-export const ratesText = (c) => `ബാനർ പരസ്യങ്ങൾ മാസം ${rupees(Math.min(...BANNERS.map(([id]) => c.tariff[id])))} മുതൽ. ചെറിയ പരസ്യങ്ങൾ ആഴ്ചയ്ക്ക് ${rupees(Math.min(...SPOTS.map((id) => c.adPrices[id])))} മുതൽ.`;
+const tariffed = (c) => priced(c) && Object.keys(BANNERS).every((id) => Number.isInteger(c.tariff?.[id]) && c.tariff[id] > 0);
+export const ratesText = (c) => `ബാനർ പരസ്യങ്ങൾ മാസം ${rupees(Math.min(...Object.keys(BANNERS).map((id) => c.tariff[id])))} മുതൽ. ചെറിയ പരസ്യങ്ങൾ ആഴ്ചയ്ക്ക് ${rupees(Math.min(...SPOTS.map((id) => c.adPrices[id])))} മുതൽ.`;
 export function ratesPage(c) {
   if (!tariffed(c)) return '';
   const number = String(c.adsWhatsapp || '').replace(/\D/g, ''), hello = encodeURIComponent('പരസ്യ നിരക്ക് കണ്ടു. സൗത്ത് എക്സ്പ്രസ്സിൽ പരസ്യം നൽകാൻ താൽപര്യമുണ്ട്.');
@@ -70,10 +63,12 @@ export function ratesPage(c) {
   const e = c.adsEditor, sign = e ? `<address lang="en"><b>${esc(e.name)}</b>${esc(e.role)}<br><a href="tel:${e.phone.replace(/[^+\d]/g, '')}">${esc(e.phone)}</a><br>${e.address.map(esc).join('<br>')}</address>` : '';
   const head = (ml, en, cls = '') => `<th scope="col"${cls && ` class="${cls}"`}>${ml} <span lang="en">${en}</span></th>`;
   return `<article class="tariff"><h1>പരസ്യ നിരക്കുകൾ<span lang="en">Advertisement Tariff (Digital Portal)</span></h1>
-<table class="main"><thead><tr>${head('പരസ്യ സ്ഥാനം', 'Position')}${head('പ്രിന്റ് സ്ലോട്ട്', 'Print Equivalent', 'wide')}${head('വലിപ്പം', 'Size', 'wide')}${head('നിരക്ക് / മാസം', 'Rate / Month')}</tr></thead><tbody>${BANNERS.map(([id, ml, en, print, size]) => `<tr><th scope="row">${ml} <span lang="en">${en}</span><span class="narrow">${size}</span></th><td class="wide">${print}</td><td class="wide">${size}</td><td>${rupees(c.tariff[id])}</td></tr>`).join('')}</tbody></table>
+<table class="main"><thead><tr>${head('പരസ്യ സ്ഥാനം', 'Position')}${head('കാണുന്ന സ്ഥലം', 'Where It Shows', 'wide')}${head('വലിപ്പം', 'Size', 'wide')}${head('നിരക്ക് / മാസം', 'Rate / Month')}</tr></thead><tbody>${Object.entries(BANNERS).map(([id, b], i) => `<tr><th scope="row">${i + 1}. ${b.ml} <span lang="en">${b.en}</span><span class="narrow">${b.where}</span><span class="narrow">${b.w} x ${b.h} px</span></th><td class="wide">${b.where}</td><td class="wide px">${b.w} x ${b.h} px</td><td>${rupees(c.tariff[id])}</td></tr>`).join('')}</tbody></table>
+<p class="terms">ഓരോ സ്ഥലത്തും ഒരു സമയം ഒരു പരസ്യം മാത്രം. പരസ്യത്തിൽ അമർത്തിയാൽ നിങ്ങളുടെ വെബ്സൈറ്റോ WhatsApp-ഓ തുറക്കും. ചിത്രം JPG അല്ലെങ്കിൽ PNG ആയി അയക്കുക. ഫോണിലും കമ്പ്യൂട്ടറിലും അതേ ചിത്രം തനിയെ പാകത്തിലാകും.</p>
 <p class="act">${ask}<a href="mailto:${c.email}?subject=${encodeURIComponent('പരസ്യം')}">ഇമെയിൽ അയക്കാം</a></p>
 <p class="reach">${number ? `WhatsApp: +${number.slice(0, -10)} ${number.slice(-10, -5)} ${number.slice(-5)}<br>` : ''}ഇമെയിൽ: ${c.email}</p>${sign}
 <p class="terms">എല്ലാ പരസ്യത്തിലും “പരസ്യം” എന്ന് എഴുതിയിരിക്കും. ചൂതാട്ടം, മദ്യം, പുകയില, വ്യാജ ചികിത്സ എന്നിവയുടെ പരസ്യം സ്വീകരിക്കില്ല.</p>
+<section class="map" aria-labelledby="mp"><h2 id="mp">ബാനറുകൾ കാണുന്ന സ്ഥലങ്ങൾ<span lang="en">Where the Banners Show</span></h2><div class="maps"><figure><img src="/tariff/front.webp" alt="ഒന്നാം പേജിൽ 1, 2 ബാനറുകൾ" width="800" height="1281" loading="lazy" decoding="async"><figcaption><b>ഒന്നാം പേജ്</b>1, 2</figcaption></figure><figure><img src="/tariff/story.webp" alt="വാർത്താ പേജിൽ 1, 3, 4, 5, 6 ബാനറുകൾ" width="800" height="1281" loading="lazy" decoding="async"><figcaption><b>വാർത്താ പേജ്</b>1, 3, 4, 5, 6</figcaption></figure></div><p class="sample">നമ്പറിട്ട പെട്ടികൾ മാതൃക മാത്രം.</p></section>
 <section aria-labelledby="sm"><h2 id="sm">ചെറിയ പരസ്യങ്ങൾ<span lang="en">Small Ads, by the week</span></h2>
 <table><thead><tr>${head('പരസ്യ സ്ഥാനം', 'Position')}${[1, 2, 4].map((w) => head(`${w} ആഴ്ച`, `${w} week${w > 1 ? 's' : ''}`)).join('')}</tr></thead><tbody>${SPOTS.map((id) => `<tr><th scope="row">${NAMES[id]} <span lang="en">${ENGLISH[id]}</span></th>${[1, 2, 4].map((w) => `<td>${rupees(c.adPrices[id] * w)}</td>`).join('')}</tr>`).join('')}</tbody></table>
 <p class="intro">വായനക്കാർ കാണുന്ന മൂന്നിടത്ത് നിങ്ങളുടെ സ്ഥാപനത്തിന്റെ പേര് നൽകാം. പേരിൽ അമർത്തിയാൽ നിങ്ങളുടെ വെബ്സൈറ്റോ Instagram പേജോ WhatsApp-ഓ തുറക്കും. ഓരോ സ്ഥലത്തും ഒരു സമയം ഒരു പരസ്യം മാത്രം.</p>
