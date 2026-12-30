@@ -1,0 +1,23 @@
+name: Radio voice test
+on:
+  push:
+    branches: [radio-test]
+permissions:
+  contents: read
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node try.mjs; cat try/log.txt
+      - run: which ffmpeg; pip install -q lameenc && echo lame ok
+      - uses: actions/upload-artifact@v4
+        with:
+          name: try
+          path: try

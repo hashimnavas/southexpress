@@ -1,0 +1,6 @@
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { script, speak, VOICES } from './scripts/lib/radio.mjs';
+const list=JSON.parse(readFileSync('try-list.json'));const text=script(list),key=process.env.GEMINI_API_KEY;mkdirSync('try',{recursive:true});writeFileSync('try/script.txt',text);const log=[];const L=(x)=>{console.log(x);log.push(x)};
+for(const v of VOICES){const t=Date.now(),r=await speak(text,key,{voices:[v],log:L});if(!r)continue;L(`${v} ok ${r.sec}s for ${text.length} letters, took ${Date.now()-t}ms`);writeFileSync(`try/${v}.wav`,r.wav);
+for(const m of ['gemini-3.8-flash','gemini-3.6-flash']){const q=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Transcribe this Malayalam audio word for word in Malayalam script, numbers in digits. Then on a last line starting NOTES: say in English the speaker gender, how natural and native the Malayalam sounds, and any mispronounced or skipped words.'},{inlineData:{mimeType:'audio/wav',data:r.wav.toString('base64')}}]}]})});if(!q.ok){L(m+' '+q.status);continue}L((await q.json()).candidates[0].content.parts.map(p=>p.text||'').join(''));break}}
+writeFileSync('try/log.txt',log.join('\n'));
