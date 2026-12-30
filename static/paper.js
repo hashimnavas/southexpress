@@ -1,5 +1,5 @@
 // The front page as a real newspaper on a table. Scrolling moves a left hand that takes the tea away and a right hand that opens the paper.
-// Nothing here moves unless the reader scrolls, so it also runs for people who ask for less motion; for them the steam and shadows stand still; only rain keeps falling.
+// Nothing here moves unless the reader scrolls, so it also runs for people who ask for less motion; for them the leaf shadows stand still; only steam and rain keep moving.
 // The pictures are rendered in 3D beforehand; today's stories are printed onto the moving pages here.
 import { FS_LIGHT, FS_RAIN, follow } from './mood.js';
 import { radio } from './radio.js';
@@ -119,13 +119,13 @@ vec2 f=clamp(fr,.001,.999);vec3 c=texture(frame,vec2(f.x,(1.-f.y)*2./3.)).rgb;fl
 bool a=gl_FrontFacing||two<.5;vec3 ink=a?texture(front,vec2(uv.x,1.-uv.y)).rgb:texture(back,vec2(1.-uv.x,1.-uv.y)).rgb;
 ink=mix(vec3(1),ink,.93);c=mix(c,min(c*1.13,vec3(.97)),m);o=vec4(c*mix(vec3(1),ink,smoothstep(.35,.9,m)),1);}`;
 const FS_AIR = `#version 300 es
-precision highp float;in vec2 uv;in vec2 sc;uniform float time,steam,shade,ratio;uniform vec2 cup;uniform float size;out vec4 o;
+precision highp float;in vec2 uv;in vec2 sc;uniform float time,leaf,steam,shade,ratio;uniform vec2 cup;uniform float size;out vec4 o;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
 void main(){
 // leaves outside the window
-vec2 q=vec2(uv.x*ratio,uv.y);float sway=.05*sin(time*.55)+.03*sin(time*.93+1.);float l=fbm(q*2.4+vec2(sway,time*.012)+fbm(q*3.+sway)*.5);float sh=smoothstep(.48,.78,l)*.20*shade;
+vec2 q=vec2(uv.x*ratio,uv.y);float sway=.05*sin(leaf*.55)+.03*sin(leaf*.93+1.);float l=fbm(q*2.4+vec2(sway,leaf*.012)+fbm(q*3.+sway)*.5);float sh=smoothstep(.48,.78,l)*.20*shade;
 // steam: thin curling sheets that leave the whole surface, draw together, then spread and thin out
 vec2 s=(uv-cup)*vec2(ratio,1.)/size;float up=clamp(s.y/5.6,0.,1.),d=0.;
 if(steam>.001&&s.y>-.3&&s.y<5.6&&abs(s.x)<9.)for(int k=0;k<3;k++){float q=float(k),t=time*(.34+.05*q)+q*17.;
@@ -201,11 +201,13 @@ function engine(canvas, cams, pages, tall, dish, side) {
       const [x, y, z] = k.t, e = (a, b, c) => { const q = [0, 1, 2].map((r) => M[r] * a + M[4 + r] * b + M[8 + r] * c + M[12 + r]); return [lens[0] * q[0] / -q[2] * 0.5 + 0.5, lens[1] * q[1] / -q[2] * 0.5 + 0.5, -q[2]]; };
       const cup = e(x, y, z + 0.078);
       gl.disable(gl.DEPTH_TEST);
-      if (Math.abs(time - misty) > 0.03) { // thirty times a second is enough for steam
-        misty = time; const q = 400 / Math.max(canvas.width, canvas.height), w = Math.max(1, Math.round(canvas.width * q)), h = Math.max(1, Math.round(canvas.height * q));
+      // Steam has its own clock: steam that stands still looks broken, and it would stay behind when the glass leaves.
+      const clock = performance.now() / 1000;
+      if (Math.abs(clock - misty) > 0.03) { // thirty times a second is enough for steam
+        misty = clock; const q = 400 / Math.max(canvas.width, canvas.height), w = Math.max(1, Math.round(canvas.width * q)), h = Math.max(1, Math.round(canvas.height * q));
         gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, mist); gl.bindFramebuffer(gl.FRAMEBUFFER, small);
         if (w !== mw || h !== mh) { mw = w; mh = h; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mist, 0); }
-        gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.useProgram(C.p); gl.uniform4fv(C.u.fit, fit); gl.uniform1f(C.u.time, time); gl.uniform1f(C.u.steam, air.steam); gl.uniform1f(C.u.shade, air.shade); gl.uniform1f(C.u.ratio, ratio); gl.uniform2f(C.u.cup, cup[0], cup[1]); gl.uniform1f(C.u.size, 0.031 * lens[1] / cup[2] * 0.5); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.useProgram(C.p); gl.uniform4fv(C.u.fit, fit); gl.uniform1f(C.u.time, clock); gl.uniform1f(C.u.leaf, time); gl.uniform1f(C.u.steam, air.steam); gl.uniform1f(C.u.shade, air.shade); gl.uniform1f(C.u.ratio, ratio); gl.uniform2f(C.u.cup, cup[0], cup[1]); gl.uniform1f(C.u.size, 0.031 * lens[1] / cup[2] * 0.5); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
       }
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, mist); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(D.p); gl.uniform1i(D.u.air, 3); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -343,9 +345,10 @@ async function begin() {
     const p = cams[at].p, fast = Math.abs(step) * 1000 / dt;
     sound.rustle(p > 0.01 && p < 0.99 ? fast * 0.35 : 0);
     const cool = clamp((Date.now() - poured) / LONG); if (cool === 1 && !finished) finish();
-    if (at !== seen || now - drawn > (calm && !light().rain ? 250 : 31)) { drawn = now; seen = at;
+    const steam = drink === 'empty' ? 0 : heat * (1 - 0.65 * cool) * (1 - ss((pos - 0.24) / 0.12));
+    if (at !== seen || now - drawn > (calm && !light().rain && !steam ? 250 : 31)) { drawn = now; seen = at;
     glow += ((radio.on ? 1 : 0) - glow) * (calm ? 1 : 0.15);
-    e.draw(calm ? 7 : now / 1000, { radio: heard(), glow, steam: drink === 'empty' ? 0 : heat * (1 - 0.65 * cool) * (1 - ss((pos - 0.24) / 0.12)), shade: light().shade * (1 - 0.75 * ss((pos - 0.8) / 0.2)), name: named(), mood: light(), drops: wet() });
+    e.draw(calm ? 7 : now / 1000, { radio: heard(), glow, steam, shade: light().shade * (1 - 0.75 * ss((pos - 0.8) / 0.2)), name: named(), mood: light(), drops: wet() });
     }
     reveal();
     requestAnimationFrame(tick);
