@@ -14,9 +14,9 @@ createServer(async (q, r) => {
   const url = new URL(q.url, `http://localhost:${port}`);
   if (url.pathname.startsWith('/api/play/')) {
     const parts = []; for await (const p of q) parts.push(p);
-    const a = await play(new Request(url, { method: q.method, headers: q.headers, ...(parts.length ? { body: Buffer.concat(parts) } : {}) }), { DB }, { clientId: loadConfig().googleClientId, districts: loadConfig().districts.map((d) => d.id), facts: { cricket: readJson(join(ROOT, 'content/cricket.json'), null), market: readJson(join(ROOT, 'content/market.json'), null), sponsors: readJson(join(ROOT, 'content/sponsors.json'), null) }, prices: loadConfig().adPrices });
+    const a = await play(new Request(url, { method: q.method, headers: q.headers, ...(parts.length ? { body: Buffer.concat(parts) } : {}) }), { DB }, { clientId: loadConfig().googleClientId, districts: loadConfig().districts.map((d) => d.id), sections: loadConfig().sections.map((s) => s.id), facts: { cricket: readJson(join(ROOT, 'content/cricket.json'), null), market: readJson(join(ROOT, 'content/market.json'), null), sponsors: readJson(join(ROOT, 'content/sponsors.json'), null) }, prices: loadConfig().adPrices });
     r.writeHead(a.status, { ...Object.fromEntries(a.headers), 'set-cookie': a.headers.getSetCookie() });
-    return r.end(await a.text());
+    return r.end(Buffer.from(await a.arrayBuffer()));
   }
   if (url.pathname.startsWith('/c/')) { const a = await card(DB, url); r.writeHead(a.status, Object.fromEntries(a.headers)); return r.end(await a.text()); }
   let f = join(dir, normalize(decodeURIComponent(url.pathname)));

@@ -47,6 +47,9 @@ jobs:
             minutes=$(( ($(date +%s) - $(date -d "$last" +%s)) / 60 ))
             echo "Last news update: $minutes minutes ago"
             [ "$minutes" -ge 100 ] || go=no
+            # A story from /write/ that is new or changed does not wait.
+            new=$(curl -fsS -m 20 -A "$SITE_UA" https://southexpressnews.com/api/play/stories | jq -r '.changed | numbers') || new=
+            [ -z "$new" ] || [ "$new" = "$(jq -r '.changed // 0' content/own.json 2>/dev/null || echo 0)" ] || go=yes
           fi
           echo "go=$go" >> "$GITHUB_OUTPUT"
   publish:

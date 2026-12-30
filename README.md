@@ -24,12 +24,18 @@ Then open Actions, Publish, Run workflow.
 ## Where things are
 - `config.json`: name, links, sections, districts
 - `sources.json`: news sources, blocked words, number of stories
-- `content/my-posts/`: your own stories (see the README there)
+- `/write/` on the site: your own stories (see "Your own stories"); `content/my-posts/` takes them as files
 - `scripts/lib/pages.mjs`: About, Privacy and the other fixed pages
 
 Photos come only from `content/checked-photos.json`: pictures somebody has looked at, each with the words a story must contain. A person's photo needs the name in the title. No match means no photo.
 
 To correct a story, edit its file and add `"corrected": { "at": "<time>", "note": "<what changed>" }`; the note shows under the story. To remove a story, delete its file in `content/posts/` and add its slug to `removed` in `config.json`, because Cloudflare keeps deleted pages online for days. The next update takes it offline and it will not be collected again.
+
+## Your own stories
+`/write/` (editors only, like `/approve/`; `static/write.js`, `play/stories.mjs`) saves stories and drafts in the database. `npm run live` fetches the published ones into `content/own.json` and their photos into `static/photos/own-*.jpg` (`scripts/lib/own.mjs`), so they appear with the next site update, and changes too. They carry the mark "സ്വന്തം വാർത്ത" and are never dropped to make room.
+- A story leaves the site only when it was taken off on `/write/`; an empty answer from the database changes nothing.
+- Drafts are only in the database and not in the weekly backup. Published stories are also kept here in the repository.
+- Photos are made smaller in the browser, which also removes the place where they were taken.
 
 ## How AI stories are kept in check
 Each one links to its sources and says AI helped. Before it goes online a second request (`scripts/lib/guard.mjs`) looks for every name, place and "who did what" in the sources and must quote them; what is not found, or could not be checked, is not published. Fixed rules also stop crimes involving children and named private people in crime stories. A story is thrown away if it has a number the source does not have, is not in Malayalam, or, for headline briefs, is not reported by two different sites. Mistakes can still get through.

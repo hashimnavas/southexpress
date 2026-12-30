@@ -89,6 +89,20 @@ export const reportBox = (districts) => `<section class="sec report" id="problem
 <div><label class="where"><span>ജില്ല</span><select><option value="">എല്ലാ ജില്ലകളും</option>${districts.map((d) => `<option value="${d.id}">${d.name}</option>`).join('')}</select></label><ol class="wall"></ol></div></div></section>`;
 export const approvePage = (districts) => `<h1 class="ptitle">പരിശോധിക്കാൻ</h1><div class="approve" data-districts="${esc(JSON.stringify(Object.fromEntries(districts.map((d) => [d.id, d.name]))))}"><p>തുറക്കുന്നു…</p></div>`;
 
+// Where the editor writes stories. static/write.js opens it for editors only.
+export const writePage = (sections, districts) => `<h1 class="ptitle">വാർത്ത എഴുതാം</h1><div class="desk-w"><p class="wait">തുറക്കുന്നു…</p>
+<form hidden novalidate><p class="now" hidden></p>
+<label>തലക്കെട്ട്<input name="title" maxlength="140" autocomplete="off"></label>
+<label>വാർത്ത<small>എന്ത്, എവിടെ, എപ്പോൾ എന്ന് ആദ്യ വരിയിൽ. പുതിയ ഖണ്ഡികയ്ക്ക് Enter അമർത്തുക.</small><textarea name="body" rows="12" maxlength="20000"></textarea></label>
+<div class="two"><label>വിഭാഗം<select name="section">${sections.map((s) => `<option value="${s.id}">${s.name}</option>`).join('')}</select></label>
+<label class="dist" hidden>ജില്ല<select name="district"><option value="">തിരഞ്ഞെടുക്കൂ</option>${districts.map((d) => `<option value="${d.id}">${d.name}</option>`).join('')}</select></label></div>
+<label>ഫോട്ടോ<small>നിങ്ങൾ എടുത്തതോ അനുവാദം കിട്ടിയതോ മാത്രം. വേണമെങ്കിൽ മതി.</small><input name="photo" type="file" accept="image/*"></label>
+<div class="shot" hidden><img alt="ചേർത്ത ഫോട്ടോ"><button type="button" class="drop">ഫോട്ടോ മാറ്റുക</button></div>
+<div class="two"><label>ഫോട്ടോ എടുത്തത്<input name="photoBy" maxlength="40" autocomplete="off"></label><label>എഴുതിയത്<small>ഒഴിച്ചിട്ടാൽ പേര് കാണിക്കില്ല</small><input name="by" maxlength="40" autocomplete="off"></label></div>
+<label class="tick-w"><input name="top" type="checkbox">പ്രധാന വാർത്ത (ഒന്നാം പേജിൽ മുകളിൽ വരാൻ കൂടുതൽ സാധ്യത)</label>
+<p class="say" role="alert"></p><p class="acts"><button class="go">പ്രസിദ്ധീകരിക്കാം</button><button type="button" class="keep">ഡ്രാഫ്റ്റ് സൂക്ഷിക്കാം</button><button type="button" class="new">പുതിയത് എഴുതാം</button></p></form>
+<section class="mine-w" hidden><h2>നിങ്ങളുടെ വാർത്തകൾ</h2><ol></ol></section></div>`;
+
 // Visitor numbers for the editor, filled in by static/visitors.js.
 export const visitorsPage = () => '<h1 class="ptitle">സന്ദർശകർ</h1><div class="visitors"><p>തുറക്കുന്നു…</p></div>';
 

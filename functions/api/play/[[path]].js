@@ -13,7 +13,7 @@ export async function onRequest({ request, env, waitUntil }) {
   try {
     const kept = board && await caches.default.match(key);
     if (kept) return kept;
-    const r = await play(request, env, { clientId: config.googleClientId, facts: { cricket, market, sponsors }, prices: config.adPrices, districts: config.districts.map((d) => d.id), later: (p) => waitUntil(p.catch(() => {})) });
+    const r = await play(request, env, { clientId: config.googleClientId, facts: { cricket, market, sponsors }, prices: config.adPrices, districts: config.districts.map((d) => d.id), sections: config.sections.map((s) => s.id), later: (p) => waitUntil(p.catch(() => {})) });
     if (board && r.ok) waitUntil(caches.default.put(key, r.clone()));
     return r;
   } catch (e) {

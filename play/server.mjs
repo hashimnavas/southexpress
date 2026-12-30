@@ -6,6 +6,7 @@ import { checkName } from './names.mjs';
 import { answerOf, fits, pointsSql, questions } from './predict.mjs';
 import { HOLD, checkBooking, overlap } from './bookings.mjs';
 import { checkReport } from './report.mjs';
+import { checkStory } from './stories.mjs';
 import { copy } from './backup.mjs';
 
 export const SCHEMA = [
@@ -46,6 +47,9 @@ export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS visits (day TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,
   // Ads booked by shops. status 0: waits for an editor, 1: allowed, 2: refused.
   `CREATE TABLE IF NOT EXISTS bookings (id TEXT PRIMARY KEY, day TEXT NOT NULL, spot TEXT NOT NULL, name TEXT NOT NULL, url TEXT NOT NULL, phone TEXT NOT NULL, utr TEXT NOT NULL, amount INTEGER NOT NULL, start TEXT NOT NULL, stop TEXT NOT NULL, status INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL) WITHOUT ROWID`,
+  // The editor's own stories (play/stories.mjs). at: first published, empty for a draft. photo: a number that changes with the photo, 0 for none.
+  `CREATE TABLE IF NOT EXISTS stories (id TEXT PRIMARY KEY, status INTEGER NOT NULL DEFAULT 0, title TEXT NOT NULL, body TEXT NOT NULL, section TEXT NOT NULL, district TEXT, top INTEGER NOT NULL DEFAULT 0, writer TEXT NOT NULL DEFAULT '', photo INTEGER NOT NULL DEFAULT 0, w INTEGER, h INTEGER, photo_by TEXT NOT NULL DEFAULT '', at INTEGER, edited INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS story_photos (story TEXT PRIMARY KEY, data TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL) WITHOUT ROWID`,
 ];
 // Daily limits, so that a robot can't use up the free database (100,000 written rows a day) for everybody.
@@ -72,7 +76,7 @@ const cookie = (name, value, age) => `__Host-${name}=${value}; Path=/; HttpOnly;
 export const ARCADE = { cricket: { replay: cricketReplay, points: (n) => Math.min(50, Math.floor(n / 2)) }, auto: { replay: autoReplay, points: (n) => Math.min(50, Math.floor(n / 40)) } };
 const seedOf = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 2;
 
-export async function play(request, env, { clientId, facts = {}, districts = [], prices = null, now = Date.now(), get = fetch, later = () => {} }) {
+export async function play(request, env, { clientId, facts = {}, districts = [], sections = [], prices = null, now = Date.now(), get = fetch, later = () => {} }) {
   const url = new URL(request.url), what = url.pathname.replace(/^\/api\/play\/?/, '').replace(/\/$/, ''), post = request.method === 'POST';
   const db = env.DB, today = istDay(now), week = weekStart(today);
   if (!post && request.method !== 'GET') return reply({ error: 'method' }, 405);
@@ -81,7 +85,8 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     // Only our own pages may write.
     if (request.headers.get('origin') !== url.origin || !/^application\/json/.test(request.headers.get('content-type') || '')) return reply({ error: 'origin' }, 403);
     const text = await request.text();
-    if (text.length > 30000) return reply({ error: 'size' }, 413);
+    // Only a story with its photo may be longer.
+    if (text.length > (what === 'write' ? 1000000 : 30000)) return reply({ error: 'size' }, 413);
     try { body = JSON.parse(text); } catch { return reply({ error: 'json' }, 400); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply({ error: 'json' }, 400);
   }
@@ -89,7 +94,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   // The tables are made once, on the very first request.
   const setup = async () => {
     if (ready.has(db)) return;
-    try { await db.prepare('SELECT 1 FROM bookings LIMIT 1').first(); } catch (e) {
+    try { await db.prepare('SELECT 1 FROM stories LIMIT 1').first(); } catch (e) {
       if (!/no such table/i.test(e.message)) throw e;
       for (const s of LATER) try { await db.prepare(s).run(); } catch (x) { if (!/no such table|duplicate column/i.test(x.message)) throw x; }
       await db.batch(SCHEMA.map((s) => db.prepare(s)));
@@ -243,6 +248,19 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const n = await db.prepare('SELECT COUNT(*) AS n FROM bookings WHERE status = 0').first();
     return reply({ today, list: list.results, taken: (await taken()).map(({ spot, from, to }) => ({ spot, from, to })), waiting: n.n }); // never kept: a shop must see today's free days before it pays
   }
+  // The editor's published stories for the next build, and those taken off again. Drafts never show here.
+  if (what === 'stories' && !post) {
+    await setup();
+    const all = (await db.prepare('SELECT * FROM stories WHERE at IS NOT NULL ORDER BY at DESC').all()).results;
+    return reply({ changed: Math.max(0, ...all.map((s) => s.edited)), gone: all.filter((s) => s.status === 2).map((s) => s.id),
+      list: all.filter((s) => s.status === 1).map((s) => ({ id: s.id, title: s.title, body: s.body, section: s.section, district: s.district, top: s.top, by: s.writer, at: s.at, edited: s.edited, photo: s.photo ? { v: s.photo, w: s.w, h: s.h, by: s.photo_by } : null })) });
+  }
+  if (what === 'photo' && !post) {
+    await setup();
+    const s = await db.prepare('SELECT s.status, p.data FROM stories s JOIN story_photos p ON p.story = s.id WHERE s.id = ?').bind(url.searchParams.get('id') || '').first();
+    if (!s || (s.status !== 1 && !(await who())?.editor)) return reply({ error: 'gone' }, 404);
+    return new Response(Uint8Array.from(atob(s.data), (c) => c.charCodeAt(0)), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' } });
+  }
   if (what === 'login' && !post) {
     if (!clientId) return reply({ error: 'off' }, 503);
     const nonce = random();
@@ -335,6 +353,33 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const has = Object.fromEntries(last.results.map((x) => [x.day, x.n])), days = [];
     for (let d = 0; d < 30 && addDays(today, -d) >= (all.results[0].first || today); d++) days.push([addDays(today, -d), has[addDays(today, -d)] || 0]);
     return reply({ since: all.results[0].first, total: all.results[0].n, days });
+  }
+  // Writing stories, for editors only.
+  if (what === 'write') {
+    if (!(await who())?.editor) return reply({ error: 'unknown' }, 404);
+    if (!post) return reply({ list: (await db.prepare('SELECT id, status, title, body, section, district, top, writer AS "by", photo, photo_by AS photoBy, at, edited FROM stories ORDER BY edited DESC LIMIT 200').all()).results });
+    const old = body.id === undefined ? null : typeof body.id === 'string' && await db.prepare('SELECT id, status, at, photo, w, h FROM stories WHERE id = ?').bind(body.id).first();
+    if (old === false || (body.id !== undefined && !old)) return reply({ error: 'gone' }, 404);
+    if (body.act === 'remove') {
+      if (!old) return reply({ error: 'gone' }, 404);
+      // A story that was online keeps its row, so that the site knows to take it off. A draft really goes.
+      await db.batch(old.at ? [db.prepare('UPDATE stories SET status = 2, edited = ? WHERE id = ?').bind(now, old.id)] : [db.prepare('DELETE FROM stories WHERE id = ?').bind(old.id), db.prepare('DELETE FROM story_photos WHERE story = ?').bind(old.id)]);
+      return reply({ ok: true });
+    }
+    if (body.act !== 'draft' && body.act !== 'publish') return reply({ error: 'unknown' }, 400);
+    const publish = body.act === 'publish';
+    if (old?.status === 1 && !publish) return reply({ error: 'live' }, 409);
+    const s = checkStory(body, sections, districts, publish);
+    if (s.error) return reply({ error: s.error }, 400);
+    const id = old?.id || `${today.replaceAll('-', '')}-${random().slice(0, 8)}`;
+    const [photo, w, h] = s.photo ? [now, s.photo.w, s.photo.h] : s.photo === null ? [0, null, null] : [old?.photo || 0, old?.w ?? null, old?.h ?? null];
+    await db.batch([
+      db.prepare(`INSERT INTO stories (id, status, title, body, section, district, top, writer, photo, w, h, photo_by, at, edited) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
+        ON CONFLICT (id) DO UPDATE SET status = ?2, title = ?3, body = ?4, section = ?5, district = ?6, top = ?7, writer = ?8, photo = ?9, w = ?10, h = ?11, photo_by = ?12, at = ?13, edited = ?14`)
+        .bind(id, publish ? 1 : old?.status || 0, s.title, s.body, s.section, s.district, s.top, s.by, photo, w, h, s.photoBy, old?.at ?? (publish ? now : null), now),
+      ...(s.photo ? [db.prepare('INSERT INTO story_photos (story, data) VALUES (?1, ?2) ON CONFLICT (story) DO UPDATE SET data = ?2').bind(id, s.photo.data)] : s.photo === null ? [db.prepare('DELETE FROM story_photos WHERE story = ?').bind(id)] : []),
+    ]);
+    return reply({ ok: true, id });
   }
   // The editor's desk. To everybody else it does not exist.
   if (what === 'desk') {
