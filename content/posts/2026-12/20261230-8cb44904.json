@@ -1,0 +1,26 @@
+{
+ "id": "8cb44904e0",
+ "slug": "20261230-8cb44904",
+ "ai": true,
+ "brief": true,
+ "title": "ഗൂഗിൾ ജെമിനി എഐ മോഡലുകളുടെ കോഡ് ഹാക്കർമാർ ചോർത്തി",
+ "summary": "ഗൂഗിളിന്റെ രണ്ട് ജെമിനി എഐ മോഡലുകളുടെ കോഡ് ഹാക്കർമാർ മോഷ്ടിച്ചതായി കമ്പനി സ്ഥിരീകരിച്ചു. ഡാറ്റാ ലംഘനത്തിലൂടെയാണ് ഈ സുരക്ഷാ വീഴ്ച ഉണ്ടായതെന്ന് ഗൂഗിൾ അറിയിച്ചു.",
+ "body": [
+  "ഗൂഗിളിന്റെ രണ്ട് ജെമിനി എഐ മോഡലുകളുടെ കോഡ് ഹാക്കർമാർ മോഷ്ടിച്ചതായി കമ്പനി സ്ഥിരീകരിച്ചു. ഡാറ്റാ ലംഘനത്തിലൂടെയാണ് ഈ സുരക്ഷാ വീഴ്ച ഉണ്ടായതെന്ന് ഗൂഗിൾ അറിയിച്ചു."
+ ],
+ "section": "world",
+ "importance": 3,
+ "date": "2026-12-30T12:50:35.907Z",
+ "links": [
+  {
+   "name": "gdnonline.com",
+   "url": "https://www.gdnonline.com/Details/1417229",
+   "title": "Tech Talk: Google says hacker stole code of two Gemini AI models in data breach"
+  },
+  {
+   "name": "dw.com",
+   "url": "https://www.dw.com/es/google-confirma-el-robo-de-dos-modelos-de-inteligencia-artificial/a-80319880",
+   "title": "Google investiga el robo de dos modelos de IA"
+  }
+ ]
+}
