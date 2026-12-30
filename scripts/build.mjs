@@ -9,6 +9,7 @@ import { stockFor } from './lib/photos.mjs';
 import fixedPages from './lib/pages.mjs';
 import { istDay } from '../play/day.mjs';
 import { gregorian, hijri, kollavarsham } from '../static/calendar.js';
+import { PLACES } from './lib/weather.mjs';
 import { calendarBox, cricketBox, goldBox, gamesBox, moneyBoard, playPage, approvePage, writePage, visitorsPage, guessBox, reportBox, weatherBox, helpBox, helpSection } from './lib/boxes.mjs';
 import { myPaperBox, myPaperPage } from './lib/mypaper.mjs';
 import { adsPage, lineAd, sponsorsOn, teaAd } from './lib/ads.mjs';
@@ -197,7 +198,7 @@ const sceneVersion = createHash('sha1').update(sceneTables.split(' ').flatMap((t
 // Old papers: past days, each with its own top story.
 const papers = papersOf(posts, now).map((x) => { const e = edition(x.posts, c.sections, picture); return { ...x, ...e, first: e.lead[0] }; });
 const home = lead.length ? `<section class="desk" aria-label="മേശപ്പുറത്തെ പത്രം"><div class="pin" data-tables="${sceneTables}" data-v="${sceneVersion}" data-alt="മേശപ്പുറത്ത് ആവി പറക്കുന്ന ഗ്ലാസും ഇന്നത്തെ സൗത്ത് എക്സ്പ്രസ്സ് പത്രവും"><noscript><img src="/table/wide/wood/still-chai.jpg" alt=""></noscript><script src="/pick.js"></script><canvas aria-hidden="true"></canvas>
-${worldTick()}${teaAd(sponsors.tea)}
+${worldTick()}${weather ? `<p class="now" hidden ${PLACES.slice(0, 14).map(([id, name]) => `data-${id}="${name}"`).join(' ')}></p>` : ''}${teaAd(sponsors.tea)}
 <a class="cue" href="#main"><span>പത്രം തുറക്കാൻ താഴേക്ക് നീക്കുക</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
 <main id="main" class="broad"><header class="plate"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p><h1><img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347"></h1>
 <nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${arena ? '<a class="toplay" href="/play/">കളികൾ</a>' : ''}${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}<a href="#helps">അറിഞ്ഞിരിക്കാം</a>${arena ? '<a href="#predict">പ്രവചിക്കൂ</a><a href="#problems">നാട്ടിലെ പ്രശ്നം</a>' : ''}${preview ? '' : '<a href="#mypaper">എന്റെ പത്രം</a>'}${papers.length ? '<a href="#papers">പഴയ പത്രങ്ങൾ</a>' : ''}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav><p class="ai">${posts.some((p) => p.own) ? '“സ്വന്തം വാർത്ത” എന്നു കാണുന്നവ ഞങ്ങൾ എഴുതിയത്. മറ്റുള്ളവ AI സഹായത്തോടെ ചുരുക്കിയതാണ്; ഉറവിടം അവയിലുണ്ട്.' : 'ഇവിടത്തെ വാർത്തകൾ AI സഹായത്തോടെ ചുരുക്കിയതാണ്; ഉറവിടം ഓരോ വാർത്തയിലുമുണ്ട്.'} <a href="/about/">കൂടുതൽ അറിയാം</a></p></header>

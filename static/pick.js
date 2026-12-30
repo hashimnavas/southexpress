@@ -16,6 +16,9 @@
   pin.style.background = tables[table];
   // a phone shows the paper from edge to edge, so it needs no table around it
   document.body.style.background = innerWidth > 640 ? `${tables[table]} url(${root}table/${table}.jpg) center top/1200px auto` : tables[table];
+  // After dark in Kerala the first picture is dim too, until mood.js lights the lamp.
+  const ask = new URLSearchParams(location.search).get('sky'), hour = (Date.now() / 36e5 + 5.5) % 24;
+  if (ask ? /night/.test(ask) : hour < 6.2 || hour > 18.7) pin.classList.add('dim');
   const img = new Image();
   img.fetchPriority = 'high'; img.alt = pin.dataset.alt; img.src = `${dir}still-${drink}.jpg${v}`;
   pin.prepend(img);

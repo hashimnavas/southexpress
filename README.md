@@ -45,6 +45,9 @@ The front page is a 3D scene: scrolling moves a hand that takes the tea away and
 
 `tools/3d` holds the scene: 7 tables and 6 drinks, one random pair on each visit (`static/pick.js`; `/?scene=rock-lemon` shows a chosen pair), and an empty glass after 15 minutes. To render it again, run the workflow "Render the table scene", fetch its `scene/*` branches into one folder, run `python tools/3d/pack.py <folder>` and delete the branches. `tools/3d/swatch.py` makes the table around the page.
 
+## Light and rain on the table
+`static/mood.js` makes the table follow Kerala: sunrise and sunset are worked out from the date, the weather comes from `weather.json` (the reader's own district if it is in Kerala, otherwise Ernakulam). It is drawn over the finished pictures, so nothing is rendered or downloaded for it. `/?sky=dawn`, `day`, `evening`, `night`, `cloud`, `rain`, `evening-rain` and `night-rain` show one of them; add `&scene=vada-black` for a chosen table. The drops vanish by themselves on a phone that draws fewer than about 22 pictures a second.
+
 ## Live boxes
 `npm run live` saves `market.json`, `cricket.json` and `weather.json` in `content/`; a source that fails keeps its last good values. `scripts/lib/boxes.mjs` prints the boxes into the gaps on the front page and `static/live.js` moves them.
 - Gold, silver, currency: xaus.com (free, commercial use allowed), and the daily CC0 currency-api as fallback and for the month's line. `functions/api/market.js` gives open pages a fresh price every five minutes. These are world prices, before Indian duty and GST.

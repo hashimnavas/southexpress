@@ -1,11 +1,14 @@
 // The front page as a real newspaper on a table. Scrolling moves a left hand that takes the tea away and a right hand that opens the paper.
 // Nothing here moves unless the reader scrolls, so it also runs for people who ask for less motion; for them the steam and shadows stand still.
 // The pictures are rendered in 3D beforehand; today's stories are printed onto the moving pages here.
+import { FS_LIGHT, FS_RAIN, follow } from './mood.js';
+
 const stage = document.querySelector('.desk');
 const news = JSON.parse(document.querySelector('#print')?.textContent || 'null');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement.dataset.root || '/';
 const W = 0.34, H = 0.48, H0 = 0.0045, NS = 48, NT = 24;
+const DISH = [[0.05, 0.345, 0.094, 0], [-0.415, 0.232, 0.094, 0]]; // where the snack plate stands on phones and computers
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ss = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const wave = (x, y) => 0.0011 * Math.sin(x * 21 + 1.3) * Math.sin(y * 13 + 0.4) + 0.0007 * Math.sin(x * 47 + y * 31);
@@ -132,11 +135,12 @@ o=vec4(vec3(1.,.97,.92)*d,1.-(1.-sh)*(1.-d));}`;
 const FS_SOFT = `#version 300 es
 precision mediump float;in vec2 sc;uniform sampler2D air;out vec4 o;void main(){o=texture(air,sc);}`;
 
-function engine(canvas, cams, pages, tall) {
+function engine(canvas, cams, pages, tall, dish) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'low-power' });
   if (!gl) return null;
   const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.bindAttribLocation(p, 0, v === VS_FULL ? 'p' : 'v'); gl.bindAttribLocation(p, 1, 't'); gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
-  const A = prog(VS_FULL, FS_FRAME), B = prog(VS_PAGE, FS_PAGE), C = prog(VS_FULL, FS_AIR), D = prog(VS_FULL, FS_SOFT);
+  const A = prog(VS_FULL, FS_FRAME), B = prog(VS_PAGE, FS_PAGE), C = prog(VS_FULL, FS_AIR), D = prog(VS_FULL, FS_SOFT), L = prog(VS_FULL, FS_LIGHT);
+  let R = null; // made only on a rainy day
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   const tex = (src, mip) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); if (src) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); if (mip) { gl.generateMipmap(gl.TEXTURE_2D); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8); } } return t; };
   const blank = document.createElement('canvas'); blank.width = blank.height = 4; { const g = blank.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 4, 4); }
@@ -177,6 +181,11 @@ function engine(canvas, cams, pages, tall) {
       if (k.p > 0) page(G1, p3, p3, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, G2.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, cover); page(G2, p1, p2, 1);
       if (wrap && air.name > 0) { gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(wrap.p); gl.uniform4fv(wrap.u.fit, fit); gl.uniform2fv(wrap.u.lens, lens); gl.uniformMatrix4fv(wrap.u.cam, false, M); gl.uniform1f(wrap.u.show, air.name); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, wrap.ink); gl.uniform1i(wrap.u.ink, 1); gl.bindVertexArray(wrap.o); gl.drawArrays(gl.TRIANGLE_STRIP, 0, wrap.n); }
+      const mood = air.mood, onTable = (g) => { gl.useProgram(g.p); gl.uniform4fv(g.u.fit, fit); gl.uniform2fv(g.u.lens, lens); gl.uniformMatrix4fv(g.u.cam, false, M); gl.uniform3f(g.u.eye, k.m[3], k.m[7], k.m[11]); gl.uniform1f(g.u.time, time); gl.bindVertexArray(quad); };
+      if (mood.rain) {
+        R ??= prog(VS_FULL, FS_RAIN); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); onTable(R);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, frame); gl.uniform1i(R.u.frame, 0); gl.uniform1f(R.u.rain, mood.rain); gl.uniform1f(R.u.show, air.drops); gl.uniform1f(R.u.ratio, canvas.width / canvas.height); gl.uniform3f(R.u.cup, cams[0].t[0], cams[0].t[1], 0); gl.uniform4f(R.u.dish, ...dish); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
       // steam and leaf shadows are alive even when nobody scrolls
       const [x, y, z] = k.t, e = (a, b, c) => { const q = [0, 1, 2].map((r) => M[r] * a + M[4 + r] * b + M[8 + r] * c + M[12 + r]); return [lens[0] * q[0] / -q[2] * 0.5 + 0.5, lens[1] * q[1] / -q[2] * 0.5 + 0.5, -q[2]]; };
       const cup = e(x, y, z + 0.078);
@@ -189,6 +198,8 @@ function engine(canvas, cams, pages, tall) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
       }
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, mist); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(D.p); gl.uniform1i(D.u.air, 3); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      // the light of the hour: twice the colour times the picture, so it can also brighten
+      if (mood.name !== 'day' || mood.amb[0] < 1 || mood.lamp) { gl.blendFunc(gl.DST_COLOR, gl.SRC_COLOR); onTable(L); gl.uniform3fv(L.u.amb, mood.amb); gl.uniform3fv(L.u.beam, mood.beam); gl.uniform1f(L.u.lamp, mood.lamp); gl.uniform1f(L.u.west, mood.west); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     },
   };
 }
@@ -235,8 +246,11 @@ async function begin() {
   const canvas = stage.querySelector('canvas'), broad = document.querySelector('.broad'), cue = stage.querySelector('.cue');
   const { dir, v } = stage.dataset, tall = dir.includes('/tall/');
   let { drink } = stage.dataset;
+  // The drops leave before the hand arrives. A phone that cannot keep up gets only the falling rain.
+  let pace = 16, weak = false; const chosen = /[?&]sky=/.test(location.search), wet = () => (weak ? 0 : 1 - ss((pos - 0.05) / 0.06));
+  const light = follow(root, stage.querySelector('.now'));
   const [{ cams, cups }, pages] = await Promise.all([fetch(`${dir}cam.json${v}`).then((r) => r.json()), print(tall ? 1100 : Math.min(devicePixelRatio, 2) > 1.2 ? 1500 : 1100)]);
-  const N = cams.length, e = engine(canvas, cams, pages, tall); if (!e) return false;
+  const N = cams.length, e = engine(canvas, cams, pages, tall, tall ? DISH[0] : DISH[1]); if (!e) return false;
   const files = new Array(N), miss = [], ready = new Map(); let want = 0, at = -1, pos = 0, last = 0, run = true;
   // Ten pictures come in each file.
   const packs = [], pack = (g) => packs[g] ??= fetch(`${dir}p${g}.webp${v}`).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); });
@@ -271,7 +285,7 @@ async function begin() {
   const tag = stage.querySelector('.tag'), named = () => 1 - ss((pos - 0.05) / 0.04);
   const put = () => { if (!tag) return; const [x, y] = tall ? e.place(0.05, 0.035) : e.place(-0.05, -0.055); tag.style.left = `${Math.max(12, x)}px`; tag.style.top = `${y}px`; };
   if (tag) { const { label, onBand } = await import('./band.js'); e.wrap(await label(tag.querySelector('b').textContent), onBand); }
-  e.size(); put(); e.load(want, still); at = want; e.draw(calm ? 7 : 0, { steam: heat, shade: 1, name: named() }); stage.classList.add('live');
+  e.size(); put(); e.load(want, still); at = want; e.draw(calm ? 7 : 0, { steam: heat, shade: light().shade, name: named(), mood: light(), drops: wet() }); stage.classList.add('live');
   addEventListener('resize', () => { e.size(); put(); });
   new IntersectionObserver(([x]) => { const was = run; run = x.isIntersecting; if (run && !was) requestAnimationFrame(tick); }).observe(stage.querySelector('.pin'));
   // The arrow plays the whole movement by itself; any touch or wheel takes over.
@@ -292,7 +306,8 @@ async function begin() {
   let drawn = 0, seen = -1;
   function tick(now) {
     if (!run) { sound.rustle(0); pos = go(); reveal(); return; }
-    const goal = go(), dt = Math.min(50, now - last || 16); last = now;
+    const goal = go(), gap = Math.min(100, now - last || 16), dt = Math.min(50, gap); last = now;
+    if (light().rain && !weak && !chosen) { pace += (gap - pace) * 0.02; weak = pace > 45; }
     const step = (goal - pos) * (1 - Math.exp(-dt / 110)); pos += Math.abs(goal - pos) < 0.0004 ? goal - pos : step;
     want = Math.round(pos * (N - 1));
     // nearest picture that has arrived
@@ -304,7 +319,7 @@ async function begin() {
     sound.rustle(p > 0.01 && p < 0.99 ? fast * 0.35 : 0);
     const cool = clamp((Date.now() - poured) / LONG); if (cool === 1 && !finished) finish();
     if (at !== seen || now - drawn > (calm ? 250 : 31)) { drawn = now; seen = at;
-    e.draw(calm ? 7 : now / 1000, { steam: drink === 'empty' ? 0 : heat * (1 - 0.65 * cool) * (1 - ss((pos - 0.24) / 0.12)), shade: 1 - 0.75 * ss((pos - 0.8) / 0.2), name: named() });
+    e.draw(calm ? 7 : now / 1000, { steam: drink === 'empty' ? 0 : heat * (1 - 0.65 * cool) * (1 - ss((pos - 0.24) / 0.12)), shade: light().shade * (1 - 0.75 * ss((pos - 0.8) / 0.2)), name: named(), mood: light(), drops: wet() });
     }
     reveal();
     requestAnimationFrame(tick);
