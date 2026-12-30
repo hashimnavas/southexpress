@@ -1,4 +1,4 @@
-# The festival tables: Onam, Vishu, Eid and Christmas. Each one is an ordinary table for run.py and pack.py; static/festival.js says on which days it is shown.
+# The festival tables: Onam, Vishu, Eid, Christmas and New Year. Each one is an ordinary table for run.py and pack.py; static/festival.js says on which days it is shown.
 from tables import *
 def merge(parts):
     V=[];F=[];k=0
@@ -204,5 +204,45 @@ def christmas(portrait):
         if o is not e and o.parent is None: o.parent=e
     SLIDE.append((e,0.,.088));pine([(.590,.300,.008),(.530,.270,.012),(.475,.235,.013),(.425,.190,.007)],2,.025,620);pine([(.530,.270,.012),(.500,.215,.012),(.490,.160,.007)],3,.023,430);pine([(.500,.255,.012),(.450,.265,.012),(.400,.272,.007)],4,.022,400)
     bauble(.440,.212,.0215,(.62,.012,.014),1);bauble(.487,.190,.0170,(.78,.47,.10),2);bauble(.415,.247,.0150,(.80,.80,.78),3)
+# ---------- New Year
+def confetti(spots,seed,bad):
+    rng=np.random.default_rng(seed);cols=[metal('foil gold',(.95,.66,.20),.12,.3),metal('foil silver',(.80,.80,.82),.12,.3),flesh('paper red',(.55,.01,.02),(.70,.02,.03)),flesh('paper teal',(.01,.30,.32),(.02,.42,.42)),flesh('paper white',(.75,.74,.70),(.85,.84,.80))];bag=[[] for _ in cols]
+    for cx,cy,sx,sy,n in spots:
+        for i in range(n):
+            px,py=cx+rng.normal(0,sx),cy+rng.normal(0,sy)
+            if bad(px,py): continue
+            k=int(rng.choice(5,p=[.42,.16,.16,.14,.12]));a,b=(.0032,.0032) if rng.random()<.5 else (.0052,.0018);g=np.linspace(-1,1,4);V=np.array([(a*u,b*v,.0016*u*u*rng.random()) for u in g for v in (-1,1)])@turn(rng.normal(0,.28),rng.normal(0,.28),rng.random()*6.283).T+[px,py,.0012];V[:,2]=np.maximum(V[:,2],.0004);bag[k].append((V,[(2*j,2*j+1,2*j+3,2*j+2) for j in range(3)]))
+    for m,b in zip(cols,bag):
+        if b: V,F=merge(b);FLAT.append((mesh('confetti',V,F,m),V))
+def streamer(x,y,a,L,m,R=.010,turns=4.5,w=.0055):
+    n=160;V=[];d=np.array([np.cos(a),np.sin(a)]);q=np.array([-d[1],d[0]])
+    for i in range(n+1):
+        t=i/n;b=t*turns*6.283;r=R*(1-.35*t);c=np.array([x,y])+d*L*t+q*.012*np.sin(t*5)
+        for s in (-1,1): V.append((*(c+d*(s*w/2+r*.25*np.sin(b))+q*r*np.cos(b)*.9),max(.0006,r+r*np.sin(b)+.0006)))
+    mesh('streamer',V,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(n)],m)
+def letters(txt,x,y,size,m,h=.0030):
+    """Thick gold letters that lie on the table; low enough for the page to cover them."""
+    cu=bpy.data.curves.new('txt','FONT');cu.font=bpy.data.fonts.load(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../static/fonts/anek-latin.woff2')));cu.body=txt;cu.size=size;cu.align_x='CENTER';cu.align_y='CENTER';cu.offset=size*.012;cu.extrude=h;cu.bevel_depth=size*.012;cu.bevel_resolution=3;cu.resolution_u=10;cu.space_character=1.06
+    o=bpy.data.objects.new('txt',cu);bpy.context.scene.collection.objects.link(o);bpy.context.view_layer.update();me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));bpy.data.objects.remove(o);q=bpy.data.objects.new('txt',me);bpy.context.scene.collection.objects.link(q);me.materials.clear();me.materials.append(m)
+    V=np.array([v.co[:] for v in me.vertices]);V[:,2]-=V[:,2].min()-.0003;setv(q,V);q.location=(x,y,0);FLAT.append((q,V));print('LETTERS',txt,np.ptp(V,0));return q
+def sparkler(x,y,a,L=.17):
+    """A burning sparkler."""
+    d=np.array([np.cos(a),np.sin(a),0]);w=metal('wire',(.45,.43,.40));tube([(x,y,.0015),*[tuple(np.array([x,y,.0015])+d*L*k+[0,0,.004*k]) for k in (.3,.6,1)]],.0007,w);g,t,p=mat('powder',Base_Color=(.12,.12,.13,1),Roughness=.95);tube([tuple(np.array([x,y,.0030])+d*L*k+[0,0,.004*k]) for k in (.42,.7,.97)],.0017,g)
+    e=np.array([x,y,.0085])+d*L;rng=np.random.default_rng(3);hot=light('hot',(1.,.80,.42),16.);tip=light('tip',(1.,.62,.22),9.);bm=mesh_ico();mesh('core',bm[0]*.0030+e,bm[1],hot)
+    for i in range(80):
+        v=unit(rng.normal(0,1,3)*[1,1,.55]+[0,0,.25]);l=.010+.030*rng.random()**1.4;b=e+v*l;b[2]=max(b[2],.0012);tube([tuple(e+v*l*.12),tuple(e+v*l*.6+[0,0,.001]),tuple(b)],.00022,hot if i%2 else tip)
+        if i%3==0:
+            for k in range(5): z=b+unit(rng.normal(0,1,3))*.0055;z[2]=max(z[2],.0008);tube([tuple(b),tuple(z)],.00016,tip)
+    l=bpy.data.lights.new('sp','POINT');l.energy=.22;l.color=(1,.66,.30);l.shadow_soft_size=.006;q=bpy.data.objects.new('sp',l);bpy.context.scene.collection.objects.link(q);q.location=e+[0,0,.022]
+def newyear(year,portrait):
+    gold=metal('letter gold',(1.,.64,.15),.22,.40,90.);b=gold.node_tree.nodes['Principled BSDF'];b.inputs['Metallic'].default_value=.55;x,y,k=(-.006,.340,1.12) if portrait else (-.350,.168,.92)
+    letters('HAPPY NEW YEAR',x,y+.062*k,.0335*k,gold,.0022);letters(str(year),x,y,.110*k,gold);cover=lambda a,c:abs(a-x)<.120*k and -.044*k<c-y<.080*k and rng_.random()<.86;rng_=np.random.default_rng(1);red=flesh('ribbon red',(.50,.008,.016),(.66,.016,.024));foil=metal('ribbon gold',(.95,.66,.20),.14,.3)
+    paper=lambda a,b:(-.004<a<.344 and abs(b)<.244)
+    if portrait: confetti([(x,y,.080,.055,330)],4,lambda a,b:paper(a,b) or b<.262 or a>.138 or cover(a,b));streamer(-.150,.452,-.12,.095,red,.008);streamer(.040,.448,.10,.080,foil,.007);return
+    confetti([(x,y,.080,.065,380),(.455,.215,.050,.050,120)],4,lambda a,b:cover(a,b) or paper(a,b) or -.246<a<0 or .29<a<.352 and b<.25 or np.hypot(a+.15,b+.05)<.06)
+    streamer(-.440,.282,.0,.120,red,.0080);streamer(.385,.268,-.22,.120,foil,.0085);streamer(.520,.180,-1.9,.110,red,.0085);sparkler(.545,.105,2.42)
 FEST={'onam':(oxide,onam),'vishu':(TABLES['pori'][0],vishu),'eid':(TABLES['vase'][0],eid),'christmas':(bench,christmas)}
+midnight=boards('midnight',(.004,.009,.026),(.008,.018,.050),(.015,.032,.080),.15,.0014,False,(.22,.46),.05)
+FEST['newyear']=(midnight,none) # for swatch.py
+FEST.update({f'newyear{q}':(midnight,lambda portrait,q=q:newyear(q,portrait)) for q in range(2027,2100)})
 TABLES.update(FEST)

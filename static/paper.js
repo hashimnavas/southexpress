@@ -11,7 +11,7 @@ const root = document.documentElement.dataset.root || '/';
 const W = 0.34, H = 0.48, H0 = 0.0045, NS = 48, NT = 24;
 const DISH = [[0.05, 0.345, 0.094, 0], [-0.415, 0.232, 0.094, 0]]; // where the snack plate stands on phones and computers
 // The same for the festival tables: the big thing on each, and what lies in the other corner on computers. No rain falls on them.
-const FEAST = { onam: [[0.008, 0.368, 0.13, 0], [-0.378, 0.162, 0.14, 0], [0.465, 0.23, 0.065]], vishu: [[0.004, 0.374, 0.125, 0], [-0.40, 0.21, 0.125, 0], [0.47, 0.19, 0.105]], eid: [[0.02, 0.36, 0.125, 0], [-0.36, 0.15, 0.10, 0], [0.45, 0.232, 0.065]], christmas: [[0.002, 0.372, 0.13, 0], [-0.39, 0.205, 0.13, 0], [0.48, 0.23, 0.10]] };
+const FEAST = { onam: [[0.008, 0.368, 0.13, 0], [-0.378, 0.162, 0.14, 0], [0.465, 0.23, 0.065]], vishu: [[0.004, 0.374, 0.125, 0], [-0.40, 0.21, 0.125, 0], [0.47, 0.19, 0.105]], eid: [[0.02, 0.36, 0.125, 0], [-0.36, 0.15, 0.10, 0], [0.45, 0.232, 0.065]], christmas: [[0.002, 0.372, 0.13, 0], [-0.39, 0.205, 0.13, 0], [0.48, 0.23, 0.10]], newyear: [[-0.006, 0.36, 0.135, 0], [-0.35, 0.185, 0.115, 0], [0.45, 0.2, 0.06]] };
 // The old radio: its picture's place in the first picture of the scene (x0, y0, x1, y1), the radio itself in it, the ground it hides from the rain (middle and half size, metres), and when it fades.
 const SET = [{ kind: 'tall', box: [0.46, 0.10, 0.86, 0.30], body: [0.52, 0.113, 0.784, 0.226], ground: [0.245, 0.355, 0.105, 0.09], gone: 0.40 }, { kind: 'wide', box: [0.21, 0.05, 0.49, 0.39], body: [0.235, 0.12, 0.423, 0.365], ground: [-0.126, 0.166, 0.112, 0.105], gone: 0.19 }];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -269,7 +269,7 @@ async function begin() {
   let drawn = 0, seen = -1, pace = 16, weak = false; const chosen = /[?&]sky=/.test(location.search), wet = () => (weak ? 0 : 1 - ss((pos - 0.05) / 0.06));
   const light = follow(root, stage.querySelector('.now'));
   const [{ cams, cups }, pages] = await Promise.all([fetch(`${dir}cam.json${v}`).then((r) => r.json()), print(tall ? 1100 : Math.min(devicePixelRatio, 2) > 1.2 ? 1500 : 1100)]);
-  const feast = FEAST[dir.split('/').at(-2)];
+  const feast = FEAST[dir.split('/').at(-2).replace(/\d+$/, '')];
   const N = cams.length, e = engine(canvas, cams, pages, tall, (feast || DISH)[tall ? 0 : 1], (!tall && feast?.[2]) || [9, 9, 0]); if (!e) return false;
   const files = new Array(N), miss = [], ready = new Map(); let want = 0, at = -1, pos = 0, last = 0, run = true;
   // Ten pictures come in each file.
