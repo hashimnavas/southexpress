@@ -13,6 +13,7 @@ import { calendarBox, cricketBox, goldBox, gamesBox, moneyBoard, playPage, appro
 import { myPaperBox, myPaperPage } from './lib/mypaper.mjs';
 import { adsPage, lineAd, sponsorsOn, teaAd } from './lib/ads.mjs';
 import { frontKinds, KINDS, tipOf } from './lib/daily.mjs';
+import { redirects } from './lib/redirects.mjs';
 
 const preview = process.argv.includes('--preview');
 const c = loadConfig();
@@ -264,7 +265,7 @@ if (!preview) {
   save('/news-sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">${posts.filter((p) => now - Date.parse(p.date) < 1728e5).map((p) => `<url><loc>${c.url}${encodeURI(p.path)}</loc><news:news><news:publication><news:name>${xml(c.nameEn)}</news:name><news:language>ml</news:language></news:publication><news:publication_date>${p.date}</news:publication_date><news:title>${xml(p.title)}</news:title></news:news></url>`).join('')}</urlset>`);
   save('/robots.txt', `User-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: ${c.url}/sitemap.xml\nSitemap: ${c.url}/news-sitemap.xml\n`);
   const old = { kerala: 'kerala', 'ആരോഗ്യം': 'health', 'ജില്ലാ-വാർത്തകൾ': 'districts', 'തൊഴിൽ-വാർത്തകൾ': 'jobs', 'പൊതു-വാർത്തകൾ': 'kerala', 'മന്ത്രിസഭാ-തീരുമാനങ്ങൾ': 'kerala', 'വിദ്യഭ്യാസം': 'education', 'സർക്കാർ-ഉത്തരവുകൾ': 'kerala', 'സാംസ്കാരികം': 'culture' };
-  save('/_redirects', [...Object.entries(old).map(([a, b]) => `/category/${encodeURI(a)}/* /${b}/ 301`), ...pages.filter((p) => p.old).map((p) => `/${encodeURI(p.old)}/ /${p.slug}/ 301`), ...readJson(join(content, 'old-links.json'), []).map((x) => `/${encodeURI(x)}/ / 301`), '/live/ / 302', '/feed/ /feed.xml 301', '/wp-sitemap.xml /sitemap.xml 301'].join('\n') + '\n');
+  save('/_redirects', redirects({ categories: old, pages: pages.filter((p) => p.old).map((p) => [p.old, p.slug]), posts: readJson(join(content, 'old-links.json'), []) }));
   save('/_headers', `/*\n  X-Content-Type-Options: nosniff\n${c.testing ? '  X-Robots-Tag: noindex\n' : ''}  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; media-src 'self'; form-action 'self'; frame-ancestors 'none'\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/table/*\n  Cache-Control: public, max-age=604800\n/live/*\n  Cache-Control: public, max-age=86400\n/flags/*\n  Cache-Control: public, max-age=604800\n`);
 }
 if (preview) {
