@@ -105,4 +105,4 @@ Once a week the first visitor's request copies the tables into a second D1 datab
 Browsers keep these files for hours, so the build adds `?v=` and a code to their addresses; the code changes when any of them changes.
 
 ## Addresses
-The site lives at southexpressnews.com; www and new.southexpressnews.com open it too, and every page names the main address as its own. `"testing": true` in `config.json` keeps a copy of the site out of search engines.
+The site lives at southexpressnews.com; www and new.southexpressnews.com forward to it (Cloudflare, the domain's Rules, Redirect Rules), and every page names the main address as its own. A second rule there sends old WordPress links written with small letters (`%e0`) to the front page; `scripts/lib/redirects.mjs` handles the others. `"testing": true` in `config.json` keeps a copy of the site out of search engines.

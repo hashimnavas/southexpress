@@ -158,12 +158,12 @@ test('a vowel sign without a letter becomes a full vowel', async () => {
 test('no other part of the site styles the body of the front page by accident', () => {
   for (const f of ['play', 'ask', 'live', 'daily', 'mypaper', 'ads']) assert.doesNotMatch(readFileSync(new URL(`../static/${f}.css`, import.meta.url), 'utf8'), /(^|[},]\s*)\.home\b/m, f);
 });
-test('old WordPress links: plain rules come before the ones with a star, in both spellings', async () => {
+test('old WordPress links: plain rules come before the ones with a star', async () => {
   const { redirects } = await import('../scripts/lib/redirects.mjs');
   const posts = JSON.parse(readFileSync(new URL('../content/old-links.json', import.meta.url), 'utf8'));
   const lines = redirects({ categories: { 'ആരോഗ്യം': 'health' }, pages: [], posts }).trim().split('\n');
   const star = lines.findIndex((l) => l.includes('*'));
   assert.ok(lines.slice(star).every((l) => l.includes('*')));
-  for (const x of posts) for (const from of [encodeURI(x), encodeURI(x).replace(/%../g, (c) => c.toLowerCase())]) assert.ok(lines.slice(0, star).includes(`/${from}/ / 301`), x);
+  for (const x of posts) assert.ok(lines.slice(0, star).includes(`/${encodeURI(x)}/ / 301`), x);
   assert.ok(lines.slice(0, star).includes('/live/ / 302'));
 });
