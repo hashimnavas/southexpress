@@ -37,3 +37,9 @@ export function hijri(date = new Date()) {
 export function gregorian(date = new Date()) {
   return new Intl.DateTimeFormat('ml-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata', numberingSystem: 'latn' }).format(date);
 }
+
+// The date as the printed paper sets it: a big day number, month and year, weekday, Kollavarsham.
+export function printed(date = new Date()) {
+  const f = (o) => new Intl.DateTimeFormat('ml-IN', { ...o, timeZone: 'Asia/Kolkata', numberingSystem: 'latn' }).format(date);
+  return { num: f({ day: 'numeric' }), month: `${f({ month: 'long' })} ${f({ year: 'numeric' })}`, week: f({ weekday: 'long' }), era: kollavarsham(date).text };
+}

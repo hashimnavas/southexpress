@@ -1,11 +1,12 @@
 import { wholeLetters } from './letters.js';
-import { gregorian, hijri, kollavarsham } from './calendar.js';
+import { gregorian, hijri, kollavarsham, printed } from './calendar.js';
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement.dataset.root || '/';
 const now = new Date();
 const make = (tag, text) => { const e = document.createElement(tag); e.textContent = wholeLetters(text); return e; };
 
-try { $('#dates').replaceChildren(gregorian(now), make('span', `കൊല്ലവർഷം ${kollavarsham(now).text}`), make('span', `ഹിജ്റ ${hijri(now)}`)); } catch { /* the built date stays */ }
+try { const d = printed(now); $('#day')?.replaceChildren(make('b', d.num), make('span', d.month), make('span', d.week), make('span', d.era)); } catch { /* the built date stays */ }
+try { $('#dates')?.replaceChildren(gregorian(now), make('span', `കൊല്ലവർഷം ${kollavarsham(now).text}`), make('span', `ഹിജ്റ ${hijri(now)}`)); } catch { /* the built date stays */ }
 
 const ago = (d) => {
   const m = Math.round((now - new Date(d)) / 6e4);
