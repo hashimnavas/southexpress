@@ -45,6 +45,8 @@ The front page is a 3D scene: scrolling moves a hand that takes the tea away and
 
 `tools/3d` holds the scene: 7 tables and 6 drinks, one random pair on each visit (`static/pick.js`; `/?scene=rock-lemon` shows a chosen pair), and an empty glass after 15 minutes. To render it again, run the workflow "Render the table scene", fetch its `scene/*` branches into one folder, run `python tools/3d/pack.py <folder>` and delete the branches. `tools/3d/swatch.py` makes the table around the page.
 
+Festival tables (`tools/3d/festivals.py`): Onam, Vishu, Eid and Christmas. `scripts/lib/festivals.mjs` says how many days before and after the feast each one is shown; the feast days come from `static/days.js`. They come and go by themselves, India time. `/?scene=vishu-chai` shows one on any day.
+
 ## Light and rain on the table
 `static/mood.js` makes the table follow Kerala: sunrise and sunset are worked out from the date, the weather comes from `weather.json` (the reader's own district if it is in Kerala, otherwise Ernakulam). It is drawn over the finished pictures, so nothing is rendered or downloaded for it. `/?sky=dawn`, `day`, `evening`, `night`, `cloud`, `rain`, `evening-rain` and `night-rain` show one of them; add `&scene=vada-black` for a chosen table. The drops vanish by themselves on a phone that draws fewer than about 22 pictures a second.
 

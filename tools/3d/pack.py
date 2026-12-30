@@ -28,5 +28,5 @@ def one(job):
     for k in ('chai',*DRINKS[:-1]): Image.open(find('still.jpg' if k=='chai' else f'still-{k}.jpg')).save(f'{d}/still-{k}.jpg',quality=74,progressive=True)
     return f'{kind} {table}: quality {q}, {tot//1024} KB and {cup//1024} KB for a drink'
 if __name__=='__main__':
-    jobs=[(k,t) for k in ('tall','wide') for t in ('wood','rock','bench','concrete','vase','pori','vada') if glob.glob(f'{SRC}/{k}-{t}-*')]
+    jobs=[(k,t) for k in ('tall','wide') for t in ('wood','rock','bench','concrete','vase','pori','vada','onam','vishu','eid','christmas') if glob.glob(f'{SRC}/{k}-{t}-*')]
     with ProcessPoolExecutor() as p: [print(r,flush=True) for r in p.map(one,jobs)]

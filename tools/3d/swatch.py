@@ -1,7 +1,7 @@
 # The bare table from above, as a tile for the space around the page: python swatch.py <out folder> [tables]
-from tables import *
+from festivals import *
 from PIL import Image
-out=sys.argv[1];ONLY=sys.argv[2:];SIZE={'wood':(.68,.68),'rock':(.75,.75),'bench':(.74,.74),'concrete':(.95,.95),'vase':(.84,.84),'pori':(.72,.72),'vada':(.75,.75)}
+out=sys.argv[1];ONLY=sys.argv[2:];SIZE={'wood':(.68,.68),'rock':(.75,.75),'bench':(.74,.74),'concrete':(.95,.95),'vase':(.84,.84),'pori':(.72,.72),'vada':(.75,.75),'onam':(.8,.8)}
 for k,(sx,sy) in SIZE.items():
     if ONLY and k not in ONLY: continue
     s=reset(20,1760,1760);world('park',.85,2.2);s.view_settings.exposure=.32;sun((math.radians(46),math.radians(-30),math.radians(12)),3.0,.05,(1,.87,.70))

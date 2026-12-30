@@ -1,9 +1,10 @@
 # python run.py wide|tall <table> <first> <step> <samples> <out> [frames]: renders every step-th picture, and the glass alone for each other drink.
 from anim import *
+import festivals
 import json,time
 from PIL import Image,ImageFilter
 kind,table,first,step,spp,out,*pick=sys.argv[1:];N=100;port=kind=='tall';w,h=(648,1152) if port else (1440,810);os.makedirs(out,exist_ok=True);DR=('black','coffee','chamomile','milk','lemon','empty')
-S=Show(int(spp),w,h,port,table,'chai',DR);J=[]
+S=Show(int(spp),w,h,port,table,'chai',DR);S.press=festivals.press;J=[]
 for i in range(N): S.at(i/(N-1));J.append(dict(m=[round(float(x),5) for x in S.M[:3].ravel()],f=round(S.f,4),p=round(S.p,5),t=[round(float(x),4) for x in (*S.tea.location,S.tea.rotation_euler[1])],b=S.box()))
 json.dump(J,open(f'{out}/cam.json','w'))
 for i in ([int(x) for x in pick[0].split(',')] if pick else range(int(first),N,int(step))):

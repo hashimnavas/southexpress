@@ -4,7 +4,7 @@ from tables import TABLES
 from skinlib import real_skin,Hair,under_uv
 class Show:
     def __init__(s,samples,w,h,portrait=False,table='wood',drink='chai',more=()):
-        s.sc=reset(samples,w,h);s.portrait=portrait;s.TEA=np.array([.022,-.308,0.]) if portrait else np.array([-.150,-.050,0.])
+        s.sc=reset(samples,w,h);s.portrait=portrait;s.press=None;s.TEA=np.array([.022,-.308,0.]) if portrait else np.array([-.150,-.050,0.])
         world('park',.85,2.2);s.sc.view_settings.exposure=.32;s.sun=sun((math.radians(46),math.radians(-30),math.radians(12)),3.0,math.radians(3.2),(1,.87,.70))
         s.wood=TABLES[table][0]();s.pm=paper_mat();s.cl=cloth()
         mesh('table',[(-2,-2,0),(2,-2,0),(2,2,0),(-2,2,0)],[(0,1,2,3)],s.wood)
@@ -73,7 +73,7 @@ class Show:
         s.cupvis=vis;s.pour(s.now)
     def right(s,u):
         """Right hand: pinch the lower outer corner and carry the page over."""
-        p=seg(u,.485,.775)*1.0;V,th=sheet(p);setv(s.cover,V.reshape(-1,3))
+        p=seg(u,.485,.775)*1.0;V,th=sheet(p);setv(s.cover,V.reshape(-1,3));s.press and s.press(V,p)
         j=int(.20*NT);e=V[j,NS];a=th[j,NS]/np.pi
         inn=seg(u,.30,.455);gk=seg(u,.435,.485);rel=seg(u,.765,.82);out=seg(u,.79,.95)
         pt=s.portrait;Y=mix([-.40,.78,-.50],[-.45,.88,-.12],ss(a*1.6)) if pt else mix([-.62,.62,-.52],[-.62,.80,-.12],ss(a*1.6));back=math.radians(mix(112,176,a))

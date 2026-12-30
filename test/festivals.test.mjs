@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { festivals } from '../scripts/lib/festivals.mjs';
+
+const code = readFileSync(new URL('../static/pick.js', import.meta.url), 'utf8');
+const feasts = festivals().map((f) => `${f.table}/${f.from}/${f.to}`).join(' ');
+// Runs pick.js at a given moment and tells which table it chose.
+function chosen(at, search = '', tables = 'bench pori vada onam vishu eid christmas') {
+  const pin = { dataset: { tables, feasts, v: '1', alt: '' }, style: {}, prepend() {} }, desk = { dataset: {}, querySelector: () => pin };
+  class Clock extends Date { constructor(...a) { super(...(a.length ? a : [Date.parse(at)])); } static now() { return Date.parse(at); } }
+  vm.runInNewContext(code, { document: { querySelector: () => desk, documentElement: { dataset: {} }, body: { style: {} } }, localStorage: { getItem: () => '', setItem() {} }, location: { search }, innerWidth: 1440, innerHeight: 810, Image: class {}, Date: Clock, URLSearchParams });
+  return desk.dataset.dir.split('/').at(-2);
+}
+test('festival tables come and go on their days in India', () => {
+  assert.deepEqual(festivals().map((f) => f.table).sort(), ['christmas', 'eid', 'eid', 'onam', 'vishu']);
+  const plain = ['pori', 'vada'];
+  for (const [table, first, after] of [['vishu', '2027-04-13', '2027-04-17'], ['onam', '2027-09-03', '2027-09-15'], ['eid', '2027-03-09', '2027-03-13'], ['eid', '2027-05-16', '2027-05-20'], ['christmas', '2027-12-15', '2028-01-02']]) {
+    assert.ok(plain.includes(chosen(new Date(Date.parse(`${first}T00:00:00+05:30`) - 1000))), first);
+    assert.equal(chosen(`${first}T00:00:00+05:30`), table);
+    assert.equal(chosen(new Date(Date.parse(`${after}T00:00:00+05:30`) - 1000)), table);
+    assert.ok(plain.includes(chosen(`${after}T00:00:00+05:30`)), after);
+  }
+});
+test('a festival table can be shown on any day, and never without its pictures', () => {
+  assert.equal(chosen('2027-02-01T10:00:00Z', '?scene=onam-lemon'), 'onam');
+  assert.ok(['pori', 'vada'].includes(chosen('2027-02-01T10:00:00Z', '?scene=onam-lemon', 'pori vada')));
+});
