@@ -25,7 +25,7 @@ const priced = (c) => /^\d{10}$/.test(c.adsPay || '') && SPOTS.every((id) => Num
 const NAMES = { tea: 'ചായഗ്ലാസ്', cricket: 'ക്രിക്കറ്റ് ബൗണ്ടറി', gold: 'സ്വർണവില' };
 const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
 // One QR code for each sum that can come up; static/book.js shows the right one.
-const codes = (c) => (/^[\w.-]+@[a-z]+$/i.test(c.adsUpi || '') ? `<div class="scan">${[...new Set(SPOTS.flatMap((id) => [1, 2, 4].map((w) => c.adPrices[id] * w)))].map((n) => `<figure data-code="${n}" hidden>${qrSvg(`upi://pay?pa=${c.adsUpi}&pn=South%20Express%20News&am=${n}.00&cu=INR&tn=Ad`)}<figcaption>സ്കാൻ ചെയ്താൽ ${rupees(n)} തനിയെ വരും</figcaption></figure>`).join('')}</div><p class="or">അല്ലെങ്കിൽ ഈ നമ്പറിലേക്ക് അയക്കാം.</p>` : '');
+const codes = (c) => (/^[\w.-]+@[a-z]+$/i.test(c.adsUpi || '') ? `<div class="scan">${[...new Set(SPOTS.flatMap((id) => [1, 2, 4].map((w) => c.adPrices[id] * w)))].map((n) => `<figure data-code="${n}" hidden>${qrSvg(`upi://pay?pa=${c.adsUpi}&pn=South%20Express%20News&am=${n}.00&cu=INR&tn=Ad`)}<figcaption>സ്കാൻ ചെയ്താൽ ${rupees(n)} തനിയെ വരും</figcaption></figure>`).join('')}</div><p class="or">അല്ലെങ്കിൽ ഈ നമ്പറിലേക്ക് അയക്കാം. UPI ID: <b>${esc(c.adsUpi)}</b></p>` : '');
 // The booking form. It appears once adsPay and all adPrices are set in config.json.
 const bookForm = (c, number) => `<section class="book" aria-labelledby="bk" data-prices="${esc(JSON.stringify(c.adPrices))}" data-whatsapp="${number}"><h2 id="bk">പരസ്യം ബുക്ക് ചെയ്യാം</h2><form hidden>
 <fieldset><legend>സ്ഥലം</legend>${SPOTS.map((id, i) => `<label class="opt"><input type="radio" name="spot" value="${id}"${i ? '' : ' checked'}><span>${NAMES[id]}<b>${rupees(c.adPrices[id])} <small>/ ആഴ്ച</small></b></span></label>`).join('')}</fieldset>
