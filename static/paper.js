@@ -1,5 +1,5 @@
 // The front page as a real newspaper on a table. Scrolling moves a left hand that takes the tea away and a right hand that opens the paper.
-// Nothing here moves unless the reader scrolls, so it also runs for people who ask for less motion; for them the steam and shadows stand still.
+// Nothing here moves unless the reader scrolls, so it also runs for people who ask for less motion; for them the steam and shadows stand still; only rain keeps falling.
 // The pictures are rendered in 3D beforehand; today's stories are printed onto the moving pages here.
 import { FS_LIGHT, FS_RAIN, follow } from './mood.js';
 import { radio } from './radio.js';
@@ -193,7 +193,8 @@ function engine(canvas, cams, pages, tall, dish, side) {
       if (wrap && air.name > 0) { gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(wrap.p); gl.uniform4fv(wrap.u.fit, fit); gl.uniform2fv(wrap.u.lens, lens); gl.uniformMatrix4fv(wrap.u.cam, false, M); gl.uniform1f(wrap.u.show, air.name); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, wrap.ink); gl.uniform1i(wrap.u.ink, 1); gl.bindVertexArray(wrap.o); gl.drawArrays(gl.TRIANGLE_STRIP, 0, wrap.n); }
       const mood = air.mood, onTable = (g) => { gl.useProgram(g.p); gl.uniform4fv(g.u.fit, fit); gl.uniform2fv(g.u.lens, lens); gl.uniformMatrix4fv(g.u.cam, false, M); gl.uniform3f(g.u.eye, k.m[3], k.m[7], k.m[11]); gl.uniform1f(g.u.time, time); gl.bindVertexArray(quad); };
       if (mood.rain) {
-        R ??= prog(VS_FULL, FS_RAIN); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); onTable(R);
+        R ??= prog(VS_FULL, FS_RAIN); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); onTable(R); gl.uniform1f(R.u.time, performance.now() / 1000); // rain that stands still looks broken, so it falls for people who ask for less motion too
+       
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, frame); gl.uniform1i(R.u.frame, 0); gl.uniform1f(R.u.rain, mood.rain); gl.uniform1f(R.u.show, air.drops); gl.uniform1f(R.u.ratio, canvas.width / canvas.height); gl.uniform3f(R.u.cup, cams[0].t[0], cams[0].t[1], 0); gl.uniform4f(R.u.dish, ...dish); gl.uniform3f(R.u.side, ...side); gl.uniform4fv(R.u.set, set && air.radio > 0 ? set.at.ground : [9, 9, 0, 0]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       // steam and leaf shadows are alive even when nobody scrolls
@@ -342,7 +343,7 @@ async function begin() {
     const p = cams[at].p, fast = Math.abs(step) * 1000 / dt;
     sound.rustle(p > 0.01 && p < 0.99 ? fast * 0.35 : 0);
     const cool = clamp((Date.now() - poured) / LONG); if (cool === 1 && !finished) finish();
-    if (at !== seen || now - drawn > (calm ? 250 : 31)) { drawn = now; seen = at;
+    if (at !== seen || now - drawn > (calm && !light().rain ? 250 : 31)) { drawn = now; seen = at;
     glow += ((radio.on ? 1 : 0) - glow) * (calm ? 1 : 0.15);
     e.draw(calm ? 7 : now / 1000, { radio: heard(), glow, steam: drink === 'empty' ? 0 : heat * (1 - 0.65 * cool) * (1 - ss((pos - 0.24) / 0.12)), shade: light().shade * (1 - 0.75 * ss((pos - 0.8) / 0.2)), name: named(), mood: light(), drops: wet() });
     }
