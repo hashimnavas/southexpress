@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { clip, esc, safeUrl, similarity, wholeVowels } from './lib/text.mjs';
+import { wholeLetters } from '../static/letters.js';
+import { clip, esc, safeUrl, similarity } from './lib/text.mjs';
 import { keepWithin, loadConfig, loadFolder, loadOwnPosts, readJson, ROOT } from './lib/store.mjs';
 import { stockFor } from './lib/photos.mjs';
 import fixedPages from './lib/pages.mjs';
@@ -127,7 +128,7 @@ function save(path, html) {
   }
   if (!preview && file.endsWith('.html')) html = html.replace(/ (href|src)="(\/[\w/-]+\.(?:css|js))"/g, ` $1="$2?v=${codeVersion}"`);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, wholeVowels(html));
+  writeFileSync(file, wholeLetters(html));
 }
 
 const img = (p, lazy = true, i = picture(p)) => { const s = i && light(i.src); return i ? `<img src="${esc(i.src)}"${s ? ` srcset="${s} 900w, ${esc(i.src)} ${i.w || 1280}w" sizes="(max-width:640px) 60vw, 420px"` : ''} alt=""${i.w ? ` width="${i.w}" height="${i.h}"` : ''}${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : '<span class="nophoto"></span>'; };

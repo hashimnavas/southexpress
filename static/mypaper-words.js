@@ -1,4 +1,5 @@
 // The wording of the fun front page. Readers choose from these; only names are typed.
+import { wholeLetters } from './letters.js';
 import { VULGAR } from './rude.js';
 
 export const FUN = 'വിനോദ പേജ്: ഇത് വാർത്തയല്ല';
@@ -55,7 +56,7 @@ export const ERRORS = {
 };
 // A name is letters, dots, hyphens and spaces: no numbers, links or sentences.
 export function nameOf(raw) {
-  const name = String(raw ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  const name = wholeLetters(String(raw ?? '').normalize('NFC')).replace(/\s+/g, ' ').trim();
   if (!name) return { error: 'empty' };
   if (!/^[A-Za-z\u0d00-\u0d65\u0d7a-\u0d7f\u200c\u200d .'’-]+$/.test(name) || !/[A-Za-z\u0d05-\u0d39\u0d7a-\u0d7f]/.test(name)) return { error: 'letters' };
   if ([...name.replace(/[\p{M}\u200c\u200d]/gu, '')].length > 24 || name.length > 60 || name.split(' ').length > 4) return { error: 'long' };

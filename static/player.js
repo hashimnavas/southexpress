@@ -1,5 +1,6 @@
 // Shared by the front page and the games page: talking to the server, sign-in button, leaderboards.
-export const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+import { wholeLetters } from './letters.js';
+export const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = wholeLetters(text); return e; };
 export async function api(what, body) {
   try {
     const r = await fetch(`/api/play/${what}`, body ? { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});

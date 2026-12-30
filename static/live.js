@@ -1,4 +1,5 @@
 // Moves the gold, currency and cricket boxes, and refreshes prices while the page is open.
+import { wholeLetters } from './letters.js';
 import { arrow, change, GULF, LANDS, metals, moved, sane, send, toRupees, yesterday } from './rates.js';
 import { icon, paint, read, say } from './sky.js';
 import { coming, daysLeft, istDate, left, on } from './days.js';
@@ -109,7 +110,7 @@ async function refresh() {
 }
 if (printed) { refresh(); setInterval(refresh, 3e5); document.addEventListener('visibilitychange', refresh); }
 
-const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = wholeLetters(text); return e; };
 const saved = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* not saved */ } } };
 const clock = (t) => new Intl.DateTimeFormat('ml-IN-u-nu-latn', { hour: 'numeric' }).format(new Date(t));
 

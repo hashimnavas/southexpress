@@ -1,5 +1,6 @@
 // The editor's own stories, written on /write/. Status 0: draft, 1: published, 2: taken off the site.
-const clean = (s) => (typeof s === 'string' ? s.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim() : '');
+import { wholeLetters } from '../static/letters.js';
+const clean = (s) => (typeof s === 'string' ? wholeLetters(s).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim() : '');
 const whole = (n, from, to) => Number.isInteger(n) && n >= from && n <= to;
 export const MAX = { title: 140, body: 20000, by: 40, photo: 900000 };
 

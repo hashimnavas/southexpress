@@ -1,7 +1,8 @@
 // Cricket names in Malayalam, shared by the page builder and the browser.
 // name, "to X" as in "a win to India", flag
+import { nth } from './letters.js';
 const TEAM = { IND: ['ഇന്ത്യ', 'ഇന്ത്യക്ക്', 'in'], SL: ['ശ്രീലങ്ക', 'ശ്രീലങ്കയ്ക്ക്', 'lk'], ZIM: ['സിംബാബ്‌വെ', 'സിംബാബ്‌വെയ്ക്ക്', 'zw'], AUS: ['ഓസ്ട്രേലിയ', 'ഓസ്ട്രേലിയക്ക്', 'au'], NZ: ['ന്യൂസിലൻഡ്', 'ന്യൂസിലൻഡിന്', 'nz'], SA: ['ദക്ഷിണാഫ്രിക്ക', 'ദക്ഷിണാഫ്രിക്കയ്ക്ക്', 'za'], RSA: ['ദക്ഷിണാഫ്രിക്ക', 'ദക്ഷിണാഫ്രിക്കയ്ക്ക്', 'za'], ENG: ['ഇംഗ്ലണ്ട്', 'ഇംഗ്ലണ്ടിന്', 'gb-eng'], PAK: ['പാകിസ്താൻ', 'പാകിസ്താന്', 'pk'], BAN: ['ബംഗ്ലാദേശ്', 'ബംഗ്ലാദേശിന്', 'bd'], AFG: ['അഫ്ഗാനിസ്താൻ', 'അഫ്ഗാനിസ്താന്', 'af'], IRE: ['അയർലൻഡ്', 'അയർലൻഡിന്', 'ie'], WIN: ['വെസ്റ്റ് ഇൻഡീസ്', 'വെസ്റ്റ് ഇൻഡീസിന്', ''], WI: ['വെസ്റ്റ് ഇൻഡീസ്', 'വെസ്റ്റ് ഇൻഡീസിന്', ''], SCO: ['സ്കോട്ട്ലൻഡ്', 'സ്കോട്ട്ലൻഡിന്', 'gb-sct'], NED: ['നെതർലൻഡ്സ്', 'നെതർലൻഡ്സിന്', 'nl'], NEP: ['നേപ്പാൾ', 'നേപ്പാളിന്', 'np'], USA: ['യുഎസ്എ', 'യുഎസ്എക്ക്', 'us'], UAE: ['യുഎഇ', 'യുഎഇക്ക്', 'ae'], NAM: ['നമീബിയ', 'നമീബിയക്ക്', 'na'], OMA: ['ഒമാൻ', 'ഒമാന്', 'om'] };
 export const CITY = { Pune: 'പൂനെ', Kolkata: 'കൊൽക്കത്ത', Hyderabad: 'ഹൈദരാബാദ്', Mumbai: 'മുംബൈ', Nagpur: 'നാഗ്പൂർ', Chennai: 'ചെന്നൈ', Guwahati: 'ഗുവാഹത്തി', Bengaluru: 'ബെംഗളൂരു', Ahmedabad: 'അഹമ്മദാബാദ്', Rajkot: 'രാജ്കോട്ട്', Cuttack: 'കട്ടക്ക്', Delhi: 'ഡൽഹി', 'New Delhi': 'ഡൽഹി', Visakhapatnam: 'വിശാഖപട്ടണം', Thiruvananthapuram: 'തിരുവനന്തപുരം', Kochi: 'കൊച്ചി', Lucknow: 'ലഖ്നൗ', Ranchi: 'റാഞ്ചി', Indore: 'ഇൻഡോർ', Dubai: 'ദുബായ്', 'Abu Dhabi': 'അബുദാബി', Sharjah: 'ഷാർജ', Colombo: 'കൊളംബോ', Potchefstroom: 'പോച്ചെഫ്സ്ട്രൂം', London: 'ലണ്ടൻ' };
 const TYPE = { T20I: 'ട്വന്റി20', ODI: 'ഏകദിനം', Test: 'ടെസ്റ്റ്' };
 export const team = (c) => TEAM[c] || [c, c, ''];
-export const kind = (m) => `${m.women ? 'വനിതാ ' : ''}${m.no ? `${m.no}-ാം ` : ''}${TYPE[m.type]}`;
+export const kind = (m) => `${m.women ? 'വനിതാ ' : ''}${m.no ? `${nth(m.no)} ` : ''}${TYPE[m.type]}`;

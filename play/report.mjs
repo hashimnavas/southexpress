@@ -1,7 +1,8 @@
 // Local problems sent by readers. Nothing shows before an editor allows it on /approve/.
 import { VULGAR, keyOf } from './names.mjs';
+import { wholeLetters } from '../static/letters.js';
 import { KINDS } from '../static/kinds.js';
-export const tidyText = (raw) => raw.normalize('NFC').replace(/\s+/g, ' ').trim();
+export const tidyText = (raw) => wholeLetters(raw.normalize('NFC')).replace(/\s+/g, ' ').trim();
 export const size = (s) => [...s.replace(/[\p{M}\u200c\u200d]/gu, '')].length;
 export const LETTERS = /^[A-Za-z0-9\u0d00-\u0d7f\u200c\u200d\u2013\u2014\u2018\u2019\u201c\u201d\u2026 .,!?'"():;/&-]+$/;
 export const linkish = (s) => /\d[\d -]{5,}\d|www|https?|\.(com|in|net|org|me)\b/i.test(s);

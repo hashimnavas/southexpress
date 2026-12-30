@@ -1,11 +1,12 @@
 // Ads that shops book on /advertise/. A shop pays to the owner's Google Pay number and types the payment number (UTR);
 // nothing shows before an editor has seen the money and allows it on /approve/. The price is worked out here, never in the browser.
+import { wholeLetters } from '../static/letters.js';
 import { addDays } from './day.mjs';
 export const SPOTS = ['tea', 'cricket', 'gold'], WEEKS = [1, 2, 4];
 export const AHEAD = 60; // how many days ahead an ad may start
 export const HOLD = 3; // days that an unchecked booking keeps its dates
 const DAY = /^\d{4}-\d\d-\d\d$/;
-const text = (v) => (typeof v === 'string' ? v.normalize('NFC').replace(/[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim() : '');
+const text = (v) => (typeof v === 'string' ? wholeLetters(v.normalize('NFC')).replace(/[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim() : '');
 const digits = (v) => text(v).replace(/[\s()+-]/g, '');
 
 // A website, or a WhatsApp number (ten digits are Indian).

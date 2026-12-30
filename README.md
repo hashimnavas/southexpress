@@ -125,6 +125,9 @@ Once a week the first visitor's request copies the tables into a second D1 datab
 - News photos: Wikimedia Commons, free licences only. Each one keeps its photographer and licence beside it and is labelled as a file photo. Real events are never pictured with generated images.
 - Fonts: Anek and Noto Serif Malayalam (OFL).
 
+## Broken Malayalam letters
+A vowel sign with no letter to sit on ("50-" and a sign) shows as a dotted circle on iPhones. `static/letters.js` mends this, and doubled or swapped signs, in every page the build saves, in AI stories, in what readers and the editor type, and in what the browser draws. In code, write "first", "second" with `nth()`; a test stops lone signs.
+
 ## Styles and scripts
 Browsers keep these files for hours, so the build adds `?v=` and a code to their addresses; the code changes when any of them changes.
 

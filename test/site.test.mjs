@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { parsePage, parseRss, parseWp } from '../scripts/lib/feeds.mjs';
 import { esc, mixedScript, paragraphs, safeUrl, similarity, tidy, unsupportedNumbers } from '../scripts/lib/text.mjs';
 import { checkBrief, cleanTitle, parseGkg, toBrief } from '../scripts/lib/headlines.mjs';
@@ -157,10 +157,24 @@ test('a brief names a leader only when a headline does', async () => {
   assert.deepEqual(unnamedLeaders('പിണറായി വിജയൻ', 'Pinarayi Vijayan replies'), []);
 });
 
-test('a vowel sign without a letter becomes a full vowel', async () => {
-  const { wholeVowels } = await import('../scripts/lib/text.mjs');
-  assert.equal(wholeVowels('50-\u0d3eം സ്ഥാനം, 15\u0d3eമത്'), '50-ആം സ്ഥാനം, 15ആമത്');
-  assert.equal(wholeVowels('കൊച്ചി 81-ലേക്ക് https://a.in/50-\u0d3eം'), 'കൊച്ചി 81-ലേക്ക് https://a.in/50-\u0d3eം');
+test('broken Malayalam letters are mended', async () => {
+  const { nth, wholeLetters } = await import('../static/letters.js'), { kind } = await import('../static/teams.js');
+  for (const [from, to] of [
+    ['50-\u0d3eം സ്ഥാനം, 15\u0d3eമത്', '50-ആം സ്ഥാനം, 15ആമത്'], ['1-\u0d3eം ഏകദിനം, 2-ആം, 10\u0d3eമത്', 'ഒന്നാം ഏകദിനം, രണ്ടാം, പത്താമത്'],
+    ['11-\u0d3eം, 2.1-\u0d3eം', '11-ആം, 2.1-ആം'], ['ഇ\u0d57ദ്', 'ഈദ്'], ['ഒ\u0d3eണം', 'ഓണം'], ['എ\u0d46ക്യം', 'ഐക്യം'], ['ഇസ\u0d4d\u0d4dലാമി', 'ഇസ്ലാമി'],
+    ['അത\u0d4d\u0d41', 'അത\u0d41\u0d4d'], ['ക\u0d02\u0d3e', 'കാം'], ['കൊച്ചി 81-ലേക്ക് https://a.in/50-\u0d3eം', 'കൊച്ചി 81-ലേക്ക് https://a.in/50-\u0d3eം'],
+  ]) { assert.equal(wholeLetters(from), to); assert.equal(wholeLetters(to), to); }
+  for (const t of ['എന്റെ, എൻ്റെ, സിംബാബ്\u200cവെ, ന്\u200d, ദുഃഖം, അതു്, കൗൺസിൽ', '<b>5</b> പേർ', 'ISRO-യുടെ 2-ന്']) assert.equal(wholeLetters(t), t);
+  assert.equal(nth(12), '12-ആം');
+  assert.equal(kind({ no: 1, type: 'ODI' }), 'ഒന്നാം ഏകദിനം');
+});
+// Words put together in the code skip the mending above when a browser draws them, as "${n}-" and a vowel sign once did.
+test('no Malayalam vowel sign in the code stands without a letter', () => {
+  const lone = /(?<![\u0d00-\u0d7f\u200b-\u200d\]?])[\u0d02\u0d3e-\u0d4d\u0d57].{0,20}/g;
+  for (const dir of ['static', 'play', 'functions', 'scripts']) for (const f of readdirSync(new URL(`../${dir}/`, import.meta.url), { recursive: true })) {
+    if (!/\.(m?js|html|css|webmanifest)$/.test(f) || f === 'letters.js') continue;
+    assert.deepEqual(readFileSync(new URL(`../${dir}/${f}`, import.meta.url), 'utf8').match(lone), null, `${dir}/${f}`);
+  }
 });
 test('no other part of the site styles the body of the front page by accident', () => {
   for (const f of ['play', 'ask', 'live', 'daily', 'mypaper', 'ads']) assert.doesNotMatch(readFileSync(new URL(`../static/${f}.css`, import.meta.url), 'utf8'), /(^|[},]\s*)\.home\b/m, f);

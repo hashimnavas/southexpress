@@ -1,8 +1,9 @@
+import { wholeLetters } from './letters.js';
 import { gregorian, hijri, kollavarsham } from './calendar.js';
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement.dataset.root || '/';
 const now = new Date();
-const make = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+const make = (tag, text) => { const e = document.createElement(tag); e.textContent = wholeLetters(text); return e; };
 
 try { $('#dates').replaceChildren(gregorian(now), make('span', `കൊല്ലവർഷം ${kollavarsham(now).text}`), make('span', `ഹിജ്റ ${hijri(now)}`)); } catch { /* the built date stays */ }
 
@@ -40,7 +41,7 @@ if (root === '/' && today >= '2026-12-30' && !navigator.webdriver) setTimeout(()
 
 // Search. Old and new ways of typing chillu letters count as the same.
 const CHILLU = { 'ൺ': 'ണ്', 'ൻ': 'ന്', 'ർ': 'ര്', 'ൽ': 'ല്', 'ൾ': 'ള്', 'ൿ': 'ക്' };
-const fold = (s) => s.normalize('NFC').replace(/[ൺൻർൽൾൿ]/g, (x) => CHILLU[x]).replace(/[\u200b-\u200d]/g, '').replace(/ൗ/g, 'ൌ').toLowerCase();
+const fold = (s) => s.normalize('NFC').replace(/[ൺൻർൽൾൿ]/g, (x) => CHILLU[x]).replace(/[\u200b-\u200d]/g, '').replace(/\u0d57/g, '\u0d4c').toLowerCase();
 let index;
 async function search(q) {
   const box = $('#results'), found = $('#found');
