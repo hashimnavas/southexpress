@@ -83,12 +83,16 @@ async function print(width) {
   const img = (s) => pics.get(s);
   const folio = (g, n, name) => { rule(g, 40, 62, 920, 2); g.font = '700 20px Anek'; g.fillText(n, 40, 50); g.textAlign = 'center'; g.fillText(name, 500, 50); g.textAlign = 'right'; g.fillText(news.day, 960, 50); g.textAlign = 'left'; };
   const front = press(width, (g) => {
-    if (logo) g.drawImage(logo, 130, 26, 740, 740 * logo.height / logo.width);
-    rule(g, 40, 214, 920, 4); rule(g, 40, 252, 920, 1.4);
-    g.font = '600 18px Anek'; g.fillText(news.day, 40, 239); g.textAlign = 'right'; g.fillText(news.era, 960, 239); if (news.facts) { g.textAlign = 'center'; g.font = '600 16px Anek'; g.fillText(news.facts, 500, 239); } g.textAlign = 'left';
+    const day = news.date; g.textAlign = 'center';
+    g.fillStyle = '#c8141e'; g.font = '800 104px SerifMl'; g.fillText(day.num, 128, 106); g.fillStyle = INK;
+    g.font = '750 25px Anek'; g.fillText(day.month, 128, 140); g.font = '700 22px Anek'; g.fillText(day.week, 128, 169); g.font = '600 20px Anek'; g.fillText(day.era, 128, 196); g.textAlign = 'left';
+    rule(g, 232, 34, 1.6, 164);
+    if (logo) g.drawImage(logo, 250, 28, 710, 710 * logo.height / logo.width);
+    rule(g, 40, 214, 920, 4); const under = news.facts ? 262 : 226;
+    if (news.facts) { rule(g, 40, 252, 920, 1.4); g.textAlign = 'center'; g.font = '600 16px Anek'; g.fillText(news.facts, 500, 239); } g.textAlign = 'left';
     const [a, b, c, d, e] = news.one;
     let z = 78; do { z -= 2; g.font = head(z); } while (z > 44 && lines(g, a.t, 920).length > 2);
-    let y = text(g, a.t, 40, 262, 920, head(z), z * 1.27, { max: 2, center: true }) + 14;
+    let y = text(g, a.t, 40, under, 920, head(z), z * 1.27, { max: 2, center: true }) + 14;
     const top = y; y = pic(g, img(a), 40, y, 600, 372) + 8;
     g.font = serif(20); const L = lines(g, a.s, 289); L.slice(0, 5).forEach((l, i) => g.fillText(l, 40, y + 24 + i * 32)); L.slice(5, 10).forEach((l, i) => g.fillText(l, 351, y + 24 + i * 32));
     const low = y + 32 * Math.min(5, L.length) + 22;
