@@ -90,7 +90,7 @@ const wordmark = LOGO
 function layout({ title, description, path, body, active, type = 'website', image, jsonld, noindex, prev, next, bare, script }) {
   const full = title ? `${title} | ${c.name}` : `${c.name}: മലയാളം വാർത്തകൾ | ${c.nameEn}`;
   const desc = esc(clip(description || c.description, 200));
-  const url = c.url + encodeURI(path);
+  const url = c.url + encodeURI(path), newsy = active && !['play', 'papers', 'mypaper'].includes(active);
   return `<!DOCTYPE html>
 <html lang="ml"><head><meta charset="utf-8"><title>${esc(full)}</title>${preview ? '<meta name="claude:search" content="Preview of a Malayalam news website with section pages, district pages, articles and search. The front page is a newspaper and a glass of tea on a wooden table; scrolling opens the paper.">' : ''}
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${desc}">
@@ -103,8 +103,8 @@ ${path === '/' ? '' : `<header class="mast"><div class="wrap top"><p id="dates">
 <div class="wrap brand"><a class="logo${LOGO ? ' img' : ''}" href="/" aria-label="${esc(c.name)}, ഹോം">${wordmark}</a><form role="search" action="/search/"><label class="hide" for="q">വാർത്ത തിരയുക</label><input id="q" name="q" type="search" placeholder="വാർത്ത തിരയുക" autocomplete="off"><button>തിരയുക</button></form></div></header>`}
 ${path === '/' ? '' : `${worldTick()}
 <nav class="sections" aria-label="വിഭാഗങ്ങൾ"><div class="wrap">${[{ id: '', name: 'ഹോം' }, { id: 'headlines', name: 'തലക്കെട്ടുകൾ' }, { id: 'daily', name: 'അറിഞ്ഞിരിക്കാം' }, { id: 'papers', name: 'പഴയ പത്രങ്ങൾ' }, ...(arena ? [{ id: 'play', name: 'കളികൾ' }] : []), ...(preview ? [] : [{ id: 'mypaper', name: 'എന്റെ പത്രം' }]), ...c.sections].map((s) => `<a href="${s.id ? `/${s.id}/` : '/'}"${active === s.id ? ' aria-current="page"' : ''}>${s.name}</a>`).join('')}</div></nav>`}
-${path === '/' ? body : `<main id="main"><div class="page${bare ? '' : ' wrap'}">${active && !['play', 'papers', 'mypaper'].includes(active) ? poster('top') : ''}${body}</div></main>`}
-${breakingTick()}${path === '/' ? '' : `<footer><div class="wrap"><div><p class="fname">${esc(c.name)}</p><p>ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a></p></div><nav aria-label="സൈറ്റ് വിവരങ്ങൾ">${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join('')}</nav></div></footer>`}
+${path === '/' ? body : `<main id="main"><div class="page${bare ? '' : ' wrap'}">${newsy ? poster('top') : ''}${body}</div></main>`}
+${breakingTick()}${path === '/' ? '' : `<footer>${newsy ? poster('foot') : ''}<div class="wrap"><div><p class="fname">${esc(c.name)}</p><p>ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a></p></div><nav aria-label="സൈറ്റ് വിവരങ്ങൾ">${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join('')}</nav></div></footer>`}
 <script type="module" src="/site.js"></script>${script ? `<script type="module" src="${script}"></script>` : ''}${path === '/' ? '<script type="module" src="/paper.js"></script><script type="module" src="/live.js"></script><noscript><link rel="stylesheet" href="/flat.css"></noscript>' : ''}</body></html>`;
 }
 
@@ -216,7 +216,7 @@ ${preview ? '' : myPaperBox()}
 ${papersBox(papers, img)}
 ${headlines.length ? `<section class="sec" id="others" aria-labelledby="el"><h2 id="el">മറ്റു മാധ്യമങ്ങളിൽ<a href="/headlines/">എല്ലാം കാണാം</a></h2><div class="else"><ul>${headlines.slice(0, 24).map(headline).join('')}</ul>${gdelt}</div></section>` : ''}
 <section class="sec mydist" aria-labelledby="md"><h2 id="md">നിങ്ങളുടെ ജില്ല</h2><div class="dl">${c.districts.map((d) => `<a href="/districts/${d.id}/" data-d="${d.id}">${d.name}</a>`).join('')}</div></section>
-<div class="imprint"><p><b>${esc(c.name)}</b> ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a> ${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join(' ')}</p></div></main>
+${poster('foot')}<div class="imprint"><p><b>${esc(c.name)}</b> ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a> ${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join(' ')}</p></div></main>
 <p class="tools">${arena ? '<a class="playbtn" href="/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10a5 5 0 015 5l.8 5.2a2.6 2.6 0 01-4.6 1.9L16 15H8l-2.200 3.100a2.600 2.600 0 01-4.600-1.900L2 11a5 5 0 015-5zm0 3v1.500H5.500v1.500H7v1.500h1.500V12H10v-1.500H8.500V9zm8.500 0a1.200 1.200 0 100 2.400 1.200 1.200 0 000-2.400zm2.500 2.200a1.200 1.200 0 100 2.400 1.200 1.200 0 000-2.400z" fill-rule="evenodd"/></svg>കളിക്കാം</a>' : ''}<button type="button" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9z"/><path class="on" d="M16 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>കിളിനാദം കേൾക്കാം</span></button>${preview ? '' : radioTool}</p>${preview ? '' : onAir}
 ${market ? `<script type="application/json" id="market">${JSON.stringify({ ...market, days: market.days.slice(-3) })}</script>` : ''}
 <script type="application/json" id="print">${JSON.stringify(proof).replace(/</g, '\\u003c')}</script>`

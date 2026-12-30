@@ -1,4 +1,4 @@
-// The six main banners of the tariff at /rates/. content/banners.json says which ad is where; the pictures are in static/posters.
+// The seven main banners of the tariff at /rates/. content/banners.json says which ad is where; the pictures are in static/posters.
 // ("posters", because ad blockers hide addresses with "ads" or "banner" in them.)
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,6 +12,7 @@ export const BANNERS = {
   side: { ml: 'സൈഡ് ബാനർ', en: 'Side Banner', w: 1200, h: 1000, where: 'കമ്പ്യൂട്ടറിൽ വാർത്തയുടെ വലതുവശത്ത് മുകളിൽ; ഫോണിൽ വാർത്തയ്ക്കു താഴെ, മറ്റു വാർത്തകൾക്കിടയിൽ' },
   below: { ml: 'താഴത്തെ ബാനർ', en: 'Below Story Banner', w: 1200, h: 300, where: 'വാർത്തയ്ക്കു താഴെ, പങ്കിടാനുള്ള ബട്ടണുകൾക്കു ശേഷം' },
   small: { ml: 'ചെറിയ ബാനർ', en: 'Small Banner', w: 1200, h: 400, where: 'വാർത്താ പേജിൽ “കൂടുതൽ വായിക്കാം” പട്ടികയ്ക്കു താഴെ' },
+  foot: { ml: 'ഫൂട്ടർ ബാനർ', en: 'Footer Banner', w: 1200, h: 200, where: 'ഒന്നാം പേജിന്റെയും എല്ലാ വാർത്താ പേജുകളുടെയും ഏറ്റവും താഴെ' },
 };
 const DAY = /^\d{4}-\d\d-\d\d$/;
 
