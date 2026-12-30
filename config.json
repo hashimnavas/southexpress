@@ -8,7 +8,7 @@
   "adsPay": "9809703888",
   "adsUpi": "hashnavas@okaxis",
   "adPrices": { "tea": 1000, "cricket": 500, "gold": 500 },
-  "adsEditor": { "name": "S NAVAS", "role": "Chief Editor", "phone": "+91 98472 47298", "address": "Minsh Castle, Ward No. 16, Building No. 337 C, Thundil Lane, Mangalapuram, Thonnakkal P.O, Trivandrum-695317" },
+  "adsEditor": { "name": "S NAVAS", "role": "Chief Editor", "phone": "+91 98472 47298", "address": ["Minsh Castle, Ward No. 16, Building No. 337 C,", "Thundil Lane, Mangalapuram, Thonnakkal P.O,", "Trivandrum-695317", "Post Box No. 5504, Manacaud, Thiruvananthapuram-695009"] },
   "whatsapp": "https://whatsapp.com/channel/0029VbBYyx56mYPVlYuIrF1J",
   "instagram": "https://www.instagram.com/southexpressnews",
   "googleClientId": "415140704995-6uddsokh90q7uvqs7uvk65s51fis02hu.apps.googleusercontent.com",

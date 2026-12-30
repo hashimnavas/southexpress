@@ -67,7 +67,7 @@ export function ratesPage(c) {
   if (!tariffed(c)) return '';
   const number = String(c.adsWhatsapp || '').replace(/\D/g, ''), hello = encodeURIComponent('പരസ്യ നിരക്ക് കണ്ടു. സൗത്ത് എക്സ്പ്രസ്സിൽ പരസ്യം നൽകാൻ താൽപര്യമുണ്ട്.');
   const ask = number ? `<a class="go" href="https://wa.me/${number}?text=${hello}" rel="noopener">WhatsApp-ൽ ചോദിക്കാം</a>` : '';
-  const e = c.adsEditor, sign = e ? `<address lang="en"><b>${esc(e.name)}</b>${esc(e.role)}<br><a href="tel:${e.phone.replace(/[^+\d]/g, '')}">${esc(e.phone)}</a><br>${esc(e.address)}</address>` : '';
+  const e = c.adsEditor, sign = e ? `<address lang="en"><b>${esc(e.name)}</b>${esc(e.role)}<br><a href="tel:${e.phone.replace(/[^+\d]/g, '')}">${esc(e.phone)}</a><br>${e.address.map(esc).join('<br>')}</address>` : '';
   const head = (ml, en, cls = '') => `<th scope="col"${cls && ` class="${cls}"`}>${ml} <span lang="en">${en}</span></th>`;
   return `<article class="tariff"><h1>പരസ്യ നിരക്കുകൾ<span lang="en">Advertisement Tariff (Digital Portal)</span></h1>
 <table class="main"><thead><tr>${head('പരസ്യ സ്ഥാനം', 'Position')}${head('പ്രിന്റ് സ്ലോട്ട്', 'Print Equivalent', 'wide')}${head('വലിപ്പം', 'Size', 'wide')}${head('നിരക്ക് / മാസം', 'Rate / Month')}</tr></thead><tbody>${BANNERS.map(([id, ml, en, print, size]) => `<tr><th scope="row">${ml} <span lang="en">${en}</span><span class="narrow">${size}</span></th><td class="wide">${print}</td><td class="wide">${size}</td><td>${rupees(c.tariff[id])}</td></tr>`).join('')}</tbody></table>
