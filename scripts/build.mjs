@@ -13,6 +13,7 @@ import { calendarBox, cricketBox, goldBox, gamesBox, moneyBoard, playPage, appro
 import { myPaperBox, myPaperPage } from './lib/mypaper.mjs';
 import { adsPage, lineAd, sponsorsOn, teaAd } from './lib/ads.mjs';
 import { frontKinds, KINDS, tipOf } from './lib/daily.mjs';
+import { dayName, edition, noon, papersBox, papersOf, papersPage } from './lib/papers.mjs';
 import { asPosts } from './lib/own.mjs';
 import { redirects } from './lib/redirects.mjs';
 
@@ -57,7 +58,7 @@ const code = readdirSync(OUT, { recursive: true }).filter((f) => /\.(css|js)$/.t
 const codeVersion = createHash('sha1').update(code.map((f) => readFileSync(join(OUT, f))).join('')).digest('hex').slice(0, 8);
 if (!preview) for (const f of code) if (f.endsWith('.js')) writeFileSync(join(OUT, f), readFileSync(join(OUT, f), 'utf8').replace(/((?:from |import\()['`]\.{1,2}\/[^'`]+\.js)(?=['`])/g, `$1?v=${codeVersion}`));
 const count = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).length;
-const fixed = count(OUT) + c.sections.length * 40 + c.districts.length * 40 + pages.length + 50;
+const fixed = count(OUT) + c.sections.length * 40 + c.districts.length * 40 + pages.length + 50 + papersOf(posts, now).length;
 posts = preview ? posts.slice(0, 36) : keepWithin(posts, (c.maxFiles || 19000) - fixed, (p) => picture(p)?.src);
 if (existsSync(PHOTOS)) {
   mkdirSync(join(OUT, 'photos'), { recursive: true });
@@ -90,12 +91,12 @@ function layout({ title, description, path, body, active, type = 'website', imag
 <link rel="canonical" href="${url}">${noindex || c.testing ? '<meta name="robots" content="noindex">' : '<meta name="robots" content="max-image-preview:large">'}${prev ? `<link rel="prev" href="${prev}">` : ''}${next ? `<link rel="next" href="${next}">` : ''}
 <meta property="og:type" content="${type}"><meta property="og:site_name" content="${esc(c.name)}"><meta property="og:title" content="${esc(title || c.name)}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:image" content="${c.url}${image || '/share.png'}"><meta property="og:locale" content="ml_IN"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#5b3420"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest"><link rel="alternate" type="application/rss+xml" title="${esc(c.name)}" href="/feed.xml">
-<link rel="preload" href="/fonts/anek-ml.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">${path === '/' ? '<link rel="stylesheet" href="/live.css">' : ''}${['/', '/daily/'].includes(path) ? '<link rel="stylesheet" href="/daily.css">' : ''}${!preview && ['/', '/mypaper/'].includes(path) ? '<link rel="stylesheet" href="/mypaper.css">' : ''}${arena && ['/', '/play/', '/approve/'].includes(path) ? '<link rel="stylesheet" href="/play.css">' : ''}${arena && ['/', '/approve/'].includes(path) ? '<link rel="stylesheet" href="/ask.css">' : ''}${['/', '/play/', '/advertise/'].includes(path) ? '<link rel="stylesheet" href="/ads.css">' : ''}${arena && path === '/write/' ? '<link rel="stylesheet" href="/play.css"><link rel="stylesheet" href="/write.css">' : ''}${arena && path === '/visitors/' ? '<link rel="stylesheet" href="/play.css"><link rel="stylesheet" href="/visitors.css">' : ''}${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}</head>
+<link rel="preload" href="/fonts/anek-ml.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">${path === '/' || path.startsWith('/papers/') ? '<link rel="stylesheet" href="/papers.css">' : ''}${path === '/' ? '<link rel="stylesheet" href="/live.css">' : ''}${['/', '/daily/'].includes(path) ? '<link rel="stylesheet" href="/daily.css">' : ''}${!preview && ['/', '/mypaper/'].includes(path) ? '<link rel="stylesheet" href="/mypaper.css">' : ''}${arena && ['/', '/play/', '/approve/'].includes(path) ? '<link rel="stylesheet" href="/play.css">' : ''}${arena && ['/', '/approve/'].includes(path) ? '<link rel="stylesheet" href="/ask.css">' : ''}${['/', '/play/', '/advertise/'].includes(path) ? '<link rel="stylesheet" href="/ads.css">' : ''}${arena && path === '/write/' ? '<link rel="stylesheet" href="/play.css"><link rel="stylesheet" href="/write.css">' : ''}${arena && path === '/visitors/' ? '<link rel="stylesheet" href="/play.css"><link rel="stylesheet" href="/visitors.css">' : ''}${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}</head>
 <body${path === '/' ? ' class="home"' : ''}><a class="skip" href="#main">ഉള്ളടക്കത്തിലേക്ക്</a>
 ${path === '/' ? '' : `<header class="mast"><div class="wrap top"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p></div>
 <div class="wrap brand"><a class="logo${LOGO ? ' img' : ''}" href="/" aria-label="${esc(c.name)}, ഹോം">${wordmark}</a><form role="search" action="/search/"><label class="hide" for="q">വാർത്ത തിരയുക</label><input id="q" name="q" type="search" placeholder="വാർത്ത തിരയുക" autocomplete="off"><button>തിരയുക</button></form></div></header>`}
 ${path === '/' ? '' : `${worldTick()}
-<nav class="sections" aria-label="വിഭാഗങ്ങൾ"><div class="wrap">${[{ id: '', name: 'ഹോം' }, { id: 'headlines', name: 'തലക്കെട്ടുകൾ' }, { id: 'daily', name: 'അറിഞ്ഞിരിക്കാം' }, ...(arena ? [{ id: 'play', name: 'കളികൾ' }] : []), ...(preview ? [] : [{ id: 'mypaper', name: 'എന്റെ പത്രം' }]), ...c.sections].map((s) => `<a href="${s.id ? `/${s.id}/` : '/'}"${active === s.id ? ' aria-current="page"' : ''}>${s.name}</a>`).join('')}</div></nav>`}
+<nav class="sections" aria-label="വിഭാഗങ്ങൾ"><div class="wrap">${[{ id: '', name: 'ഹോം' }, { id: 'headlines', name: 'തലക്കെട്ടുകൾ' }, { id: 'daily', name: 'അറിഞ്ഞിരിക്കാം' }, { id: 'papers', name: 'പഴയ പത്രങ്ങൾ' }, ...(arena ? [{ id: 'play', name: 'കളികൾ' }] : []), ...(preview ? [] : [{ id: 'mypaper', name: 'എന്റെ പത്രം' }]), ...c.sections].map((s) => `<a href="${s.id ? `/${s.id}/` : '/'}"${active === s.id ? ' aria-current="page"' : ''}>${s.name}</a>`).join('')}</div></nav>`}
 ${path === '/' ? body : `<main id="main"><div class="page${bare ? '' : ' wrap'}">${body}</div></main>`}
 ${breakingTick()}${path === '/' ? '' : `<footer><div class="wrap"><div><p class="fname">${esc(c.name)}</p><p>ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a></p></div><nav aria-label="സൈറ്റ് വിവരങ്ങൾ">${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join('')}</nav></div></footer>`}
 <script type="module" src="/site.js"></script>${script ? `<script type="module" src="${script}"></script>` : ''}${path === '/' ? '<script type="module" src="/paper.js"></script><script type="module" src="/live.js"></script><noscript><link rel="stylesheet" href="/flat.css"></noscript>' : ''}</body></html>`;
@@ -156,8 +157,8 @@ const words = (p) => ((p.brief || !p.body.length ? p.summary : p.body.join(' '))
 const once = () => { const seen = new Set(); return (p) => { const i = picture(p); if (!i || p.image) return i; if (seen.has(i.src)) return null; seen.add(i.src); return i; }; };
 const onPage = once(), onPaper = once();
 // A story printed on the page. Long ones continue on their own page.
-const piece = (p, { h = 3, photo = true, room = 330, cls = '', first = false } = {}) => {
-  const all = words(p), i = photo && onPage(p), more = all.length > room + 60;
+const piece = (p, { h = 3, photo = true, room = 330, cls = '', first = false, pic = onPage } = {}) => {
+  const all = words(p), i = photo && pic(p), more = all.length > room + 60;
   return `<article class="piece ${cls}"><p class="meta">${ours(p)}<a href="${labelPath(p)}">${label(p)}</a> ${time(p.date)}</p><h${h}><a href="${p.path}">${esc(p.title)}</a></h${h}>${i ? `<figure><a href="${p.path}" tabindex="-1" aria-hidden="true">${img(p, !first)}</a>${i.own ? '' : `<figcaption>ഫയൽ ചിത്രം: ${credit(i)}</figcaption>`}</figure>` : ''}<p class="body">${esc(more ? clip(all, room) : all)}${more ? ` <a class="more" href="${p.path}">തുടർന്ന് വായിക്കാം</a>` : ''}</p></article>`;
 };
 const print = (p, n) => ({ t: p.title, s: clip(words(p), n), l: label(p), i: ((x) => light(x) || x)(onPaper(p)?.src) });
@@ -193,17 +194,20 @@ const withBox = (b, items) => {
 // Only tables whose pictures exist for both phones and computers are offered to readers.
 const sceneTables = readdirSync(join(ROOT, 'static/table/tall')).filter((t) => ['tall', 'wide'].every((k) => existsSync(join(ROOT, 'static/table', k, t, 'cam.json')))).join(' ');
 const sceneVersion = createHash('sha1').update(sceneTables.split(' ').flatMap((t) => ['tall', 'wide'].map((k) => readFileSync(join(ROOT, 'static/table', k, t, 'cam.json')))).join('')).digest('hex').slice(0, 8);
+// Old papers: past days, each with its own top story.
+const papers = papersOf(posts, now).map((x) => { const e = edition(x.posts, c.sections, picture); return { ...x, ...e, first: e.lead[0] }; });
 const home = lead.length ? `<section class="desk" aria-label="മേശപ്പുറത്തെ പത്രം"><div class="pin" data-tables="${sceneTables}" data-v="${sceneVersion}" data-alt="മേശപ്പുറത്ത് ആവി പറക്കുന്ന ഗ്ലാസും ഇന്നത്തെ സൗത്ത് എക്സ്പ്രസ്സ് പത്രവും"><noscript><img src="/table/wide/wood/still-chai.jpg" alt=""></noscript><script src="/pick.js"></script><canvas aria-hidden="true"></canvas>
 ${worldTick()}${teaAd(sponsors.tea)}
 <a class="cue" href="#main"><span>പത്രം തുറക്കാൻ താഴേക്ക് നീക്കുക</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
 <main id="main" class="broad"><header class="plate"><p id="dates">${gregorian(now)}<span>കൊല്ലവർഷം ${kollavarsham(now).text}</span><span>ഹിജ്റ ${hijri(now)}</span></p><h1><img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347"></h1>
-<nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${arena ? '<a class="toplay" href="/play/">കളികൾ</a>' : ''}${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}<a href="#helps">അറിഞ്ഞിരിക്കാം</a>${arena ? '<a href="#predict">പ്രവചിക്കൂ</a><a href="#problems">നാട്ടിലെ പ്രശ്നം</a>' : ''}${preview ? '' : '<a href="#mypaper">എന്റെ പത്രം</a>'}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav><p class="ai">${posts.some((p) => p.own) ? '“സ്വന്തം വാർത്ത” എന്നു കാണുന്നവ ഞങ്ങൾ എഴുതിയത്. മറ്റുള്ളവ AI സഹായത്തോടെ ചുരുക്കിയതാണ്; ഉറവിടം അവയിലുണ്ട്.' : 'ഇവിടത്തെ വാർത്തകൾ AI സഹായത്തോടെ ചുരുക്കിയതാണ്; ഉറവിടം ഓരോ വാർത്തയിലുമുണ്ട്.'} <a href="/about/">കൂടുതൽ അറിയാം</a></p></header>
+<nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${arena ? '<a class="toplay" href="/play/">കളികൾ</a>' : ''}${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}<a href="#helps">അറിഞ്ഞിരിക്കാം</a>${arena ? '<a href="#predict">പ്രവചിക്കൂ</a><a href="#problems">നാട്ടിലെ പ്രശ്നം</a>' : ''}${preview ? '' : '<a href="#mypaper">എന്റെ പത്രം</a>'}${papers.length ? '<a href="#papers">പഴയ പത്രങ്ങൾ</a>' : ''}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav><p class="ai">${posts.some((p) => p.own) ? '“സ്വന്തം വാർത്ത” എന്നു കാണുന്നവ ഞങ്ങൾ എഴുതിയത്. മറ്റുള്ളവ AI സഹായത്തോടെ ചുരുക്കിയതാണ്; ഉറവിടം അവയിലുണ്ട്.' : 'ഇവിടത്തെ വാർത്തകൾ AI സഹായത്തോടെ ചുരുക്കിയതാണ്; ഉറവിടം ഓരോ വാർത്തയിലുമുണ്ട്.'} <a href="/about/">കൂടുതൽ അറിയാം</a></p></header>
 <section class="front" aria-label="പ്രധാന വാർത്തകൾ">${lead.map((p, i) => piece(p, { h: 2, cls: i ? 'side' : 'lead', room: i ? 260 : 700, first: !i })).join('')}${gold}</section>
 ${blocks.map((b) => ({ ...b, items: withBox(b, b.list.map((p, i) => piece(p, { cls: i ? '' : 'big', photo: i < 4, room: i ? 280 : 620 }))) })).map(({ s, list, items }) => `<section class="sec" id="${s.id}" aria-labelledby="s-${s.id}"><h2 id="s-${s.id}">${s.name}<a href="/${s.id}/">എല്ലാ വാർത്തകളും</a></h2><div class="cols n${items.length > list.length && list.length < 3 ? 2 : Math.min(items.length, 4)}">${items.join('')}</div></section>`).join('')}
 ${helps}
 ${arena ? guessBox() + reportBox(c.districts) : ''}
 ${arena ? gamesBox() : ''}
 ${preview ? '' : myPaperBox()}
+${papersBox(papers, img)}
 ${headlines.length ? `<section class="sec" id="others" aria-labelledby="el"><h2 id="el">മറ്റു മാധ്യമങ്ങളിൽ<a href="/headlines/">എല്ലാം കാണാം</a></h2><div class="else"><ul>${headlines.slice(0, 24).map(headline).join('')}</ul>${gdelt}</div></section>` : ''}
 <section class="sec mydist" aria-labelledby="md"><h2 id="md">നിങ്ങളുടെ ജില്ല</h2><div class="dl">${c.districts.map((d) => `<a href="/districts/${d.id}/" data-d="${d.id}">${d.name}</a>`).join('')}</div></section>
 <div class="imprint"><p><b>${esc(c.name)}</b> ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a> ${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join(' ')}</p></div></main>
@@ -214,6 +218,17 @@ ${market ? `<script type="application/json" id="market">${JSON.stringify({ ...ma
 save('/', layout({ path: '/', active: '', bare: true, body: home, jsonld: { '@context': 'https://schema.org', '@type': 'NewsMediaOrganization', name: c.nameEn, alternateName: c.name, url: c.url, email: c.email, sameAs: [c.whatsapp, c.instagram] } }));
 
 save('/headlines/', layout({ title: 'മറ്റു മാധ്യമങ്ങളിലെ തലക്കെട്ടുകൾ', path: '/headlines/', active: 'headlines', noindex: true, body: `<h1 class="ptitle">മറ്റു മാധ്യമങ്ങളിൽ</h1>${gdelt}<div class="else page"><ul>${headlines.map(headline).join('') || '<li>ഇപ്പോൾ തലക്കെട്ടുകളില്ല.</li>'}</ul></div>` }));
+
+// Old papers. The stories have their own pages, so search engines are asked to leave out the pages of the days.
+save('/papers/', layout({ title: 'പഴയ പത്രങ്ങൾ', path: '/papers/', active: 'papers', description: 'കഴിഞ്ഞ ദിവസങ്ങളിലെ സൗത്ത് എക്സ്പ്രസ്സ് പത്രങ്ങൾ: ഒരു ദിവസം തിരഞ്ഞെടുത്ത് അന്നത്തെ വാർത്തകൾ വായിക്കാം.', script: '/papers.js', body: papersPage(papers, img) }));
+papers.forEach((x, n) => {
+  const pic = once(), date = noon(x.day), at = `/papers/${x.day}/`, older = papers[n + 1], newer = papers[n - 1];
+  const nav = `<nav class="oldnav" aria-label="മറ്റു ദിവസങ്ങൾ">${older ? `<a href="/papers/${older.day}/" rel="prev">‹ ${dayName(older.day)}</a>` : '<span></span>'}<a href="/papers/">എല്ലാ പഴയ പത്രങ്ങളും</a>${newer ? `<a href="/papers/${newer.day}/" rel="next">${dayName(newer.day)} ›</a>` : '<a href="/">ഇന്നത്തെ പത്രം ›</a>'}</nav>`;
+  save(at, layout({ title: `${dayName(x.day)}: അന്നത്തെ പത്രം`, path: at, active: 'papers', bare: true, noindex: true, image: picture(x.first)?.src, description: `${dayName(x.day)}: ${x.first.title}`, body: `<div class="oldpaper">${nav}<header class="plate"><img src="/logo-ink.png" alt="" width="1434" height="347"><h1>${gregorian(date)}</h1><p><span>കൊല്ലവർഷം ${kollavarsham(date).text}</span><span>${x.posts.length} വാർത്തകൾ</span><span>ഹിജ്റ ${hijri(date)}</span></p><p class="note">അന്ന് ഇവിടെ വന്ന വാർത്തകൾ. പിന്നീട് തിരുത്തിയവ തിരുത്തിയ രൂപത്തിലാണ്.</p></header>
+<section class="front" aria-label="പ്രധാന വാർത്തകൾ">${x.lead.map((p, i) => piece(p, { h: 2, cls: i ? 'side' : 'lead', room: i ? 260 : 700, first: !i, pic })).join('')}</section>
+${x.blocks.map(({ s, list }) => `<section class="sec"><h2>${s.name}</h2><div class="cols n${list.length}">${list.map((p, i) => piece(p, { cls: i ? '' : 'big', room: i ? 280 : 620, pic })).join('')}</div></section>`).join('')}
+${x.rest.length ? `<section class="sec"><h2>അന്നത്തെ മറ്റു വാർത്തകൾ</h2><div class="else"><ul class="oldrest">${x.rest.map((p) => `<li><a href="${p.path}">${esc(p.title)}</a></li>`).join('')}</ul></div></section>` : ''}${nav}</div>` }));
+});
 
 // Section and district lists
 function listing(base, title, list, active, extra = '') {
@@ -267,7 +282,7 @@ save('/search.json', JSON.stringify(posts.slice(0, 3000).map((p) => [p.title, pr
 const xml = (s) => esc(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
 if (!preview) {
   save('/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${xml(c.name)}</title><link>${c.url}/</link><description>${xml(c.description)}</description><language>ml</language>${posts.slice(0, 40).map((p) => `<item><title>${xml(p.title)}</title><link>${c.url}${encodeURI(p.path)}</link><guid>${c.url}${encodeURI(p.path)}</guid><pubDate>${new Date(p.date).toUTCString()}</pubDate><description>${xml(p.summary)}</description></item>`).join('')}</channel></rss>`);
-  const map = [['/', now.toISOString()], ...c.sections.map((s) => [`/${s.id}/`]), ...c.districts.map((d) => [`/districts/${d.id}/`]), ['/daily/', now.toISOString()], ...(arena ? [['/play/']] : []), ['/mypaper/'], ...pages.map((p) => [`/${p.slug}/`]), ...posts.map((p) => [p.path, p.date])];
+  const map = [['/', now.toISOString()], ...c.sections.map((s) => [`/${s.id}/`]), ...c.districts.map((d) => [`/districts/${d.id}/`]), ['/daily/', now.toISOString()], ...(arena ? [['/play/']] : []), ['/mypaper/'], ...(papers.length ? [['/papers/']] : []), ...pages.map((p) => [`/${p.slug}/`]), ...posts.map((p) => [p.path, p.date])];
   save('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${map.map(([p, d]) => `<url><loc>${c.url}${encodeURI(p)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('')}</urlset>`);
   save('/news-sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">${posts.filter((p) => now - Date.parse(p.date) < 1728e5).map((p) => `<url><loc>${c.url}${encodeURI(p.path)}</loc><news:news><news:publication><news:name>${xml(c.nameEn)}</news:name><news:language>ml</news:language></news:publication><news:publication_date>${p.date}</news:publication_date><news:title>${xml(p.title)}</news:title></news:news></url>`).join('')}</urlset>`);
   save('/robots.txt', `User-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: ${c.url}/sitemap.xml\nSitemap: ${c.url}/news-sitemap.xml\n`);

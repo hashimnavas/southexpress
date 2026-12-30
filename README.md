@@ -78,6 +78,11 @@ Six boxes on `/daily/`, three of them on the front page in turn (`scripts/lib/da
 - Readers type only names; headlines and jokes come from `static/mypaper-words.js`, so nobody can print made-up news under our name. "Fun page, not news" stands under the logo, on the photo and in the link line. Keep all of these.
 - `static/mypaper.webp` (front page) and `static/mypaper-share.jpg` (link picture) are samples made with the page itself.
 
+## Old papers
+`/papers/` is the pile of past days (box on the front page: the last seven), `/papers/2026-12-29/` the paper of one day (`scripts/lib/papers.mjs`, `static/papers.css`).
+- Nothing is stored: each build puts every past day (Indian time, five stories or more) together again from `content/`. A corrected story is corrected there too, a removed one disappears, and so do days whose stories left the site for lack of space. Each day costs one file.
+- The day pages repeat stories that have their own pages, so they carry `noindex` and stay out of the sitemap.
+
 ## Guesses and local problems
 - Guesses (`play/predict.mjs`, `static/guess.js`): the winner of India's next match (25 points; closes at the start, or at midnight before the match day when the hour is unknown) and the price of a pavan on the next market day (50, 30 or 15 points within ₹100, ₹300 or ₹700). The questions and answers come from `content/cricket.json` (`next`, `results`) and `content/market.json` (`noon`: the first price after 12:00 in India each day). Points arrive with the first visit after the update that brings the answer. A match without a winner, or a day without a noon price, gives no points.
 - Local problems (`play/report.mjs`, `static/report.js`): signed-in readers send up to three a day; nothing shows before an editor allows it at `/approve/` (`static/approve.js`). The sender's nickname is never shown. Reports leave after 60 days.
