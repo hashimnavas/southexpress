@@ -19,6 +19,7 @@ import { asPosts } from './lib/own.mjs';
 import { festivals } from './lib/festivals.mjs';
 import { onAir, radioIndex, radioKey, radioTool } from './lib/radio.mjs';
 import { redirects } from './lib/redirects.mjs';
+import { topFirst } from './lib/top.mjs';
 
 const preview = process.argv.includes('--preview');
 const c = loadConfig();
@@ -139,10 +140,7 @@ const ranked = posts.slice(0, 80).sort((a, b) => (Date.parse(b.date) + b.importa
 const recent = (p) => now - Date.parse(p.date) < 3 * 864e5;
 const best = (list) => { const l = ranked.filter((p) => recent(p) && list(p)); return l.length ? l : posts.filter(list); };
 const from = (...ids) => (p) => ids.includes(p.section);
-const world = best(from('world'));
-// The top place needs a photo: if the first story has none, the next one that is about as important and has one goes up.
-const top = world.findIndex((p) => picture(p) && p.importance >= world[0].importance - 1);
-if (top > 0) world.unshift(...world.splice(top, 1));
+const world = topFirst(best(from('world')), now, picture);
 const capital = ranked.filter((p) => recent(p) && p.district === 'thiruvananthapuram');
 const taken = capital.length ? capital.slice(0, 1) : [];
 // With no fresh story from the capital, another Kerala district stands in.
