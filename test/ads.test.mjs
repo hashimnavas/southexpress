@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { adsPage, lineAd, sponsorsOn, teaAd } from '../scripts/lib/ads.mjs';
+import { adsPage, lineAd, ratesPage, ratesText, sponsorsOn, teaAd } from '../scripts/lib/ads.mjs';
 import { memoryDb } from '../scripts/lib/memory-db.mjs';
 import { LIMITS, play } from '../play/server.mjs';
 const ok = { name: 'A & B <Shop>', url: 'https://shop.example/', from: '2027-01-01', to: '2027-01-31' };
@@ -18,6 +18,11 @@ test('every sponsor is labelled, and a free place says nothing false', () => {
 });
 test('WhatsApp appears only when a number is given', () => {
   assert.ok(!adsPage({ email: 'a@b.c', adsWhatsapp: '' }).includes('wa.me')); assert.ok(adsPage({ email: 'a@b.c', adsWhatsapp: '+971 50 000 0000' }).includes('wa.me/971500000000?'));
+});
+test('the price list uses the booking prices and is absent without them', () => {
+  const c = { email: 'a@b.c', url: 'https://x.example', adsWhatsapp: '919800000000', adsPay: '9800000000', adPrices: { tea: 1000, cricket: 500, gold: 700 } };
+  for (const sum of ['₹1,000', '₹4,000', '₹500', '₹2,000', '₹700', '₹2,800']) assert.ok(ratesPage(c).includes(`<td>${sum}</td>`), sum);
+  assert.match(ratesText(c), /₹1,000.*₹500.*₹700/); assert.equal(ratesPage({ ...c, adPrices: { ...c.adPrices, gold: 0 } }), '');
 });
 
 const SITE = 'https://southexpressnews.com', later = [];

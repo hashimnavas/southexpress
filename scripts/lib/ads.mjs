@@ -23,6 +23,7 @@ export const lineAd = (s) => (s ? `<p class="ad">${link(s, '', `<small>പരസ
 
 const priced = (c) => /^\d{10}$/.test(c.adsPay || '') && SPOTS.every((id) => Number.isInteger(c.adPrices?.[id]) && c.adPrices[id] > 0);
 const NAMES = { tea: 'ചായഗ്ലാസ്', cricket: 'ക്രിക്കറ്റ് ബൗണ്ടറി', gold: 'സ്വർണവില' };
+const WHERE = { tea: 'ഒന്നാം പേജ് തുറക്കുമ്പോൾ ആദ്യം കാണുന്ന ഗ്ലാസിലും അടുത്തുള്ള കാർഡിലും.', cricket: 'കളിയിലെ ബൗണ്ടറി ബോർഡുകളിലും കളിക്കു താഴെയും.', gold: 'ഒന്നാം പേജിലെ സ്വർണം, വെള്ളി വിലയ്ക്കൊപ്പം.' };
 const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
 // One QR code for each sum that can come up; static/book.js shows the right one.
 const codes = (c) => (/^[\w.-]+@[a-z]+$/i.test(c.adsUpi || '') ? `<div class="scan">${[...new Set(SPOTS.flatMap((id) => [1, 2, 4].map((w) => c.adPrices[id] * w)))].map((n) => `<figure data-code="${n}" hidden>${qrSvg(`upi://pay?pa=${c.adsUpi}&pn=South%20Express%20News&am=${n}.00&cu=INR&tn=Ad`)}<figcaption>സ്കാൻ ചെയ്താൽ ${rupees(n)} തനിയെ വരും</figcaption></figure>`).join('')}</div><p class="or">അല്ലെങ്കിൽ ഈ നമ്പറിലേക്ക് അയക്കാം. UPI ID: <b>${esc(c.adsUpi)}</b></p>` : '');
@@ -44,7 +45,22 @@ export function adsPage(c) {
   const shot = (id, w, h, name, text) => `<figure class="shot-${id}"><div><img src="/ads/${id}.webp" alt="" width="${w}" height="${h}" decoding="async">${id === 'tea' ? '<canvas class="cup" width="1440" height="1080" aria-hidden="true"></canvas>' : ''}<span class="on-${id}"><small>പരസ്യം</small><b data-name></b></span></div><figcaption><b>${name}</b>${text}</figcaption></figure>`;
   return `<article class="adpage"><h1 class="ptitle">പരസ്യങ്ങൾ നൽകാൻ</h1><p class="lead-in">വായനക്കാർ കാണുന്ന മൂന്നിടത്ത് നിങ്ങളുടെ സ്ഥാപനത്തിന്റെ പേര്. ഓരോ സ്ഥലത്തും ഒരു സമയം ഒരു പരസ്യം മാത്രം.</p>
 <form class="try" hidden><label for="shop">സ്ഥാപനത്തിന്റെ പേര് എഴുതി നോക്കൂ</label><input id="shop" maxlength="24" autocomplete="off" placeholder="നിങ്ങളുടെ കട"><small>മാതൃക മാത്രം. എഴുതുന്നത് എവിടേക്കും അയക്കില്ല.</small></form>
-<div class="shots">${shot('tea', 720, 540, 'ചായഗ്ലാസ്', 'ഒന്നാം പേജ് തുറക്കുമ്പോൾ ആദ്യം കാണുന്ന ഗ്ലാസിലും അടുത്തുള്ള കാർഡിലും.')}${shot('cricket', 720, 540, 'ക്രിക്കറ്റ് ബൗണ്ടറി', 'കളിയിലെ ബൗണ്ടറി ബോർഡുകളിലും കളിക്കു താഴെയും.')}${shot('gold', 720, 540, 'സ്വർണവില', 'ഒന്നാം പേജിലെ സ്വർണം, വെള്ളി വിലയ്ക്കൊപ്പം.')}</div>
+<div class="shots">${SPOTS.map((id) => shot(id, 720, 540, NAMES[id], WHERE[id])).join('')}</div>
 ${priced(c) ? bookForm(c, number) : ''}<section aria-labelledby="ac"><h2 id="ac">ബന്ധപ്പെടാൻ</h2><p class="reach-us">${number ? `<a class="go" href="https://wa.me/${number}?text=${hello}" rel="noopener">WhatsApp-ൽ ചോദിക്കാം</a>` : ''}<a class="${number ? 'mail' : 'go'}" href="mailto:${c.email}?subject=${encodeURIComponent('പരസ്യം')}">ഇമെയിൽ: ${c.email}</a></p><p>സ്ഥാപനത്തിന്റെ പേര്, ഇഷ്ടമുള്ള സ്ഥലം, എത്ര നാളത്തേക്ക് എന്നിവ എഴുതുക.${priced(c) ? '' : ' നിരക്ക് മറുപടിയിൽ അറിയിക്കാം.'}</p></section>
 <section aria-labelledby="ar"><h2 id="ar">ഞങ്ങളുടെ ചട്ടം</h2><ul><li>എല്ലാ പരസ്യത്തിലും “പരസ്യം” എന്ന് എഴുതിയിരിക്കും.</li><li>പരസ്യം നൽകുന്നവർക്ക് വാർത്തകളിൽ സ്വാധീനമില്ല.</li><li>ചൂതാട്ടം, മദ്യം, പുകയില, വ്യാജ ചികിത്സ എന്നിവയുടെ പരസ്യം സ്വീകരിക്കില്ല.</li><li>പരസ്യങ്ങൾ വായനക്കാരെ പിന്തുടരില്ല.</li></ul></section></article>`;
+}
+
+// The price list at /rates/, a short link to send to shops that ask. It prints as one A4 sheet. Prices come from config.json, so it always agrees with the booking form.
+const ENGLISH = { tea: 'Tea Glass', cricket: 'Cricket Boundary', gold: 'Gold Price Box' };
+export const ratesText = (c) => `ആഴ്ചയ്ക്ക്: ${SPOTS.map((id) => `${NAMES[id]} ${rupees(c.adPrices[id])}`).join(', ')}. സൗത്ത് എക്സ്പ്രസ്സിൽ പരസ്യം നൽകാം.`;
+export function ratesPage(c) {
+  if (!priced(c)) return '';
+  const number = String(c.adsWhatsapp || '').replace(/\D/g, ''), hello = encodeURIComponent('പരസ്യ നിരക്ക് കണ്ടു. സൗത്ത് എക്സ്പ്രസ്സിൽ പരസ്യം നൽകാൻ താൽപര്യമുണ്ട്.');
+  return `<article class="tariff"><h1>പരസ്യ നിരക്കുകൾ<span lang="en">Advertisement Tariff</span></h1>
+<table><thead><tr><th scope="col">പരസ്യ സ്ഥാനം <span lang="en">Position</span></th>${[1, 2, 4].map((w) => `<th scope="col">${w} ആഴ്ച <span lang="en">${w} week${w > 1 ? 's' : ''}</span></th>`).join('')}</tr></thead><tbody>${SPOTS.map((id) => `<tr><th scope="row">${NAMES[id]} <span lang="en">${ENGLISH[id]}</span></th>${[1, 2, 4].map((w) => `<td>${rupees(c.adPrices[id] * w)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+<p class="intro">സൗത്ത് എക്സ്പ്രസ്സ് വെബ്സൈറ്റിൽ വായനക്കാർ കാണുന്ന മൂന്നിടത്ത് നിങ്ങളുടെ സ്ഥാപനത്തിന്റെ പേര് നൽകാം. പേരിൽ അമർത്തിയാൽ നിങ്ങളുടെ വെബ്സൈറ്റോ Instagram പേജോ WhatsApp-ഓ തുറക്കും. ഓരോ സ്ഥലത്തും ഒരു സമയം ഒരു പരസ്യം മാത്രം.</p>
+<div class="places">${SPOTS.map((id) => `<figure><img src="/ads/${id}-sample.webp" alt="" width="720" height="540" decoding="async"><figcaption><b>${NAMES[id]}</b>${WHERE[id]}</figcaption></figure>`).join('')}</div><p class="sample">ചിത്രങ്ങളിലെ പേര് മാതൃക മാത്രം.</p>
+<p class="act"><a class="go" href="/advertise/">പേര് എഴുതി നോക്കാം, ബുക്ക് ചെയ്യാം</a>${number ? `<a href="https://wa.me/${number}?text=${hello}" rel="noopener">WhatsApp-ൽ ചോദിക്കാം</a>` : ''}</p>
+<p class="reach">${number ? `WhatsApp: +${number.slice(0, -10)} ${number.slice(-10, -5)} ${number.slice(-5)}<br>` : ''}ഇമെയിൽ: ${c.email}<br>ബുക്കിങ്: ${c.url.replace('https://', '')}/advertise</p>
+<p class="terms">എല്ലാ പരസ്യത്തിലും “പരസ്യം” എന്ന് എഴുതിയിരിക്കും. ചൂതാട്ടം, മദ്യം, പുകയില, വ്യാജ ചികിത്സ എന്നിവയുടെ പരസ്യം സ്വീകരിക്കില്ല.</p></article>`;
 }
