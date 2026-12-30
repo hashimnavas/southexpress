@@ -84,12 +84,14 @@ precision highp float;${TABLE}uniform sampler2D frame;uniform float time,rain,sh
 vec3 h3(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h3(i).x,h3(i+vec2(1,0)).x,f.x),mix(h3(i+vec2(0,1)).x,h3(i+1.).x,f.x),f.y);}
 vec2 see(vec2 p){vec4 q=cam*vec4(p,0,1);return lens*q.xy/-q.z*.5+.5;}
-vec3 pic(vec2 f){f=clamp(f,.001,.999);return texture(frame,vec2(f.x,(1.-f.y)*2./3.)).rgb;}
-float paper(vec2 f){f=clamp(f,.001,.999);return texture(frame,vec2(f.x*.5,2./3.+(1.-f.y)/3.)).r;}
+vec3 pic(vec2 f){f=clamp(f,.001,.999);return textureLod(frame,vec2(f.x,(1.-f.y)*2./3.),0.).rgb;}
+float paper(vec2 f){f=clamp(f,.001,.999);return textureLod(frame,vec2(f.x*.5,2./3.+(1.-f.y)/3.),0.).r;}
 // how far a place on the table is from the glass, the plate and the paper
 float dry(vec2 p){vec2 a=cup.xy,b=(cup.xy-eye.xy)*.115/(eye.z-.115),q=p-a;float k=clamp(dot(q,b)/dot(b,b),0.,1.);float d=length(q-b*k)-.040;
 d=min(d,min(length(p-dish.xy)-dish.z,length(p-side.xy)-side.z));vec2 s=abs(p-set.xy)-set.zw;d=min(d,length(max(s,0.))+min(max(s.x,s.y),0.));vec2 e=abs(p-vec2(.17,0.))-vec2(.17,.24);return min(d,length(max(e,0.))+min(max(e.x,e.y),0.)-.006);}
 void main(){vec2 nd=(sc*2.-1.)/fit.xy-fit.zw,p=spot(nd);vec3 c=vec3(0);float a=0.;
+// measured here, because Windows draws a broken mosaic if it is asked for inside the loop
+float fine=.9*length(fwidth(p));
 float free=smoothstep(.0,.012,dry(p))*show;
 if(free>0.){
 // thin water lying on the wood: darker, with a faint shine from the sky
@@ -100,7 +102,7 @@ if(q.z>.30+.62*rain)continue;
 vec2 m=(id+.27+.46*q.xy-float(k)*7.3)*s;float R=s*(.075+.155*q.z*q.z+.05*r.y)*smoothstep(0.,.012,age)*(1.-.55*smoothstep(.35,1.,age));
 if(dry(m)<R+.002)continue;
 vec2 v=p-m;float t=atan(v.y,v.x);float L=length(v)/(R*(1.+.10*sin(t*2.+r.x*6.)+.06*sin(t*3.+r.y*6.)));
-float px=.9*length(fwidth(p))/R;float body=smoothstep(1.+px,1.-px,L);
+float px=fine/R;float body=smoothstep(1.+px,1.-px,L);
 // its shadow on the wood
 float sh=smoothstep(1.45,.75,length(v-R*vec2(.20,.24))/R)*.42*(1.-body);c*=1.-sh*show;a=a+(1.-a)*sh*show;
 if(body>0.){vec2 u=v/R;vec3 t=pic(see(p-u*R*.9*(1.-L*L)));

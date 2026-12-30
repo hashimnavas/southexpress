@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asked, mood, sun } from '../static/mood.js';
+import { FS_RAIN, asked, mood, sun } from '../static/mood.js';
 
 const ist = (day, time) => Date.parse(`${day}T${time}:00+05:30`);
 test('sunrise and sunset in Kochi are right to a few minutes', () => {
@@ -23,4 +23,8 @@ test('the light never jumps', () => {
 });
 test('/?sky= shows a chosen light, and nothing else does', () => {
   assert.equal(asked('night-rain').name, 'night'); assert.ok(asked('night-rain').rain); assert.equal(asked('evening').name, 'evening'); assert.equal(asked('x'), null); assert.equal(asked(null), null);
+});
+test('the rain never measures or reads with gradients inside its loop, which Windows draws as a mosaic', () => {
+  const loop = FS_RAIN.slice(FS_RAIN.indexOf('for(int k'));
+  assert.ok(!/fwidth|dFd[xy]/.test(loop)); assert.ok(!/texture\(/.test(FS_RAIN));
 });
