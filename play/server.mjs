@@ -236,12 +236,6 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const list = await db.prepare('SELECT id, day, district, kind, place, text, votes, status = 3 AS solved FROM reports WHERE status IN (1, 3) AND day >= ? ORDER BY status, votes DESC, at DESC LIMIT 200').bind(addDays(today, -60)).all();
     return reply({ list: list.results }, 200, { 'cache-control': 'public, max-age=30' });
   }
-  // Real visitor numbers for advertisers: only full days, and only once there are seven of them.
-  if (what === 'visitors' && !post) {
-    await setup();
-    const back = (n) => addDays(today, -n), r = await db.prepare('SELECT MIN(day) AS first, SUM(CASE WHEN day >= ? THEN n ELSE 0 END) AS week, SUM(n) AS month FROM visits WHERE day >= ? AND day < ?').bind(back(7), back(30), today).first();
-    return reply(r.first && r.first <= back(7) ? { week: Math.round(r.week / 7), month: r.month } : { since: r.first }, 200, { 'cache-control': 'public, max-age=900' });
-  }
   // Ads: `list` is what the next build prints, `taken` the days that can't be booked. No phone or payment numbers here.
   if (what === 'ads' && !post) {
     await setup();
@@ -257,7 +251,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   await setup();
 
   // One more visitor today. An address may count up to 20 times, because many phones share one.
-  if (what === 'visitors') {
+  if (what === 'visitors' && post) {
     if (today < COUNT_FROM || /bot|crawl|spider|headless|lighthouse/i.test(request.headers.get('user-agent') || 'bot')) return reply({ ok: false });
     const v = await db.prepare('SELECT n FROM visits WHERE day = ?').bind(today).first();
     if (v?.n >= LIMITS.visitors || !await take(`at:${await address()}`, LIMITS.address)) return reply({ ok: false });
@@ -333,6 +327,14 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       db.prepare('SELECT c.id, c.game, c.score, t.score AS theirs, p.nick FROM (SELECT * FROM challenges WHERE player = ? ORDER BY at DESC LIMIT 3) c LEFT JOIN tries t ON t.challenge = c.id LEFT JOIN players p ON p.id = t.player ORDER BY c.at DESC, t.score DESC LIMIT 30').bind(p.id),
     ]);
     return reply({ member: !!p.sub, nick: p.nick, points, place, games: Object.fromEntries(plays.filter((x) => !x.game.startsWith('c:')).map((x) => [x.game, x.points])), district: p.district, challenges: dares.results, guesses: guesses.results, voices: voices.results.map((x) => x.report), reports: reports.results, ...(p.editor ? { waiting: waiting.results[0].n } : {}) });
+  }
+  // Visitor numbers, today's too. Only an editor sees them (/visitors/).
+  if (what === 'visitors' && !post) {
+    if (!(await who())?.editor) return reply({ error: 'unknown' }, 404);
+    const [all, last] = await db.batch([db.prepare('SELECT MIN(day) AS first, COALESCE(SUM(n), 0) AS n FROM visits'), db.prepare('SELECT day, n FROM visits WHERE day > ?').bind(addDays(today, -30))]);
+    const has = Object.fromEntries(last.results.map((x) => [x.day, x.n])), days = [];
+    for (let d = 0; d < 30 && addDays(today, -d) >= (all.results[0].first || today); d++) days.push([addDays(today, -d), has[addDays(today, -d)] || 0]);
+    return reply({ since: all.results[0].first, total: all.results[0].n, days });
   }
   // The editor's desk. To everybody else it does not exist.
   if (what === 'desk') {

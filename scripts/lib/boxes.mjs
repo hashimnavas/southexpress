@@ -89,6 +89,9 @@ export const reportBox = (districts) => `<section class="sec report" id="problem
 <div><label class="where"><span>ജില്ല</span><select><option value="">എല്ലാ ജില്ലകളും</option>${districts.map((d) => `<option value="${d.id}">${d.name}</option>`).join('')}</select></label><ol class="wall"></ol></div></div></section>`;
 export const approvePage = (districts) => `<h1 class="ptitle">പരിശോധിക്കാൻ</h1><div class="approve" data-districts="${esc(JSON.stringify(Object.fromEntries(districts.map((d) => [d.id, d.name]))))}"><p>തുറക്കുന്നു…</p></div>`;
 
+// Visitor numbers for the editor, filled in by static/visitors.js.
+export const visitorsPage = () => '<h1 class="ptitle">സന്ദർശകർ</h1><div class="visitors"><p>തുറക്കുന്നു…</p></div>';
+
 // Leaderboards, filled in by static/player.js.
 export const boardBox = () => `<div class="ranks" hidden><div class="tabs" role="group" aria-label="ലീഡർബോർഡ്"><button type="button" aria-pressed="true">ഇന്ന്</button><button type="button" aria-pressed="false">ഈ ആഴ്ച</button><button type="button" aria-pressed="false">ആകെ</button></div><div class="lists">${[['day', 'ഇന്ന്'], ['week', 'ഈ ആഴ്ച'], ['all', 'ആകെ']].map(([k, n], i) => `<div data-rank="${k}"${i ? '' : ' class="on"'}><h3>${n}</h3><ol></ol></div>`).join('')}</div></div>`;
 export const gamesBox = () => `<section class="sec arena" id="games" aria-labelledby="gm"><h2 id="gm">കളിക്കളം<a href="/play/">കളിക്കാം</a></h2><div class="promos"><a href="/play/#cricket"><img src="/arcade/cricket.webp" alt="" width="480" height="300" loading="lazy"><b>ക്രിക്കറ്റ്</b><small>5 ഓവർ, ഒറ്റ വിക്കറ്റ്. സെഞ്ച്വറി അടിക്കുമോ?</small></a><a href="/play/#auto"><img src="/arcade/auto.webp" alt="" width="480" height="300" loading="lazy"><b>ഓട്ടോ ഓട്ടം</b><small>കുഴിയും പശുവും ബസും കടന്ന് എത്ര ദൂരം?</small></a></div>${boardBox()}</section>`;

@@ -1,4 +1,4 @@
-// The "Advertise with us" page: tries a shop's name on the three places, and shows the visitor numbers.
+// The "Advertise with us" page: tries a shop's name on the three places.
 import './book.js';
 import { HIGH, WIDE, label, onBand } from './band.js';
 const names = document.querySelectorAll('[data-name]'), form = document.querySelector('.try'), box = form.querySelector('input');
@@ -15,10 +15,3 @@ const show = () => { const name = box.value.trim() || box.placeholder; for (cons
 // A long name gets smaller letters, so that it stays inside its picture.
 const fit = (e) => { e.style.fontSize = ''; const sign = e.parentElement, frame = sign.parentElement.clientWidth, over = Math.max(sign.offsetLeft + sign.offsetWidth, e.offsetLeft + e.offsetWidth) - frame * 0.94, w = e.offsetWidth; if (!sign.matches('.on-cricket') && over > 0) e.style.fontSize = `${parseFloat(getComputedStyle(e).fontSize) * (w - over) / w / frame * 100}cqw`; };
 document.fonts.ready.then(show); form.hidden = false; form.addEventListener('submit', (e) => { e.preventDefault(); box.blur(); }); box.addEventListener('input', show); show();
-try {
-  const r = await (await fetch('/api/play/visitors')).json();
-  if (Number.isInteger(r.week)) {
-    for (const k of ['week', 'month']) document.querySelector(`[data-n=${k}]`).textContent = r[k].toLocaleString('en-IN');
-    document.querySelector('.reach dl').hidden = false; document.querySelector('.soon').hidden = true;
-  }
-} catch { /* the numbers stay away */ }

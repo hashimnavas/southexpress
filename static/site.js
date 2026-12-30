@@ -32,7 +32,7 @@ if (root === '/' && today >= '2026-12-30' && !navigator.webdriver) setTimeout(()
     if (document.hidden) return;
     document.removeEventListener('visibilitychange', count);
     // A browser that keeps nothing would be counted on every page, so it is left out.
-    try { if (counted.get() === today) return; counted.set(); if (counted.get() !== today) return; } catch { return; }
+    try { if (counted.get() === today || localStorage.getItem('editor')) return; counted.set(); if (counted.get() !== today) return; } catch { return; }
     fetch('/api/play/visitors', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
   };
   document.addEventListener('visibilitychange', count); count();

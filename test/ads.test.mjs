@@ -22,7 +22,6 @@ test('WhatsApp appears only when a number is given', () => {
 
 const SITE = 'https://southexpressnews.com', later = [];
 const visit = async (DB, day, ip = '1.1.1.1', agent = 'Mozilla/5.0') => { const r = await (await play(new Request(`${SITE}/api/play/visitors`, { method: 'POST', headers: { origin: SITE, 'content-type': 'application/json', 'user-agent': agent, 'cf-connecting-ip': ip }, body: '{}' }), { DB }, { now: Date.parse(`${day}T10:00:00Z`), later: (p) => later.push(p) })).json(); await Promise.all(later.splice(0)); return r.ok; };
-const numbers = async (DB, day) => (await play(new Request(`${SITE}/api/play/visitors`), { DB }, { now: Date.parse(`${day}T10:00:00Z`) })).json();
 test('visitors: robots, repeats and early days are not counted', async () => {
   const DB = memoryDb();
   assert.equal(await visit(DB, '2026-12-29'), false); assert.equal(await visit(DB, '2026-12-30', '1.1.1.1', 'Googlebot/2.1'), false);
@@ -33,10 +32,16 @@ test('visitors: robots, repeats and early days are not counted', async () => {
   assert.equal((await DB.prepare("SELECT COUNT(*) AS n FROM salts WHERE day = '2026-12-30'").first()).n, 0);
   assert.equal((await DB.prepare("SELECT COUNT(*) AS n FROM limits WHERE day = '2026-12-30'").first()).n, 0);
 });
-test('visitor numbers appear after seven full days, without today', async () => {
-  const DB = memoryDb();
-  assert.deepEqual(await numbers(DB, '2026-12-30'), { since: null });
-  for (let d = 0; d < 8; d++) for (let i = 0; i <= d; i++) await visit(DB, new Date(Date.parse('2026-12-30') + d * 864e5).toISOString().slice(0, 10), `9.9.9.${i}`);
-  assert.deepEqual(await numbers(DB, '2027-01-05'), { since: '2026-12-30' });
-  assert.deepEqual(await numbers(DB, '2027-01-06'), { week: 4, month: 28 });
+test('visitor numbers are for editors only, with today and empty days', async () => {
+  const DB = memoryDb(), now = Date.parse('2027-01-02T10:00:00Z');
+  for (const [day, ip] of [['2026-12-30', '1'], ['2026-12-30', '2'], ['2027-01-01', '1'], ['2027-01-02', '1']]) await visit(DB, day, ip);
+  const ask = (cookie) => play(new Request(`${SITE}/api/play/visitors`, { headers: cookie ? { cookie } : {} }), { DB }, { now });
+  assert.equal((await ask()).status, 404);
+  const key = 'a'.repeat(48), id = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key))).toString('hex');
+  await DB.prepare("INSERT INTO players (id, sub, nick, joined) VALUES ('p', 's', 'Boss', '2026-12-30')").run(); await DB.prepare('INSERT INTO sessions (id, player, until) VALUES (?, ?, ?)').bind(id, 'p', now + 1e6).run();
+  assert.equal((await ask(`__Host-play=${key}`)).status, 404);
+  await DB.prepare("INSERT INTO editors (player) VALUES ('p')").run();
+  const r = await ask(`__Host-play=${key}`); assert.match(r.headers.get('cache-control'), /no-store/);
+  assert.deepEqual(await r.json(), { since: '2026-12-30', total: 4, days: [['2027-01-02', 1], ['2027-01-01', 1], ['2026-12-31', 0], ['2026-12-30', 2]] });
+  assert.ok(!adsPage({ email: 'a@b.c' }).includes('class="reach"'));
 });

@@ -41,7 +41,8 @@ function show() {
     if ((await api('delete', {})).ok) location.replace('/play/'); else wipe.textContent = sorry();
   });
   const desk = make('a', 'go', `പരിശോധിക്കാനുള്ളവ (${me.waiting})`); desk.href = '/approve/';
-  if (me.waiting !== undefined) you.append(desk);
+  const seen = make('a', 'go', 'സന്ദർശകരുടെ എണ്ണം'); seen.href = '/visitors/';
+  if (me.waiting !== undefined) you.append(desk, seen);
   if (me.challenges?.length) you.append(mine());
   account.replaceChildren(...(me.nick ? [rename] : []), out, wipe);
 }

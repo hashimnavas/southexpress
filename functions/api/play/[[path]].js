@@ -6,7 +6,7 @@ import sponsors from '../../../content/sponsors.json';
 import { play } from '../../../play/server.mjs';
 export async function onRequest({ request, env, waitUntil }) {
   // The lists are the same for everybody, so one answer serves many readers.
-  const { pathname, hostname } = new URL(request.url), board = request.method === 'GET' && /^\/api\/play\/(board|districts|guess|reports|visitors)$/.test(pathname);
+  const { pathname, hostname } = new URL(request.url), board = request.method === 'GET' && /^\/api\/play\/(board|districts|guess|reports)$/.test(pathname);
   const key = board && new Request(new URL(pathname, request.url));
   // Cloudflare's speed limit guards our own address only, so the games don't open at the pages.dev one.
   if (hostname.endsWith('.pages.dev')) return Response.json({ error: 'rest' }, { status: 404 });
