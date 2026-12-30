@@ -85,7 +85,7 @@ async function print(width) {
   const front = press(width, (g) => {
     if (logo) g.drawImage(logo, 130, 26, 740, 740 * logo.height / logo.width);
     rule(g, 40, 214, 920, 4); rule(g, 40, 252, 920, 1.4);
-    g.font = '600 18px Anek'; g.fillText(news.day, 40, 239); g.textAlign = 'right'; g.fillText(news.era, 960, 239); g.textAlign = 'left';
+    g.font = '600 18px Anek'; g.fillText(news.day, 40, 239); g.textAlign = 'right'; g.fillText(news.era, 960, 239); if (news.facts) { g.textAlign = 'center'; g.font = '600 16px Anek'; g.fillText(news.facts, 500, 239); } g.textAlign = 'left';
     const [a, b, c, d, e] = news.one;
     let z = 78; do { z -= 2; g.font = head(z); } while (z > 44 && lines(g, a.t, 920).length > 2);
     let y = text(g, a.t, 40, 262, 920, head(z), z * 1.27, { max: 2, center: true }) + 14;
