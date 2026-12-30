@@ -8,7 +8,7 @@ const code = readFileSync(new URL('../static/pick.js', import.meta.url), 'utf8')
 const feasts = festivals().map((f) => `${f.table}/${f.from}/${f.to}`).join(' ');
 // Runs pick.js at a given moment and tells which table it chose.
 function chosen(at, search = '', tables = 'bench pori vada onam vishu eid christmas') {
-  const pin = { dataset: { tables, feasts, v: '1', alt: '' }, style: {}, prepend() {} }, desk = { dataset: {}, querySelector: () => pin };
+  const pin = { dataset: { tables, feasts, v: '1', alt: '' }, style: {}, classList: { add() {} }, prepend() {} }, desk = { dataset: {}, querySelector: () => pin };
   class Clock extends Date { constructor(...a) { super(...(a.length ? a : [Date.parse(at)])); } static now() { return Date.parse(at); } }
   vm.runInNewContext(code, { document: { querySelector: () => desk, documentElement: { dataset: {} }, body: { style: {} } }, localStorage: { getItem: () => '', setItem() {} }, location: { search }, innerWidth: 1440, innerHeight: 810, Image: class {}, Date: Clock, URLSearchParams });
   return desk.dataset.dir.split('/').at(-2);

@@ -10,6 +10,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement.dataset.root || '/';
 const W = 0.34, H = 0.48, H0 = 0.0045, NS = 48, NT = 24;
 const DISH = [[0.05, 0.345, 0.094, 0], [-0.415, 0.232, 0.094, 0]]; // where the snack plate stands on phones and computers
+// The same for the festival tables: the big thing on each, and what lies in the other corner on computers. No rain falls on them.
+const FEAST = { onam: [[0.008, 0.368, 0.13, 0], [-0.378, 0.162, 0.14, 0], [0.465, 0.23, 0.065]], vishu: [[0.004, 0.374, 0.125, 0], [-0.40, 0.21, 0.125, 0], [0.47, 0.19, 0.105]], eid: [[0.02, 0.36, 0.125, 0], [-0.36, 0.15, 0.10, 0], [0.45, 0.232, 0.065]], christmas: [[0.002, 0.372, 0.13, 0], [-0.39, 0.205, 0.13, 0], [0.48, 0.23, 0.10]] };
 // The old radio: its picture's place in the first picture of the scene (x0, y0, x1, y1), the radio itself in it, the ground it hides from the rain (middle and half size, metres), and when it fades.
 const SET = [{ kind: 'tall', box: [0.46, 0.10, 0.86, 0.30], body: [0.52, 0.113, 0.784, 0.226], ground: [0.245, 0.355, 0.105, 0.09], gone: 0.40 }, { kind: 'wide', box: [0.21, 0.05, 0.49, 0.39], body: [0.235, 0.12, 0.423, 0.365], ground: [-0.126, 0.166, 0.112, 0.105], gone: 0.19 }];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -138,7 +140,7 @@ o=vec4(vec3(1.,.97,.92)*d,1.-(1.-sh)*(1.-d));}`;
 const FS_SOFT = `#version 300 es
 precision mediump float;in vec2 sc;uniform sampler2D air;out vec4 o;void main(){o=texture(air,sc);}`;
 
-function engine(canvas, cams, pages, tall, dish) {
+function engine(canvas, cams, pages, tall, dish, side) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'low-power' });
   if (!gl) return null;
   const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.bindAttribLocation(p, 0, v === VS_FULL ? 'p' : 'v'); gl.bindAttribLocation(p, 1, 't'); gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
@@ -192,7 +194,7 @@ function engine(canvas, cams, pages, tall, dish) {
       const mood = air.mood, onTable = (g) => { gl.useProgram(g.p); gl.uniform4fv(g.u.fit, fit); gl.uniform2fv(g.u.lens, lens); gl.uniformMatrix4fv(g.u.cam, false, M); gl.uniform3f(g.u.eye, k.m[3], k.m[7], k.m[11]); gl.uniform1f(g.u.time, time); gl.bindVertexArray(quad); };
       if (mood.rain) {
         R ??= prog(VS_FULL, FS_RAIN); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); onTable(R);
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, frame); gl.uniform1i(R.u.frame, 0); gl.uniform1f(R.u.rain, mood.rain); gl.uniform1f(R.u.show, air.drops); gl.uniform1f(R.u.ratio, canvas.width / canvas.height); gl.uniform3f(R.u.cup, cams[0].t[0], cams[0].t[1], 0); gl.uniform4f(R.u.dish, ...dish); gl.uniform4fv(R.u.set, set && air.radio > 0 ? set.at.ground : [9, 9, 0, 0]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, frame); gl.uniform1i(R.u.frame, 0); gl.uniform1f(R.u.rain, mood.rain); gl.uniform1f(R.u.show, air.drops); gl.uniform1f(R.u.ratio, canvas.width / canvas.height); gl.uniform3f(R.u.cup, cams[0].t[0], cams[0].t[1], 0); gl.uniform4f(R.u.dish, ...dish); gl.uniform3f(R.u.side, ...side); gl.uniform4fv(R.u.set, set && air.radio > 0 ? set.at.ground : [9, 9, 0, 0]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       // steam and leaf shadows are alive even when nobody scrolls
       const [x, y, z] = k.t, e = (a, b, c) => { const q = [0, 1, 2].map((r) => M[r] * a + M[4 + r] * b + M[8 + r] * c + M[12 + r]); return [lens[0] * q[0] / -q[2] * 0.5 + 0.5, lens[1] * q[1] / -q[2] * 0.5 + 0.5, -q[2]]; };
@@ -266,7 +268,8 @@ async function begin() {
   let drawn = 0, seen = -1, pace = 16, weak = false; const chosen = /[?&]sky=/.test(location.search), wet = () => (weak ? 0 : 1 - ss((pos - 0.05) / 0.06));
   const light = follow(root, stage.querySelector('.now'));
   const [{ cams, cups }, pages] = await Promise.all([fetch(`${dir}cam.json${v}`).then((r) => r.json()), print(tall ? 1100 : Math.min(devicePixelRatio, 2) > 1.2 ? 1500 : 1100)]);
-  const N = cams.length, e = engine(canvas, cams, pages, tall, tall ? DISH[0] : DISH[1]); if (!e) return false;
+  const feast = FEAST[dir.split('/').at(-2)];
+  const N = cams.length, e = engine(canvas, cams, pages, tall, (feast || DISH)[tall ? 0 : 1], (!tall && feast?.[2]) || [9, 9, 0]); if (!e) return false;
   const files = new Array(N), miss = [], ready = new Map(); let want = 0, at = -1, pos = 0, last = 0, run = true;
   // Ten pictures come in each file.
   const packs = [], pack = (g) => packs[g] ??= fetch(`${dir}p${g}.webp${v}`).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); });
