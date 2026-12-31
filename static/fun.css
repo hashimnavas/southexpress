@@ -1,0 +1,20 @@
+/* the daily cartoon and the serial story */
+.fun [hidden],.toons [hidden],.story [hidden],.tale [hidden]{display:none}
+.funs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px 56px;align-items:start}
+.funs .tale{position:relative}.funs .tale::before{content:"";position:absolute;left:-28px;top:0;bottom:0;border-left:1px solid var(--hair)}
+.fun-tag{display:inline-block;background:var(--red);color:#fff;font-size:16px;font-weight:750;padding:2px 12px;margin-bottom:10px}
+.fun h3{font-size:30px;margin:0 0 12px}
+.toon img,.toonpage>img{width:100%;box-shadow:0 2px 10px #0003}.toonpage>img{max-width:720px;margin:14px auto}
+.tale .fun-name{font-size:clamp(38px,4.6vw,64px);font-weight:800;line-height:1.2;border-bottom:3px solid var(--ink);padding-bottom:8px;margin-bottom:12px}
+.partno{font-size:18px;font-weight:750;color:var(--red)}.partno span{color:var(--soft);font-weight:500}
+.tale .body{font:400 19px/1.8 SerifMl,"Noto Serif Malayalam",serif;overflow-wrap:break-word}
+.fun-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:18px 0 0;font-size:17px;font-weight:700}
+.fun-read{display:inline-flex;align-items:center;min-height:48px;padding:6px 22px;background:var(--red);color:#fff;font-size:18px;font-weight:750}.fun-read:hover{background:#860818}
+.fun .send-wa{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border:1.5px solid #0b6e3f;color:#0b5a34;font-size:16px;font-weight:700}.toon .send-wa{margin-top:12px}
+.fun-then{margin-top:16px;font-size:18px;font-weight:700;color:var(--red)}
+.toons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:34px 28px;margin-top:20px}.toons b{display:block;font-size:22px;line-height:1.35;margin-top:10px}.toons span{font-size:15px;color:var(--soft)}
+.tale.all{max-width:820px;margin-top:24px}.tale.all h2{font-size:clamp(34px,5vw,56px);font-weight:800}.tale.all ol{margin:26px 0 0;padding-left:44px;font-size:20px;font-weight:650}.tale.all li{border-bottom:1px solid var(--hair);padding:2px 0 2px 6px}.tale.all li::marker{color:var(--red);font-weight:800}.tale.all li a{display:flex;align-items:center;min-height:48px}
+.recap{border-left:4px solid var(--red);padding:4px 0 4px 16px;margin:14px 0 20px;font-size:18px;color:var(--soft)}.recap b{color:var(--red)}
+.fun-turns{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin-top:20px;font-size:18px;font-weight:700}.fun-turns a{display:inline-flex;align-items:center;min-height:44px;color:var(--red)}.fun-turns .on{margin-left:auto}
+@media(max-width:860px){.funs{grid-template-columns:minmax(0,1fr)}.funs .tale::before{display:none}}
+.story.part{max-width:760px;margin-inline:auto}.part .text{font:400 20px/1.85 SerifMl,"Noto Serif Malayalam",serif}
