@@ -15,7 +15,7 @@ import { calendarBox, cricketBox, goldBox, gamesBox, moneyBoard, playPage, appro
 import { myPaperBox, myPaperPage } from './lib/mypaper.mjs';
 import { banner, bannersOn } from './lib/banners.mjs';
 import { sellPage } from './lib/sell.mjs';
-import { adsPage, lineAd, ratesPage, ratesText, readTariff, sponsorsOn, teaAd } from './lib/ads.mjs';
+import { adsPage, RATES_PDF, lineAd, ratesPage, ratesText, readTariff, sponsorsOn, teaAd } from './lib/ads.mjs';
 import { frontKinds, KINDS, tipOf } from './lib/daily.mjs';
 import { dayName, edition, noon, papersBox, papersOf, papersPage } from './lib/papers.mjs';
 import { asPosts } from './lib/own.mjs';
@@ -312,7 +312,7 @@ if (!preview) {
   save('/robots.txt', `User-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: ${c.url}/sitemap.xml\nSitemap: ${c.url}/news-sitemap.xml\n`);
   const old = { kerala: 'kerala', 'ആരോഗ്യം': 'health', 'ജില്ലാ-വാർത്തകൾ': 'districts', 'തൊഴിൽ-വാർത്തകൾ': 'jobs', 'പൊതു-വാർത്തകൾ': 'kerala', 'മന്ത്രിസഭാ-തീരുമാനങ്ങൾ': 'kerala', 'വിദ്യഭ്യാസം': 'education', 'സർക്കാർ-ഉത്തരവുകൾ': 'kerala', 'സാംസ്കാരികം': 'culture' };
   save('/_redirects', redirects({ categories: old, pages: pages.filter((p) => p.old).map((p) => [p.old, p.slug]), posts: readJson(join(content, 'old-links.json'), []) }));
-  save('/_headers', `/*\n  X-Content-Type-Options: nosniff\n${c.testing ? '  X-Robots-Tag: noindex\n' : ''}  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; media-src 'self'; form-action 'self'; frame-ancestors 'none'\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/table/*\n  Cache-Control: public, max-age=604800\n/live/*\n  Cache-Control: public, max-age=86400\n/flags/*\n  Cache-Control: public, max-age=604800\n`);
+  save('/_headers', `/*\n  X-Content-Type-Options: nosniff\n${c.testing ? '  X-Robots-Tag: noindex\n' : ''}  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; media-src 'self'; form-action 'self'; frame-ancestors 'none'\n${RATES_PDF}\n  X-Robots-Tag: noindex\n  Cache-Control: no-cache\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/table/*\n  Cache-Control: public, max-age=604800\n/live/*\n  Cache-Control: public, max-age=86400\n/flags/*\n  Cache-Control: public, max-age=604800\n`);
 }
 if (preview) {
   const used = new Set(posts.map((p) => picture(p)?.src));

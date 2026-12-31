@@ -65,6 +65,10 @@ ${priced(c) ? bookForm(c, number) : ''}${bannerPlaces(number)}<section aria-labe
 // The tariff at /rates/, a short link to send to advertisers: first the main banners by the month, then the three small places by the week. It prints on three A4 sheets.
 // The main rates are private: they come from the repository secret AD_TARIFF, never from a file here. The contact person is "adsEditor" in config.json; the small rates are adPrices, so they always agree with the booking form.
 const ENGLISH = { tea: 'Tea Glass', cricket: 'Cricket Boundary', gold: 'Gold Price Box' };
+// scripts/ratespdf.mjs prints the page and puts the button here. Without a PDF there is no button.
+const PDF_SPOT = '<!--pdf-->';
+export const RATES_PDF = '/rates/South-Express-Ad-Rates.pdf';
+export const withPdf = (html) => html.replace(PDF_SPOT, `<a href="${RATES_PDF}" download>PDF ഡൗൺലോഡ് ചെയ്യാം</a>`);
 // AD_TARIFF is seven whole numbers with commas between them, in the order of BANNERS.
 export function readTariff(text) {
   const n = String(text || '').split(',').map((x) => Number(x.trim())), ids = Object.keys(BANNERS);
@@ -80,7 +84,7 @@ export function ratesPage(c) {
   return `<article class="tariff"><h1>പരസ്യ നിരക്കുകൾ<span lang="en">Advertisement Tariff (Digital Portal)</span></h1>
 ${bannerTable(['നിരക്ക് / മാസം', 'Rate / Month'], (id) => rupees(c.tariff[id]))}
 <p class="terms">ഓരോ സ്ഥലത്തും ഒരു സമയം ഒരു പരസ്യം മാത്രം. പരസ്യത്തിൽ അമർത്തിയാൽ നിങ്ങളുടെ വെബ്സൈറ്റോ WhatsApp-ഓ തുറക്കും. ചിത്രം JPG അല്ലെങ്കിൽ PNG ആയി അയക്കുക. ഫോണിലും കമ്പ്യൂട്ടറിലും അതേ ചിത്രം തനിയെ പാകത്തിലാകും.</p>
-<p class="act">${ask}<a href="mailto:${c.email}?subject=${encodeURIComponent('പരസ്യം')}">ഇമെയിൽ അയക്കാം</a></p>
+<p class="act">${ask}<a href="mailto:${c.email}?subject=${encodeURIComponent('പരസ്യം')}">ഇമെയിൽ അയക്കാം</a>${PDF_SPOT}</p>
 <p class="reach">${number ? `WhatsApp: +${number.slice(0, -10)} ${number.slice(-10, -5)} ${number.slice(-5)}<br>` : ''}ഇമെയിൽ: ${c.email}</p>${sign}
 <p class="terms">എല്ലാ പരസ്യത്തിലും “പരസ്യം” എന്ന് എഴുതിയിരിക്കും. ചൂതാട്ടം, മദ്യം, പുകയില, വ്യാജ ചികിത്സ എന്നിവയുടെ പരസ്യം സ്വീകരിക്കില്ല.</p>
 <section class="map" aria-labelledby="mp"><h2 id="mp">ബാനറുകൾ കാണുന്ന സ്ഥലങ്ങൾ<span lang="en">Where the Banners Show</span></h2>${MAPS}</section>

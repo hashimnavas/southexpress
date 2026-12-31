@@ -90,6 +90,11 @@ jobs:
       - run: npm run build
         env:
           AD_TARIFF: ${{ secrets.AD_TARIFF }}
+      # Only into dist: the main rates must never be saved in this public repository.
+      - name: Print the rate sheet as a PDF
+        continue-on-error: true
+        timeout-minutes: 2
+        run: npm run ratespdf
       - name: Record the radio news
         continue-on-error: true
         timeout-minutes: 8

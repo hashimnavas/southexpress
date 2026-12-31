@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { adsPage, lineAd, ratesPage, ratesText, readTariff, sponsorsOn, teaAd } from '../scripts/lib/ads.mjs';
+import { adsPage, lineAd, ratesPage, ratesText, RATES_PDF, readTariff, sponsorsOn, withPdf, teaAd } from '../scripts/lib/ads.mjs';
 import { BANNERS, banner, bannersOn } from '../scripts/lib/banners.mjs';
 import { memoryDb } from '../scripts/lib/memory-db.mjs';
 import { LIMITS, play } from '../play/server.mjs';
@@ -23,6 +23,7 @@ test('WhatsApp appears only when a number is given', () => {
 test('the price list uses the booking prices and is absent without them', () => {
   const c = { email: 'a@b.c', url: 'https://x.example', adsWhatsapp: '919800000000', adsPay: '9800000000', adPrices: { tea: 1000, cricket: 500, gold: 700 }, tariff: readTariff('910000, 820000,730000,640000,55000,46000,37000') };
   for (const sum of ['₹1,000', '₹4,000', '₹500', '₹2,000', '₹700', '₹2,800', '₹9,10,000', '₹46,000']) assert.ok(ratesPage(c).includes(`<td>${sum}</td>`), sum);
+  assert.ok(!ratesPage(c).includes(RATES_PDF)); assert.ok(withPdf(ratesPage(c)).includes(`href="${RATES_PDF}" download`)); assert.ok(!adsPage(c).includes(RATES_PDF));
   const open = adsPage(c); assert.match(open, /Footer Banner/); for (const sum of ['₹9,10,000', '₹8,20,000', '₹7,30,000', '₹6,40,000', '₹55,000', '₹46,000', '₹37,000', '/rates']) assert.ok(!open.includes(sum), `${sum} is public`);
   assert.match(ratesText(c), /₹37,000.*₹500/); for (const bad of [undefined, '', '1,2,3', '1,2,3,4,5,6,x', '1,2,3,4,5,6,0']) assert.equal(readTariff(bad), null); assert.equal(ratesPage({ ...c, adPrices: { ...c.adPrices, gold: 0 } }), '');
 });
