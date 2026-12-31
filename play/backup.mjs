@@ -11,6 +11,8 @@ export const TABLES = {
   editors: ['player'],
   visits: ['day', 'n'],
   bookings: ['id', 'day', 'spot', 'name', 'url', 'phone', 'utr', 'amount', 'start', 'stop', 'status', 'at'],
+  // Without the pictures.
+  notices: ['id', 'day', 'page', 'kind', 'info', 'phone', 'sender', 'utr', 'amount', 'weeks', 'start', 'stop', 'status', 'votes', 'at', 'w', 'h'],
   // Without the pictures: those that have run are in the repository.
   posters: ['id', 'spot', 'name', 'url', 'start', 'stop', 'v'],
 };

@@ -3,6 +3,8 @@ import { BANNERS } from './banners.mjs';
 import { qrSvg } from './qr.mjs';
 import { esc, safeUrl } from './text.mjs';
 export const SPOTS = ['tea', 'cricket', 'gold'];
+// The family notices and classifieds open once a payment number and all their prices are set.
+export const noticesOn = (c) => /^\d{10}$/.test(c.adsPay || '') && ['birthday', 'wedding', 'obituary', 'memory', 'small'].every((k) => Number.isInteger(c.noticePrices?.[k]) && c.noticePrices[k] > 0);
 const DAY = /^\d{4}-\d\d-\d\d$/;
 
 // The sponsors whose time it is today: from sponsors.json, else from the bookings (content/booked.json). A faulty entry is left out and named in the log; it never stops the news.
@@ -27,7 +29,10 @@ const NAMES = { tea: 'ചായഗ്ലാസ്', cricket: 'ക്രിക്
 const WHERE = { tea: 'ഒന്നാം പേജ് തുറക്കുമ്പോൾ ആദ്യം കാണുന്ന ഗ്ലാസിലും അടുത്തുള്ള കാർഡിലും.', cricket: 'കളിയിലെ ബൗണ്ടറി ബോർഡുകളിലും കളിക്കു താഴെയും.', gold: 'ഒന്നാം പേജിലെ സ്വർണം, വെള്ളി വിലയ്ക്കൊപ്പം.' };
 const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
 // One QR code for each sum that can come up; static/book.js shows the right one.
-const codes = (c) => (/^[\w.-]+@[a-z]+$/i.test(c.adsUpi || '') ? `<div class="scan">${[...new Set(SPOTS.flatMap((id) => [1, 2, 4].map((w) => c.adPrices[id] * w)))].map((n) => `<figure data-code="${n}" hidden>${qrSvg(`upi://pay?pa=${c.adsUpi}&pn=South%20Express%20News&am=${n}.00&cu=INR&tn=Ad`)}<figcaption>സ്കാൻ ചെയ്താൽ ${rupees(n)} തനിയെ വരും</figcaption></figure>`).join('')}</div><p class="or">അല്ലെങ്കിൽ ഈ നമ്പറിലേക്ക് അയക്കാം. UPI ID: <b>${esc(c.adsUpi)}</b></p>` : '');
+export const codes = (c, sums = SPOTS.flatMap((id) => [1, 2, 4].map((w) => c.adPrices[id] * w))) => (/^[\w.-]+@[a-z]+$/i.test(c.adsUpi || '') ? `<div class="scan">${[...new Set(sums)].map((n) => `<figure data-code="${n}" hidden>${qrSvg(`upi://pay?pa=${c.adsUpi}&pn=South%20Express%20News&am=${n}.00&cu=INR&tn=Ad`)}<figcaption>സ്കാൻ ചെയ്താൽ ${rupees(n)} തനിയെ വരും</figcaption></figure>`).join('')}</div><p class="or">അല്ലെങ്കിൽ ഈ നമ്പറിലേക്ക് അയക്കാം. UPI ID: <b>${esc(c.adsUpi)}</b></p>` : '');
+// How to pay, and the place for the payment number. Also used by the family notices and classifieds (notices.mjs).
+export const payBox = (c, qrs) => `<div class="pay"><p>Google Pay, PhonePe, അല്ലെങ്കിൽ മറ്റേതെങ്കിലും UPI ആപ്പിൽ ${c.adsUpi ? 'പണം അയക്കുക:' : 'ഈ നമ്പറിലേക്ക് പണം അയക്കുക:'}</p>${qrs}<p class="sum"><b data-sum></b><span>${c.adsPay.slice(0, 5)} ${c.adsPay.slice(5)}</span><button type="button" class="copy" data-copy="${c.adsPay}">നമ്പർ പകർത്താം</button></p>
+<label>UPI പേയ്മെന്റ് നമ്പർ (UTR)<small>പണമയച്ച ശേഷം ആപ്പിൽ കാണുന്ന 12 അക്കം. Google Pay-യിൽ “UPI transaction ID”</small><input name="utr" inputmode="numeric" maxlength="16" autocomplete="off" required></label></div>`;
 // The booking form. It appears once adsPay and all adPrices are set in config.json.
 const bookForm = (c, number) => `<section class="book" aria-labelledby="bk" data-prices="${esc(JSON.stringify(c.adPrices))}" data-whatsapp="${number}"><h2 id="bk">പരസ്യം ബുക്ക് ചെയ്യാം</h2><form hidden>
 <fieldset><legend>സ്ഥലം</legend>${SPOTS.map((id, i) => `<label class="opt"><input type="radio" name="spot" value="${id}"${i ? '' : ' checked'}><span>${NAMES[id]}<b>${rupees(c.adPrices[id])} <small>/ ആഴ്ച</small></b></span></label>`).join('')}</fieldset>
@@ -36,8 +41,7 @@ const bookForm = (c, number) => `<section class="book" aria-labelledby="bk" data
 <label>സ്ഥാപനത്തിന്റെ പേര്<input name="name" maxlength="24" autocomplete="organization" required></label>
 <label>വെബ്സൈറ്റ്, Instagram ലിങ്ക് അല്ലെങ്കിൽ WhatsApp നമ്പർ<small>പരസ്യത്തിൽ അമർത്തുമ്പോൾ തുറക്കുന്നത്</small><input name="url" maxlength="300" autocomplete="off" required></label>
 <label>നിങ്ങളുടെ ഫോൺ നമ്പർ<small>ഞങ്ങൾക്കു വിളിക്കാൻ മാത്രം; പ്രസിദ്ധീകരിക്കില്ല</small><input name="phone" type="tel" maxlength="20" autocomplete="tel" required></label>
-<div class="pay"><p>Google Pay, PhonePe, അല്ലെങ്കിൽ മറ്റേതെങ്കിലും UPI ആപ്പിൽ ${c.adsUpi ? 'പണം അയക്കുക:' : 'ഈ നമ്പറിലേക്ക് പണം അയക്കുക:'}</p>${codes(c)}<p class="sum"><b data-sum></b><span>${c.adsPay.slice(0, 5)} ${c.adsPay.slice(5)}</span><button type="button" class="copy" data-copy="${c.adsPay}">നമ്പർ പകർത്താം</button></p>
-<label>UPI പേയ്മെന്റ് നമ്പർ (UTR)<small>പണമയച്ച ശേഷം ആപ്പിൽ കാണുന്ന 12 അക്കം. Google Pay-യിൽ “UPI transaction ID”</small><input name="utr" inputmode="numeric" maxlength="16" autocomplete="off" required></label></div>
+${payBox(c, codes(c))}
 <p class="note">പണം കിട്ടിയെന്ന് ഉറപ്പാക്കി, പരസ്യം ചട്ടപ്രകാരമാണെന്ന് നോക്കിയ ശേഷമേ പ്രസിദ്ധീകരിക്കൂ. സ്വീകരിക്കാനായില്ലെങ്കിൽ പണം തിരികെ നൽകും.</p>
 <p class="say" role="alert"></p><button class="go">ബുക്ക് ചെയ്യാം</button></form><noscript><p>ബുക്ക് ചെയ്യാൻ JavaScript വേണം. താഴെയുള്ള WhatsApp-ലും ചോദിക്കാം.</p></noscript></section>`;
 
@@ -58,7 +62,7 @@ export function adsPage(c) {
   return `<article class="adpage"><h1 class="ptitle">പരസ്യങ്ങൾ നൽകാൻ</h1><p class="lead-in">വായനക്കാർ കാണുന്ന മൂന്നിടത്ത് നിങ്ങളുടെ സ്ഥാപനത്തിന്റെ പേര്. ഓരോ സ്ഥലത്തും ഒരു സമയം ഒരു പരസ്യം മാത്രം.</p>
 <form class="try" hidden><label for="shop">സ്ഥാപനത്തിന്റെ പേര് എഴുതി നോക്കൂ</label><input id="shop" maxlength="24" autocomplete="off" placeholder="നിങ്ങളുടെ കട"><small>മാതൃക മാത്രം. എഴുതുന്നത് എവിടേക്കും അയക്കില്ല.</small></form>
 <div class="shots">${SPOTS.map((id) => shot(id, 720, 540, NAMES[id], WHERE[id])).join('')}</div>
-${priced(c) ? bookForm(c, number) : ''}${bannerPlaces(number)}<section aria-labelledby="ac"><h2 id="ac">ബന്ധപ്പെടാൻ</h2><p class="reach-us">${number ? `<a class="go" href="https://wa.me/${number}?text=${hello}" rel="noopener">WhatsApp-ൽ ചോദിക്കാം</a>` : ''}<a class="${number ? 'mail' : 'go'}" href="mailto:${c.email}?subject=${encodeURIComponent('പരസ്യം')}">ഇമെയിൽ: ${c.email}</a></p><p>സ്ഥാപനത്തിന്റെ പേര്, ഇഷ്ടമുള്ള സ്ഥലം, എത്ര നാളത്തേക്ക് എന്നിവ എഴുതുക.${priced(c) ? '' : ' നിരക്ക് മറുപടിയിൽ അറിയിക്കാം.'}</p></section>
+${priced(c) ? bookForm(c, number) : ''}${bannerPlaces(number)}${noticesOn(c) ? '<section aria-labelledby="nt"><h2 id="nt">കുടുംബ അറിയിപ്പും ചെറുപരസ്യവും</h2><p class="reach-us"><a class="go" href="/family/">ജന്മദിനം, വിവാഹം, ചരമം, ഓർമ്മദിനം</a><a class="go" href="/classifieds/">വാടക, ജോലി, സ്ഥലം, വാഹനം</a></p></section>' : ''}<section aria-labelledby="ac"><h2 id="ac">ബന്ധപ്പെടാൻ</h2><p class="reach-us">${number ? `<a class="go" href="https://wa.me/${number}?text=${hello}" rel="noopener">WhatsApp-ൽ ചോദിക്കാം</a>` : ''}<a class="${number ? 'mail' : 'go'}" href="mailto:${c.email}?subject=${encodeURIComponent('പരസ്യം')}">ഇമെയിൽ: ${c.email}</a></p><p>സ്ഥാപനത്തിന്റെ പേര്, ഇഷ്ടമുള്ള സ്ഥലം, എത്ര നാളത്തേക്ക് എന്നിവ എഴുതുക.${priced(c) ? '' : ' നിരക്ക് മറുപടിയിൽ അറിയിക്കാം.'}</p></section>
 <section aria-labelledby="ar"><h2 id="ar">ഞങ്ങളുടെ ചട്ടം</h2><ul><li>എല്ലാ പരസ്യത്തിലും “പരസ്യം” എന്ന് എഴുതിയിരിക്കും.</li><li>പരസ്യം നൽകുന്നവർക്ക് വാർത്തകളിൽ സ്വാധീനമില്ല.</li><li>ചൂതാട്ടം, മദ്യം, പുകയില, വ്യാജ ചികിത്സ എന്നിവയുടെ പരസ്യം സ്വീകരിക്കില്ല.</li><li>പരസ്യങ്ങൾ വായനക്കാരെ പിന്തുടരില്ല.</li></ul></section></article>`;
 }
 
