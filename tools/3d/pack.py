@@ -4,14 +4,14 @@ import sys,os,json,glob,io,shutil
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image,ImageFilter
 SRC=sys.argv[1];OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../static/table');N=100
-DRINKS=('black','coffee','chamomile','milk','lemon','empty');GOAL={'tall':22500,'wide':35000} # bytes a picture, on average
+DRINKS=('black','coffee','chamomile','milk','lemon','empty');GOAL={'tall':14000,'wide':35000} # bytes a picture, on average
 SOFT={'rock':.9} # rough stone packs badly, so its pictures are softened a little
 def enc(f,q,r=0): b=io.BytesIO();a=Image.open(f).convert('RGB');a=a.filter(ImageFilter.GaussianBlur(r)) if r else a;a.save(b,'WEBP',quality=q,method=6);return b.getvalue()
 def one(job):
     kind,table=job;find=lambda n:next(iter(glob.glob(f'{SRC}/{kind}-{table}-*/{n}')),None);fs=[find(f'{i:03d}.webp') for i in range(N)]
     if None in fs: return f'{kind} {table}: {fs.count(None)} pictures missing, skipped'
     d=f'{OUT}/{kind}/{table}';shutil.rmtree(d,ignore_errors=True);os.makedirs(d);cams=json.load(open(find('cam.json')));q=84;r=SOFT.get(table,0)
-    while q>54 and sum(len(enc(f,q,r)) for f in fs[4::12])/len(fs[4::12])>GOAL[kind]: q-=3
+    while q>51 and sum(len(enc(f,q,r)) for f in fs[4::12])/len(fs[4::12])>GOAL[kind]: q-=3
     tot=0
     for g in range(10):
         b=b''

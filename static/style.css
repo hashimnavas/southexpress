@@ -23,6 +23,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pin .now{position:absolute;right:14px;top:50px;z-index:3;margin:0;padding:3px 12px;border-radius:14px;background:#1c0e08a6;color:#f4ebe3;font-size:14px;font-weight:600}.pin.dim>img{filter:brightness(.5) saturate(.8)}
 .pin .tick{position:absolute;inset:0 0 auto}
 .tools{display:flex;gap:10px;position:fixed;left:clamp(12px,1.4vw,22px);bottom:calc(var(--tick) + 14px);z-index:19}.reading .sound{padding:0 11px}.reading .sound span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.flat .sound{display:none}.playbtn{display:flex;align-items:center;gap:9px;height:46px;padding:0 18px 0 14px;border-radius:23px;background:#c20e28;color:#fff;font-size:17px;font-weight:700;box-shadow:0 2px 10px #1c0e0866}.playbtn:hover{text-decoration:none;background:#860818}.playbtn svg{width:26px;fill:currentColor}.index .toplay{color:var(--red)}
+.tools{transition:transform .25s,opacity .25s,visibility .25s}.tools.away:not(:focus-within){transform:translateY(90px);opacity:0;visibility:hidden}
 .sound{display:flex;align-items:center;gap:9px;height:46px;padding:0 16px 0 12px;border:0;border-radius:23px;background:#1c0e08cc;color:#fff;font-size:16px;font-weight:600}.sound svg{width:24px;fill:currentColor}.sound .on{opacity:.25}.sound[aria-pressed=true] .on{opacity:1;animation:beat 2.4s infinite}
 .cue{position:absolute;left:28%;translate:-50% 0;bottom:calc(var(--tick) + 72px);z-index:3;display:flex;flex-direction:column;align-items:center;color:#fff;font-weight:600;font-size:18px;text-align:center;background:#1c0e08b8;padding:8px 14px 8px 18px;border-radius:24px;flex-direction:row;gap:8px;width:max-content;max-width:calc(100vw - 24px)}.cue:hover{text-decoration:none}.cue svg{width:24px;flex:none;animation:nod 1.8s ease-in-out infinite}
 @keyframes nod{50%{transform:translateY(8px)}}
@@ -90,6 +91,13 @@ footer{background:#24130b;color:#efe3d8;padding-block:36px}footer .wrap{display:
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 .flat .desk{display:none}.flat .broad{margin-top:24px;opacity:1!important}
 @media print{.tick,.tools,.desk,.mast form,.sections,.rel,.share,footer{display:none}.broad{margin:0;opacity:1!important}}
+
+/* phones: three stories in a section, the smaller ones with a small photo */
+.show{display:none}.earlier{border-top:1px solid var(--ink);margin-top:26px;padding-top:14px}.earlier h2{font-size:22px}.earlier div{margin-top:12px;padding-left:14px;border-left:3px solid var(--hair)}.earlier div>p:not(.meta){font:400 17px/1.8 SerifMl,"Noto Serif Malayalam",serif}
+@media(max-width:640px){.sec:not(.open) .extra{display:none}.sec:not(.open) .show{display:block;text-align:center;border:1.5px solid var(--ink);padding:11px 14px;font-size:17px;font-weight:700;color:var(--red)}.broad .sec{margin-top:32px}
+.broad .cols .piece:not(.big),.broad .front .side{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:0 14px;align-content:start}.broad .cols .piece:not(.big)>*,.broad .front .side>*{grid-column:1/-1}.broad :is(.cols .piece:not(.big),.front .side):has(figure)>:is(h2,h3){grid-column:1}
+.broad :is(.cols .piece:not(.big),.front .side)>figure{grid-area:2/2/3/3;margin:4px 0 8px}.broad :is(.cols .piece:not(.big),.front .side) figcaption{display:none}.broad :is(.cols .piece:not(.big),.front .side) img{aspect-ratio:1}.broad :is(.cols .piece:not(.big),.front .side)>:is(h2,h3){font-size:20px;line-height:1.35;text-wrap:wrap}
+.broad :is(.cols .piece:not(.big),.front .side)>.body{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.65}#others li:nth-child(n+9){display:none}}
 
 /* main banners (content/banners.json) */
 .poster{margin:22px auto;max-width:740px}.poster small{display:block;font-size:12px;font-weight:700;color:var(--soft);line-height:1.5}.poster a{display:block}.poster img{display:block;width:100%;height:auto;object-fit:contain;background:#fff;border:1px solid var(--hair)}

@@ -58,21 +58,6 @@
  {
   "person": true,
   "words": [
-   "പളനിസ്വാമി",
-   "പഴനിസ്വാമി"
-  ],
-  "src": "/photos/7e8c3f50f822.jpg",
-  "w": 1280,
-  "h": 756,
-  "title": "Shri Edappadi Palaniswami, Tamil Nadu Chief Minister met PM Narendra Modi.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Shri_Edappadi_Palaniswami,_Tamil_Nadu_Chief_Minister_met_PM_Narendra_Modi.jpg",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "credit": "https://x.com/PMOIndia/status/1139785301478563841"
- },
- {
-  "person": true,
-  "words": [
    "ഷാരൂഖ",
    "ഷാറൂഖ് ഖാ"
   ],
@@ -88,7 +73,8 @@
  {
   "person": true,
   "words": [
-   "മുഹമ്മദ് ഷമി", "മുഹമ്മദ് ഷാമി"
+   "മുഹമ്മദ് ഷമി",
+   "മുഹമ്മദ് ഷാമി"
   ],
   "src": "/photos/e71b14b9f940.jpg",
   "w": 1280,
@@ -98,49 +84,6 @@
   "license": "CC BY-SA 2.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
   "credit": "NAPARAZZI"
- },
- {
-  "person": true,
-  "words": [
-   "ട്രംപ"
-  ],
-  "src": "/photos/a9bf24fc9926.jpg",
-  "w": 960,
-  "h": 640,
-  "title": "Donald Trump by Gage Skidmore 12.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Donald_Trump_by_Gage_Skidmore_12.jpg",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "credit": "Gage Skidmore"
- },
- {
-  "person": true,
-  "words": [
-   "പുടി"
-  ],
-  "src": "/photos/720324298987.jpg",
-  "w": 960,
-  "h": 592,
-  "title": "Meeting of Vladimir Putin and Alexander Lukashenko 02 (22-02-2021).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Meeting_of_Vladimir_Putin_and_Alexander_Lukashenko_02_(22-02-2021).jpg",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "credit": "The Presidential Press and Information Office"
- },
- {
-  "person": true,
-  "words": [
-   "സെലെൻസ്",
-   "സെലൻസ്"
-  ],
-  "src": "/photos/a067248408fb.jpg",
-  "w": 1280,
-  "h": 853,
-  "title": "Volodymyr Zelensky with Gitanas Nausėda - 2019.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Volodymyr_Zelensky_with_Gitanas_Naus%C4%97da_-_2019.jpg",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "credit": "https://www.president.gov.ua/"
  },
  {
   "person": true,

@@ -31,11 +31,11 @@ test('only fresh, important releases go first', () => {
   const l = [p(1), p(2, { release: true, importance: 2 }), p(3, { release: true, date: '2026-12-28T07:00:00Z' }), p(4, { release: true })];
   assert.deepEqual(releasesFirst(l, now).map((x) => x.id), [4, 1, 2, 3]);
 });
-test('the longer part needs four sites and no new numbers', () => {
+test('the longer part needs three sites and no new numbers', () => {
   const list = ['a', 'b', 'c', 'd'].map((x) => ({ site: `${x}.com`, title: `Storm shuts airport ${x}, 25 flights cancelled` }));
   const b = { title: 'കൊടുങ്കാറ്റിൽ വിമാനത്താവളം അടച്ചു', text: 'കൊടുങ്കാറ്റിനെ തുടർന്ന് വിമാനത്താവളം താൽക്കാലികമായി അടച്ചിട്ടു.', more: '25 വിമാന സർവീസുകൾ റദ്ദാക്കിയതായി റിപ്പോർട്ടുകൾ പറയുന്നു.', ids: [1, 2, 3, 4], section: 'world', district: 'none' };
   assert.equal(checkMore(b, list, loadConfig()), null);
-  assert.match(checkMore({ ...b, ids: [1, 2, 3] }, list, loadConfig()), /fewer/);
+  assert.match(checkMore({ ...b, ids: [1, 2] }, list, loadConfig()), /fewer/);
   assert.match(checkMore({ ...b, more: b.more.replace('25', '40') }, list, loadConfig()), /40/);
 });
 test('only a photo made for the release is used', () => {

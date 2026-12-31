@@ -21,6 +21,8 @@ else {
   let quota = null;
   const request = async (...a) => {
     if (!quota && Date.now() > stopAt) quota = new Error('out of time');
+    // On a busy day every try costs one of the free requests that the news needs. The next update goes on.
+    if (!quota && asked >= 5) quota = new Error('enough requests for one update');
     if (quota) return { rejected: quota.message };
     try { return await writer.request(...a); } catch (e) { quota = e; return { rejected: e.message || 'the model is busy' }; }
   };

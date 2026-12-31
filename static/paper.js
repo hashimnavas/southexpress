@@ -383,7 +383,11 @@ async function begin() {
   // the rest arrive quietly: a few across the whole movement first, then everything
   const order = [...new Set([16, 8, 4, 2, 1].flatMap((s) => Array.from({ length: Math.ceil(N / s) }, (_, i) => i * s)))].filter((i) => i < N); let q = 0;
   const pull = async () => { while (q < order.length) await get(order[q++]); };
-  for (let i = 0; i < 5; i++) pull();
+  // but only after the news and its photos, or with the first touch. With data saving on, only with the touch.
+  let going = false; const start = () => { if (going) return; going = true; for (let i = 0; i < 5; i++) pull(); };
+  for (const t of ['scroll', 'touchstart', 'wheel', 'keydown', 'pointerdown']) addEventListener(t, start, { once: true, passive: true });
+  if (scrollY > 0) start();
+  if (!navigator.connection?.saveData) { const soon = () => setTimeout(start, 1200); document.readyState === 'complete' ? soon() : addEventListener('load', soon, { once: true }); }
   return true;
 }
 // A phone on a weak signal gets three tries before the plain page is shown. Open /?why to see what stopped it.

@@ -20,6 +20,18 @@ for (const t of document.querySelectorAll('time')) { const a = ago(t.dateTime); 
 
 watch();
 
+// The round buttons leave while somebody reads downwards and come back when they turn upwards; a page that only shifts a little doesn't count.
+const tools = $('.tools'), paper = $('.broad');
+if (tools && paper) {
+  let y = scrollY;
+  addEventListener('scroll', () => {
+    const inside = paper.getBoundingClientRect().top < 0;
+    if (!inside) { tools.classList.remove('away'); y = scrollY; } else if (scrollY > y) { if (scrollY > y + 4) tools.classList.add('away'); y = scrollY; } else if (y - scrollY > 40) { tools.classList.remove('away'); y = scrollY; }
+  }, { passive: true });
+}
+// On phones a section shows three stories; this opens the others in their place.
+for (const a of document.querySelectorAll('.show')) a.addEventListener('click', (e) => { e.preventDefault(); const s = a.closest('.sec'); s.classList.add('open'); s.querySelector('.extra a[href]:not([tabindex])')?.focus({ preventScroll: true }); });
+
 // The reader's district (static/mine.js) stands first in the list.
 let home = null; try { home = localStorage.getItem('district'); } catch { /* not known */ }
 const mine = document.querySelector(`.mydist [data-d="${CSS.escape(home || '-')}"]`);

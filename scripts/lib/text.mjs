@@ -1,4 +1,5 @@
 import { wholeLetters } from '../../static/letters.js';
+import { mendNames } from './spelling.mjs';
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…', bull: '•', times: '×', zwnj: '\u200c', zwj: '\u200d' };
 
 export function decode(s = '') {
@@ -68,7 +69,7 @@ export function unsupportedNumbers(summary, source) {
 // Tidies the model's Malayalam. Broken letters are mended in static/letters.js.
 // A consonant alone between spaces is a slip, as in "ക കാലിഫോർണിയ". Vowels stay, because "ഈ" and "ആ" are words and "എ" and "ഐ" are initials.
 const LONE = /(?<=^|\s)[\u0d15-\u0d39]\s+(?=[\u0d05-\u0d39])/g;
-export const tidy = (s) => wholeLetters(plain(s).replace(LONE, ''));
+export const tidy = (s) => mendNames(wholeLetters(plain(s).replace(LONE, '')));
 
 // True when letters from another script are mixed in, such as Tamil inside a Malayalam word.
 // No Malayalam word begins with ള or ഴ; one that does is a slip.

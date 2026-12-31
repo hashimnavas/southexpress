@@ -4,7 +4,8 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { get, parsePage, readSource } from './lib/feeds.mjs';
 import { similarity } from './lib/text.mjs';
-import { BRIEF_RULES, briefPrompt, briefSchema, checkBrief, checkMore, dedupe, readHeadlines, toBrief } from './lib/headlines.mjs';
+import { askNow, balance, BRIEF_RULES, briefPrompt, briefSchema, checkBrief, checkMore, dedupe, readHeadlines, toBrief } from './lib/headlines.mjs';
+import { continues, join as joinStory, matcher, SAME, shared } from './lib/events.mjs';
 import { keepLocal } from './lib/local.mjs';
 import { createWriter, QuotaError, withNewModels } from './lib/writer.mjs';
 import { verify } from './lib/guard.mjs';
@@ -21,8 +22,9 @@ const state = readJson(statePath, { seen: {} });
 const now = Date.now();
 const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 10);
 
-let last = 0;
+let last = 0, requests = 0;
 const wait = async () => {
+  requests++;
   const pause = last + settings.secondsBetweenRequests * 1000 - Date.now();
   if (pause > 0) await new Promise((r) => setTimeout(r, pause));
   last = Date.now();
@@ -94,7 +96,7 @@ while (queues.some((q) => q.length)) for (const q of queues) if (q.length) queue
 
 const writer = key && createWriter({ key, models: await withNewModels(settings.models, key), config, wait, extra: topicRule(stock) });
 if (!key && !dry) console.log('GEMINI_API_KEY is not set, so no stories were written.');
-let written = 0, asked = 0;
+let written = 0, joined = 0, asked = 0;
 const titles = recent.map((p) => p.title);
 const used = new Set();
 
@@ -103,7 +105,7 @@ const headlinesPath = join(ROOT, 'content/headlines.json');
 try {
   const h = settings.headlines;
   const old = readJson(headlinesPath, { items: [] }), before = old.items;
-  const { files, items } = await readHeadlines({ ...h, hours: before.length ? h.hours : h.firstRunHours }, now);
+  const { files, items } = await readHeadlines({ ...h, hours: before.length ? Math.min(8, Math.max(h.hours, (now - (Date.parse(state.briefsAt) || now)) / 36e5 + 0.5)) : h.firstRunHours }, now);
   if (!files) throw new Error('no files');
   working++;
   const malayalam = items.filter((i) => i.ml);
@@ -115,31 +117,51 @@ try {
   const gulf = new Set(h.sites.gulf), sport = new Set(h.sites.sport), world = new Set(h.sites.world);
   const isKerala = (i) => i.ml || /kerala|keralam|kochi|thiruvananthapuram|kozhikode|malayal|sabarimala/i.test(i.title);
   const isCapital = (i) => /തിരുവനന്തപുര|thiruvananthapuram|trivandrum/i.test(i.title);
-  const pick = [...items.filter(isCapital).slice(0, 30), ...items.filter(isKerala).slice(0, 80), ...items.filter((i) => gulf.has(i.site)).slice(0, 40), ...items.filter((i) => sport.has(i.site)).slice(0, 25), ...items.filter((i) => world.has(i.site)).slice(0, 45), ...items.filter((i) => i.places.includes('IN')).slice(0, 110)]
+  // Older Kerala headlines stay in: the second site often reports an event some hours later.
+  const older = before.filter((i) => now - Date.parse(i.at) < 10 * 36e5 && !items.some((x) => x.url === i.url)).map((i) => ({ ...i, ml: /[\u0d00-\u0d7f]{3}/.test(i.title), places: [] })).filter(isKerala);
+  const pick = [...items.filter(isCapital).slice(0, 30), ...items.filter(isKerala).slice(0, 80), ...older.slice(0, 40), ...items.filter((i) => gulf.has(i.site)).slice(0, 35), ...items.filter((i) => sport.has(i.site)).slice(0, 15), ...shared(items.filter((i) => world.has(i.site)).slice(0, 90), 25), ...shared(items.filter((i) => i.places.includes('IN')).slice(0, 160), 50)]
     .filter((i, n, all) => all.indexOf(i) === n && !state.seen[hash(i.url)]);
   console.log(`headlines for briefs: ${pick.length}`);
   if (dry) for (const i of pick.slice(0, 8)) console.log(`  [dry] ${i.site}: ${i.title}`);
-  if (writer && pick.length > 1) {
-    const { answer, rejected } = await writer.request({ rules: `${BRIEF_RULES}\n${topicRule(stock)}`, think: 'low', shape: briefSchema(config), prompt: briefPrompt(pick, recent.sort((a, b) => b.date.localeCompare(a.date)).map((p) => p.title), h.maxBriefs) }, (a) => (Array.isArray(a) ? null : 'not a list'));
+  if (writer && !dry && !askNow(now, state.briefsAt)) console.log(`briefs: the last ones are from ${state.briefsAt}, so no AI request this time`);
+  else if (writer && pick.length > 1) {
+    const published = [...recent].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 60), alike = matcher(recent);
+    const { answer, rejected } = await writer.request({ rules: `${BRIEF_RULES}\n${topicRule(stock)}`, think: 'low', shape: briefSchema(config), prompt: briefPrompt(pick, published.map((p) => p.title), h.maxBriefs) }, (a) => (Array.isArray(a) ? null : 'not a list'));
     if (rejected) console.log(`  briefs rejected: ${rejected}`);
-    const drafts = (answer || []).slice(0, h.maxBriefs).filter((b) => {
+    const olds = new Map(), checkedDrafts = (answer || []).slice(0, h.maxBriefs).filter((b) => {
       const problem = checkBrief(b, pick, config);
       const extra = !problem && checkMore(b, pick, config);
       if (extra) { if (b.more) console.log(`  longer part left out: ${extra}`); b.more = ''; }
       if (problem) console.log(`  brief dropped: ${problem}`);
+      if (!problem) olds.set(b, continues({ ...toBrief(b, pick) }, published[b.update - 1], recent, alike, now));
       return !problem;
     });
+    const drafts = balance(checkedDrafts, (b) => olds.get(b));
+    for (const b of checkedDrafts) if (!drafts.includes(b)) console.log(`  brief left out, enough from ${b.section}: ${b.title}`);
     // A second look by the model, with only the headlines each brief is made from.
     // The longer part of a big story is checked by itself, so a mistake there does not cost the whole story.
     const long = drafts.filter((b) => b.more), of = (b) => [...new Set(b.ids)].map((i) => pick[i - 1]?.title).filter(Boolean).join('\n');
     const answers = await verify([...drafts.map((b) => ({ text: `${b.title}\n${b.text}`, source: of(b) })), ...long.map((b) => ({ text: `${b.title}\n${b.more}`, source: of(b) }))], writer.request);
-    const doubts = answers.slice(0, drafts.length);
+    if (answer) state.briefsAt = new Date(now).toISOString(); // only now: when the check fails for lack of a free model, the next run tries again
+    const doubts = answers.slice(0, drafts.length), fresh = [];
     long.forEach((b, n) => { const doubt = answers[drafts.length + n]; if (doubt) { console.log(`  longer part left out: ${b.title} (${doubt})`); b.more = ''; } });
     for (const [n, b] of drafts.entries()) {
       if (doubts[n]) { console.log(`  brief dropped by the second check: ${b.title} (${doubts[n]})`); continue; }
       const { title, summary, more, links, urls } = toBrief(b, pick);
-      if (titles.some((t) => similarity(t, title) > 0.5)) continue;
-      const date = new Date(now).toISOString();
+      const date = new Date(now).toISOString(), old = olds.get(b);
+      if (old) {
+        // The same words again are no news. Two updates of one story in the same run count once.
+        if (old.date !== date && similarity(old.summary, summary) < 0.6) {
+          const story = joinStory(old, { title, summary, more, links, importance: Math.min(5, Math.max(1, Number(b.importance) || 2)) }, date);
+          writeJson(join(ROOT, 'content/posts', story.first.slice(0, 7), `${old.slug}.json`), story);
+          Object.assign(old, story); joined++;
+          console.log(`  joined to "${old.earlier[0].text[0].slice(0, 60)}": ${title}`);
+        }
+        for (const u of urls) state.seen[hash(u)] = { at: date, done: true, tries: 1 };
+        continue;
+      }
+      if (titles.some((t) => similarity(t, title) > 0.5) || fresh.some((f) => alike(f, { title, summary, links }) >= SAME)) continue;
+      fresh.push({ title, summary, links });
       const id = hash(urls[0]);
       const slug = `${date.slice(0, 10).replaceAll('-', '')}-${id.slice(0, 8)}`;
       writeJson(join(ROOT, 'content/posts', date.slice(0, 7), `${slug}.json`), { id, slug, ai: true, brief: true, title, summary, body: [summary, ...more], section: b.section, district: b.district !== 'none' ? b.district : undefined, importance: Math.min(5, Math.max(1, Number(b.importance) || 2)), date, links, topic: knownTopic(b.topic, stock), photo: photoFor({ title, summary, district: b.district }) });
@@ -200,5 +222,5 @@ for (const item of queue) {
 
 for (const [k, v] of Object.entries(state.seen)) if (now - Date.parse(v.at) > 45 * 864e5) delete state.seen[k];
 if (!dry) writeJson(statePath, state);
-console.log(`Done. ${working} of ${settings.sources.length + 1} sources reachable, ${releases} government releases, ${written} stories written.`);
+console.log(`Done. ${working} of ${settings.sources.length + 1} sources reachable, ${releases} government releases, ${written} stories written, ${joined} joined to earlier ones, ${requests} AI requests.`);
 if (!working) process.exitCode = 1;
