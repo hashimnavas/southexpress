@@ -82,7 +82,7 @@ async function know() {
   me = r; show();
   // The team also becomes "My district" on the front page, if none was chosen there.
   try { if (me.district && !localStorage.getItem('district')) localStorage.setItem('district', me.district); } catch { /* not saved */ }
-  dress(); pts('cricket', me.games.cricket); pts('auto', me.games.auto); const g = Object.entries(me.games).filter(([k]) => k.startsWith('guess:')); pts('guess', g.length ? g.reduce((n, [, v]) => n + v, 0) : undefined);
+  dress(); pts('cricket', me.games.cricket); pts('auto', me.games.auto); const g = Object.entries(me.games).filter(([k]) => k.startsWith('guess:')); { const d = [me.games.dialect, me.games.hidden].filter((n) => n !== undefined); pts('daily3', d.length ? d.reduce((a, b) => a + b, 0) : undefined); } pts('guess', g.length ? g.reduce((n, [, v]) => n + v, 0) : undefined);
   return true;
 }
 // The batter wears the reader's nickname.

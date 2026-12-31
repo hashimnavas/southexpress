@@ -15,7 +15,7 @@ createServer(async (q, r) => {
   const url = new URL(q.url, `http://localhost:${port}`);
   if (url.pathname.startsWith('/api/play/')) {
     const parts = []; for await (const p of q) parts.push(p);
-    const a = await play(new Request(url, { method: q.method, headers: q.headers, ...(parts.length ? { body: Buffer.concat(parts) } : {}) }), { DB }, { clientId: loadConfig().googleClientId, districts: loadConfig().districts.map((d) => d.id), sections: loadConfig().sections.map((s) => s.id), facts: { cricket: readJson(join(ROOT, 'content/cricket.json'), null), market: readJson(join(ROOT, 'content/market.json'), null), sponsors: readJson(join(ROOT, 'content/sponsors.json'), null), banners: readJson(join(ROOT, 'content/banners.json'), null) }, prices: loadConfig().adPrices, noticePrices: loadConfig().noticePrices, chaiPrice: loadConfig().chaiPrice });
+    const a = await play(new Request(url, { method: q.method, headers: q.headers, ...(parts.length ? { body: Buffer.concat(parts) } : {}) }), { DB }, { clientId: loadConfig().googleClientId, districts: loadConfig().districts.map((d) => d.id), sections: loadConfig().sections.map((s) => s.id), facts: { places: readJson(join(ROOT, 'content/places.json'), null), cricket: readJson(join(ROOT, 'content/cricket.json'), null), market: readJson(join(ROOT, 'content/market.json'), null), sponsors: readJson(join(ROOT, 'content/sponsors.json'), null), banners: readJson(join(ROOT, 'content/banners.json'), null) }, prices: loadConfig().adPrices, noticePrices: loadConfig().noticePrices, chaiPrice: loadConfig().chaiPrice });
     r.writeHead(a.status, { ...Object.fromEntries(a.headers), 'set-cookie': a.headers.getSetCookie() });
     return r.end(Buffer.from(await a.arrayBuffer()));
   }

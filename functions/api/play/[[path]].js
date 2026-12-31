@@ -3,6 +3,7 @@ import config from '../../../config.json';
 import banners from '../../../content/banners.json';
 import cricket from '../../../content/cricket.json';
 import market from '../../../content/market.json';
+import places from '../../../content/places.json';
 import sponsors from '../../../content/sponsors.json';
 import { play } from '../../../play/server.mjs';
 export async function onRequest({ request, env, waitUntil }) {
@@ -14,7 +15,7 @@ export async function onRequest({ request, env, waitUntil }) {
   try {
     const kept = board && await caches.default.match(key);
     if (kept) return kept;
-    const r = await play(request, env, { clientId: config.googleClientId, facts: { cricket, market, sponsors, banners }, prices: config.adPrices, noticePrices: config.noticePrices, chaiPrice: config.chaiPrice, districts: config.districts.map((d) => d.id), sections: config.sections.map((s) => s.id), later: (p) => waitUntil(p.catch(() => {})) });
+    const r = await play(request, env, { clientId: config.googleClientId, facts: { cricket, market, places, sponsors, banners }, prices: config.adPrices, noticePrices: config.noticePrices, chaiPrice: config.chaiPrice, districts: config.districts.map((d) => d.id), sections: config.sections.map((s) => s.id), later: (p) => waitUntil(p.catch(() => {})) });
     // A photo that is not public yet is never kept.
     if (board && r.ok && /public/.test(r.headers.get('cache-control'))) waitUntil(caches.default.put(key, r.clone()));
     return r;

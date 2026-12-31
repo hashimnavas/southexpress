@@ -11,6 +11,8 @@ import { BANNERS, KEEP_ENDED, checkPoster, stampOf } from './posters.mjs';
 import { clashes, takenTill } from '../static/free.js';
 import { KEEP_PHOTOS, checkSnap } from './snaps.mjs';
 import { copy } from './backup.mjs';
+import { scoreOf } from '../static/dialect-words.js';
+import { FOUND, HINTED } from '../static/hunt-things.js';
 import { checkNotice, daysFor, findNotice, isOpen, lastDay, open as openNotice } from './notices.mjs';
 import { KEEP_CHAI, checkChai } from './chai.mjs';
 import { KINDS as NOTICES } from '../static/notice-kinds.js';
@@ -252,7 +254,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     await setup(); await settle();
     const [counts, done] = await db.batch([
       db.prepare("SELECT q, CASE WHEN q LIKE 'gold:%' THEN 'all' ELSE pick END AS pick, COUNT(*) AS n FROM guesses WHERE q NOT IN (SELECT q FROM answers) GROUP BY 1, 2"),
-      db.prepare("SELECT a.q, a.answer, a.about, (SELECT COUNT(*) FROM guesses g WHERE g.q = a.q) AS n, (SELECT COUNT(*) FROM guesses g WHERE g.q = a.q AND g.points > 0) AS good FROM answers a WHERE a.answer <> 'void' ORDER BY a.at DESC LIMIT 3"),
+      db.prepare("SELECT a.q, a.answer, a.about, (SELECT COUNT(*) FROM guesses g WHERE g.q = a.q) AS n, (SELECT COUNT(*) FROM guesses g WHERE g.q = a.q AND g.points > 0) AS good FROM answers a WHERE a.answer <> 'void' AND a.q NOT LIKE 'place:%' ORDER BY a.at DESC LIMIT 3"),
     ]);
     const votes = {};
     for (const c of counts.results) (votes[c.q] ||= {})[c.pick] = c.n;
@@ -261,7 +263,9 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       const best = d.q.startsWith('gold:') ? await db.prepare('SELECT p.nick, g.pick FROM guesses g JOIN players p ON p.id = g.player WHERE g.q = ? AND g.points > 0 AND p.nick IS NOT NULL ORDER BY ABS(g.pick - ?), g.at LIMIT 1').bind(d.q, d.answer).first() : null;
       past.push({ ...d, about: JSON.parse(d.about), best });
     }
-    return reply({ asks: questions(facts, now).map((x) => ({ ...x, votes: votes[x.q] || {} })), past }, 200, { 'cache-control': 'public, max-age=30' });
+    const asks = questions(facts, now).map((x) => ({ ...x, votes: votes[x.q] || {} })), shown = asks.find((x) => x.kind === 'place' && x.answer);
+    if (shown) shown.done = await db.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(points > 0), 0) AS good FROM guesses WHERE q = ?').bind(shown.q).first();
+    return reply({ asks, past }, 200, { 'cache-control': 'public, max-age=30' });
   }
   if (what === 'reports' && !post) {
     await setup();
@@ -606,6 +610,17 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     return reply({ ok: true });
   }
 
+  // The dialect game and the hidden object: once a day each, and the first answer counts.
+  if (what === 'dialect' || what === 'hidden') {
+    if (body.day !== today) return reply({ error: 'day' }, 409);
+    const points = what === 'dialect' ? scoreOf(today, body.picks) : body.hint ? HINTED : FOUND;
+    if (points === null) return reply({ error: 'answer' }, 400);
+    const extra = {}, p = await someone(extra);
+    if (!p) return rest();
+    const old = await load(p.id, what);
+    if (old || !await save(p.id, what, null, what === 'dialect' ? body.picks : 1, points)) return reply({ points: (old || await load(p.id, what)).points, member: !!p.sub, again: true }, 200, extra);
+    return reply({ points, member: !!p.sub }, 200, extra);
+  }
   if (what === 'guess') {
     const x = questions(facts, now).find((y) => y.q === body.q);
     if (!x?.open) return reply({ error: 'closed' }, 409);

@@ -95,6 +95,12 @@ Both are made beforehand, so they cost nothing and need no AI on the day (`scrip
 - District against district: signed-in players pick a district; the table adds up this week's points of each district's ten best players.
 - A new column goes into `SCHEMA` (last), `LATER` and `play/backup.mjs`.
 
+## Dialect, place and hidden object
+Three small games a day, new at midnight in India (`huntBox`, `todayBox` in `scripts/lib/boxes.mjs`, `static/today.css`). They need no sign-in to play; points go to the same table as the other games, and the server checks them.
+- Dialect (`static/dialect.js`, words in `static/dialect-words.js`): three local words a day, the reader touches a district on the map. 10 points for a right district, 5 for its neighbour. 75 words last 25 days, then they return. **A new word needs a source in `FROM`**, and all the districts that the source names; add words in groups of three, at the end.
+- Name the place (`play/places.mjs`, `static/place.js`, list in `content/places.json`): a small part of a photo at midnight (30 points), a wider part from 2 pm (15 points), the answer at 8 in the evening. The page never carries the answer earlier. Free photos only (CC0, CC BY, CC BY-SA), with the photographer's name. `python tools/place.py photo.jpg id x y` cuts the pictures. They are shown in the order of the list, from 31 December 2026; **add new ones at the end**, before the list starts again.
+- Hidden object (`static/hunt.js`, drawings in `static/hunt-things.js`): 20 points, 10 with the hint. It stands only in the boxes in `SPOTS`: never in a news story, in an ad or over anything. The place is known to the browser, so a determined reader can cheat.
+
 ## Your name in the paper
 `/mypaper/` makes a birthday, wedding or anniversary front page to share. The picture is drawn in the reader's browser (`static/mypaper-draw.js`), so names and photos never reach a server and it costs nothing.
 - Readers type only names; headlines and jokes come from `static/mypaper-words.js`, so nobody can print made-up news under our name. "Fun page, not news" stands under the logo, on the photo and in the link line. Keep all of these.
@@ -156,6 +162,7 @@ Once a week the first visitor's request copies the tables into a second D1 datab
 - Hands: MakeHuman data (CC0), from `ara3d-data`. Sky light: `@pmndrs/assets` (CC0).
 - Birdsong: kvgarlic, freesound.org/s/156826 (CC0), from the Blanket app.
 - News photos: Wikimedia Commons, free licences only. Each one keeps its photographer and licence beside it and is labelled as a file photo. Real events are never pictured with generated images.
+- District map in the dialect game: DataMeet, Maps of India (CC BY 2.5 IN), simplified. Its credit stands under the map.
 - Fonts: Anek and Noto Serif Malayalam (OFL).
 
 ## Broken Malayalam letters
