@@ -39,7 +39,7 @@ async function draw(post) {
 
 if (process.argv[2] !== 'post') {
   rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true });
-  const slot = slotNow(now), posts = loadFolder(join(content, 'posts')), stock = readJson(join(content, 'stock-photos.json'), {});
+  const slot = slotNow(now, c.instagramFullFrom), posts = loadFolder(join(content, 'posts')), stock = readJson(join(content, 'stock-photos.json'), {});
   const post = slot && makePost(slot, { now, posts, daily: readJson(join(content, 'daily.json'), null), places: readJson(join(content, 'places.json'), []),
     districts: Object.fromEntries(c.districts.map((d) => [d.id, d.name])), used: file.posts.slice(0, 9).filter((p) => p.kind === 'story').map((p) => p.stories[0].slug),
     // Photos with "image" are the government's or the editor's own; those stay on the site.

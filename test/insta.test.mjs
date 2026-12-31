@@ -14,6 +14,8 @@ const base = { posts, daily: null, places, districts, picture: () => free };
 
 test('posts have their hours, India time', () => {
   assert.deepEqual([6, 7, 10, 11, 12, 17, 18, 21, 22, 2].map((h) => slotNow(at(h))), [undefined, 'morning', 'morning', undefined, 'noon', undefined, 'evening', 'evening', undefined, undefined]);
+  assert.deepEqual([8, 13, 19].map((h) => slotNow(at(h), '2027-01-08')), [undefined, undefined, 'evening']);
+  assert.equal(slotNow(at(8, '2027-01-08'), '2027-01-08'), 'morning');
 });
 test('the five of the morning: Kerala is in, abroad at most two, nothing unfit', () => {
   const five = topFive(posts, at(8)); assert.equal(five.length, 5);

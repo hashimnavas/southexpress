@@ -158,7 +158,7 @@ Signed-in readers send a photo on `/photo/` (`static/photo.js`, `play/snaps.mjs`
 - It is support for the paper, not charity: keep the line that says there is no tax benefit, and don't call it a donation.
 
 ## Instagram
-Up to three posts a day at @southexpressnews, sent by GitHub with Instagram's own publishing tool (never with the password). `instagramPosts` in `config.json` switches it on (`true`) and off (`false`).
+Up to three posts a day at @southexpressnews, sent by GitHub with Instagram's own publishing tool (never with the password). `instagramPosts` in `config.json` switches it on (`true`) and off (`false`). Before the day `instagramFullFrom` only the evening post goes out, because Instagram locked the account for a short time on 31 December 2026.
 - When (`SLOTS` in `scripts/lib/insta.mjs`, India time; the first news update inside the hours sends it): 7 to 11 the five most reported stories, 12 to 17 a quiz (one day the place, the next day a dialect word), 18 to 22 the explainer of the day or else the most reported Kerala story. Without an update in those hours that post is left out.
 - `NOT` in the same file keeps suicide, sexual crime, killings, drugs and bodies out. Only free photos with a licence go on a card, with photographer and licence on the card and under the post; government and readers' photos stay on the site.
 - `npm run insta` chooses and draws the cards before the build (`static/insta-card.css`, Chrome); they are not kept in the repository. `npm run insta post` sends them (`scripts/lib/instapost.mjs`). `content/insta.json` remembers what was sent, so nothing goes out twice.

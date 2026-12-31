@@ -12,7 +12,8 @@ export const PAGE = '/insta/';
 // Hours in India time. An update inside these hours makes the post; if none comes, that post is left out for the day.
 export const SLOTS = [{ id: 'morning', from: 7, to: 11 }, { id: 'noon', from: 12, to: 17 }, { id: 'evening', from: 18, to: 22 }];
 const istHour = (now) => new Date(now + 198e5).getUTCHours();
-export const slotNow = (now) => SLOTS.find((s) => istHour(now) >= s.from && istHour(now) < s.to)?.id;
+// Before the day "full" (2027-01-08, India time) only the evening post goes out: a slow start for a quiet account.
+export const slotNow = (now, full = '') => SLOTS.find((s) => istHour(now) >= s.from && istHour(now) < s.to && (s.id === 'evening' || new Date(now + 198e5).toISOString().slice(0, 10) >= full))?.id;
 
 // News that does not belong on Instagram, or that could get the account flagged: suicide, sexual crime, drugs, killings.
 const NOT = /ആത്മഹത്യ|ജീവനൊടുക്ക|മരിച്ച നിലയിൽ|തൂങ്ങിമരി|പീഡന|പീഡിപ്പി|ബലാത്സംഗ|ലൈംഗിക|പോക്സോ|അണ്ഡം|നഗ്ന|കഞ്ചാവ്|ഹാഷിഷ്|എംഡിഎംഎ|ലഹരി|മയക്കുമരുന്ന്|കൊലപ്പെടുത്തി|കൊലപാതക|വെട്ടിക്കൊ|കുത്തിക്കൊ|കൊന്നു|മൃതദേഹ|ബോംബ|ഭീകര|തീവ്രവാദ/;
