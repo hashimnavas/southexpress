@@ -4,14 +4,24 @@
  "ai": true,
  "brief": true,
  "title": "ശബരിമല തീർഥാടകൻ കാട്ടാന ആക്രമണത്തിൽ കൊല്ലപ്പെട്ടു",
- "summary": "ശബരിമല വനപാതയിലൂടെയുള്ള യാത്രയ്ക്കിടെ കാട്ടാനയുടെ ആക്രമണത്തിൽ തീർഥാടകൻ കൊല്ലപ്പെട്ടു. സംഭവത്തിൽ തലശ്ശേരി സ്വദേശിയാണ് മരിച്ചതെന്നും മറ്റൊരാൾക്ക് പരിക്കേറ്റതായും റിപ്പോർട്ടുകൾ വ്യക്തമാക്കുന്നു.",
+ "summary": "ശബരിമല തീർഥാടനത്തിനിടെ കാട്ടാനയുടെ ആക്രമണത്തിൽ ഭക്തൻ കൊല്ലപ്പെട്ടു. സംഭവത്തിൽ മറ്റൊരാൾക്ക് പരുക്കേറ്റിട്ടുണ്ട്.",
  "body": [
-  "ശബരിമല വനപാതയിലൂടെയുള്ള യാത്രയ്ക്കിടെ കാട്ടാനയുടെ ആക്രമണത്തിൽ തീർഥാടകൻ കൊല്ലപ്പെട്ടു. സംഭവത്തിൽ തലശ്ശേരി സ്വദേശിയാണ് മരിച്ചതെന്നും മറ്റൊരാൾക്ക് പരിക്കേറ്റതായും റിപ്പോർട്ടുകൾ വ്യക്തമാക്കുന്നു."
+  "ശബരിമല തീർഥാടനത്തിനിടെ കാട്ടാനയുടെ ആക്രമണത്തിൽ ഭക്തൻ കൊല്ലപ്പെട്ടു. സംഭവത്തിൽ മറ്റൊരാൾക്ക് പരുക്കേറ്റിട്ടുണ്ട്."
  ],
  "section": "kerala",
  "importance": 4,
- "date": "2026-12-31T09:54:00.514Z",
+ "date": "2026-12-31T15:10:24.200Z",
  "links": [
+  {
+   "name": "prokerala.com",
+   "url": "https://www.prokerala.com/news/articles/a1855863.html",
+   "title": "Sabarimala pilgrim from Pinarayi Vijayan's home constituency killed in elephant attack"
+  },
+  {
+   "name": "sirajlive.com",
+   "url": "https://www.sirajlive.com/sabarimala-pilgrim-killed-in-wild-elephant-attack-on-pullumedu-forest-path.html",
+   "title": "ശബരിമല തീര്‍ഥാടകന്‍ കാട്ടാന ആക്രമണത്തില്‍ മരിച്ചു; ഒരാള്‍ക്ക് പരുക്ക്"
+  },
   {
    "name": "deccanchronicle.com",
    "url": "https://www.deccanchronicle.com/southern-states/kerala/sabarimala-pilgrim-killed-in-elephant-attack-in-forest-trail-route-2018866",
@@ -38,5 +48,14 @@
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "credit": "Dhinakar01"
- }
+ },
+ "first": "2026-12-31T09:54:00.514Z",
+ "earlier": [
+  {
+   "at": "2026-12-31T09:54:00.514Z",
+   "text": [
+    "ശബരിമല വനപാതയിലൂടെയുള്ള യാത്രയ്ക്കിടെ കാട്ടാനയുടെ ആക്രമണത്തിൽ തീർഥാടകൻ കൊല്ലപ്പെട്ടു. സംഭവത്തിൽ തലശ്ശേരി സ്വദേശിയാണ് മരിച്ചതെന്നും മറ്റൊരാൾക്ക് പരിക്കേറ്റതായും റിപ്പോർട്ടുകൾ വ്യക്തമാക്കുന്നു."
+   ]
+  }
+ ]
 }

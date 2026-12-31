@@ -3,16 +3,25 @@
  "slug": "20261231-12dad3fe",
  "ai": true,
  "brief": true,
- "title": "ഐസിഐസിഐ ബാങ്കിന്റെ ഓൺ‌ലൈൻ സേവനങ്ങൾ തടസ്സപ്പെട്ടു",
- "summary": "ഐസിഐസിഐ ബാങ്കിന്റെ ഡിജിറ്റൽ സേവനങ്ങൾ സാങ്കേതിക തകരാറുമൂലം സ്തംഭിച്ചു. മൊബൈൽ ആപ്പും ഇന്റർനെറ്റ് ബാങ്കിംഗും പ്രവർത്തനരഹിതമായതോടെ നിരവധി ഇടപാടുകാർ ബുദ്ധിമുട്ടിലായി.",
+ "title": "ഐസിഐസിഐ ബാങ്കിന്റെ സേവനങ്ങൾ തടസ്സപ്പെട്ടു",
+ "summary": "സാങ്കേതിക തകരാറിനെ തുടർന്ന് ഐസിഐസിഐ ബാങ്കിന്റെ ഓൺ‌ലൈൻ, മൊബൈൽ ബാങ്കിങ് സേവനങ്ങൾ തടസ്സപ്പെട്ടു. ഇത് സൈബർ ആക്രമണമല്ലെന്ന് ബാങ്ക് വക്താവ് വ്യക്തമാക്കി.",
  "body": [
-  "ഐസിഐസിഐ ബാങ്കിന്റെ ഡിജിറ്റൽ സേവനങ്ങൾ സാങ്കേതിക തകരാറുമൂലം സ്തംഭിച്ചു. മൊബൈൽ ആപ്പും ഇന്റർനെറ്റ് ബാങ്കിംഗും പ്രവർത്തനരഹിതമായതോടെ നിരവധി ഇടപാടുകാർ ബുദ്ധിമുട്ടിലായി.",
-  "ഡിഡിഒഎസ് അറ്റാക്ക് മൂലമാണ് സേവനങ്ങൾ തടസ്സപ്പെട്ടതെന്ന് റിപ്പോർട്ടുകളുണ്ട്."
+  "സാങ്കേതിക തകരാറിനെ തുടർന്ന് ഐസിഐസിഐ ബാങ്കിന്റെ ഓൺ‌ലൈൻ, മൊബൈൽ ബാങ്കിങ് സേവനങ്ങൾ തടസ്സപ്പെട്ടു. ഇത് സൈബർ ആക്രമണമല്ലെന്ന് ബാങ്ക് വക്താവ് വ്യക്തമാക്കി."
  ],
  "section": "india",
- "importance": 3,
- "date": "2026-12-31T13:25:00.369Z",
+ "importance": 4,
+ "date": "2026-12-31T15:10:24.200Z",
  "links": [
+  {
+   "name": "prokerala.com",
+   "url": "https://www.prokerala.com/news/articles/a1855874.html",
+   "title": "ICICI Bank digital services disrupted due to internal technical issue, not cyber breach: Spokesperson"
+  },
+  {
+   "name": "thehindu.com",
+   "url": "https://www.thehindu.com/business/Industry/icici-bank-latest-to-face-digital-outage-disruption-affects-banks-mobile-app-internet-banking-services/article71876959.ece",
+   "title": "ICICI Bank latest to face digital outage; disruption affects bank's mobile app, internet banking services"
+  },
   {
    "name": "manoramanews.com",
    "url": "https://www.manoramanews.com/business/personal-finance/banking/2026/12/31/icici-bank-digital-services-down-customers-report-app-outage-and-failed-transactions.html",
@@ -44,5 +53,15 @@
    "title": "ICICI Bank Hit by Outage as Internet Banking, Mobile App Go Down"
   }
  ],
- "topic": "Computers"
+ "topic": "Computers",
+ "first": "2026-12-31T13:25:00.369Z",
+ "earlier": [
+  {
+   "at": "2026-12-31T13:25:00.369Z",
+   "text": [
+    "ഐസിഐസിഐ ബാങ്കിന്റെ ഡിജിറ്റൽ സേവനങ്ങൾ സാങ്കേതിക തകരാറുമൂലം സ്തംഭിച്ചു. മൊബൈൽ ആപ്പും ഇന്റർനെറ്റ് ബാങ്കിംഗും പ്രവർത്തനരഹിതമായതോടെ നിരവധി ഇടപാടുകാർ ബുദ്ധിമുട്ടിലായി.",
+    "ഡിഡിഒഎസ് അറ്റാക്ക് മൂലമാണ് സേവനങ്ങൾ തടസ്സപ്പെട്ടതെന്ന് റിപ്പോർട്ടുകളുണ്ട്."
+   ]
+  }
+ ]
 }
