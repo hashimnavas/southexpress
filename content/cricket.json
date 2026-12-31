@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T10:29:43.232Z",
+ "at": "2026-12-31T11:39:38.635Z",
  "last": {
   "type": "T20I",
   "no": 3,
@@ -33,6 +33,7 @@
   "ends": null,
   "venue": "Potchefstroom",
   "best": "Tumi Sekhukhune",
+  "bestTeam": "SA",
   "bestPage": "Tumi Sekhukhune",
   "card": "https://www.cricinfo.com/ci/engine/match/1548870.html",
   "source": "https://en.wikipedia.org/wiki/India_women's_cricket_team_in_South_Africa_in_2026%E2%80%9327",
@@ -62,6 +63,7 @@
    "ends": "2027-01-03T18:00:00.000Z",
    "venue": "Kolkata",
    "best": "",
+   "bestTeam": "",
    "bestPage": "",
    "card": "https://www.cricinfo.com/series/zimbabwe-in-india-2026-27-1529223/india-vs-zimbabwe-1st-odi-1529241/live-cricket-score",
    "source": "https://en.wikipedia.org/wiki/Zimbabwean_cricket_team_in_India_in_2026%E2%80%9327"
@@ -89,6 +91,7 @@
    "ends": "2027-01-06T18:00:00.000Z",
    "venue": "Hyderabad",
    "best": "",
+   "bestTeam": "",
    "bestPage": "",
    "card": "https://www.cricinfo.com/series/zimbabwe-in-india-2026-27-1529223/india-vs-zimbabwe-2nd-odi-1529242/live-cricket-score",
    "source": "https://en.wikipedia.org/wiki/Zimbabwean_cricket_team_in_India_in_2026%E2%80%9327"
@@ -116,6 +119,7 @@
    "ends": "2027-01-09T18:00:00.000Z",
    "venue": "Mumbai",
    "best": "",
+   "bestTeam": "",
    "bestPage": "",
    "card": "https://www.cricinfo.com/series/zimbabwe-in-india-2026-27-1529223/india-vs-zimbabwe-3rd-odi-1529243/live-cricket-score",
    "source": "https://en.wikipedia.org/wiki/Zimbabwean_cricket_team_in_India_in_2026%E2%80%9327"
