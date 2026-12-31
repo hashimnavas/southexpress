@@ -1,12 +1,13 @@
 // Reads the feeds, has Gemini write short Malayalam stories, and saves them in content/posts.
 import { createHash } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { get, parsePage, readSource } from './lib/feeds.mjs';
 import { similarity } from './lib/text.mjs';
 import { BRIEF_RULES, briefPrompt, briefSchema, checkBrief, checkMore, dedupe, readHeadlines, toBrief } from './lib/headlines.mjs';
 import { createWriter, QuotaError, withNewModels } from './lib/writer.mjs';
 import { verify } from './lib/guard.mjs';
-import { toRelease } from './lib/releases.mjs';
+import { photoOf, toRelease } from './lib/releases.mjs';
 import { checkedPhoto } from './lib/photos.mjs';
 import { loadConfig, loadFolder, readJson, ROOT, writeJson } from './lib/store.mjs';
 
@@ -35,24 +36,39 @@ const photoFor = (story) => checkedPhoto(story, checked, usedPhotos);
 
 // Government releases go online in full and need no AI. A release that the government changes later is changed here too.
 let releases = 0;
-function saveReleases(source, items) {
-  return items.filter((i) => {
-    if (!i.date || now - Date.parse(i.date) > source.days * 864e5) return false;
-    const id = hash(i.url), date = Date.parse(i.date) > now ? new Date(now).toISOString() : i.date;
-    const old = recent.find((p) => p.id === id), slug = old?.slug || `${date.slice(0, 10).replaceAll('-', '')}-${id.slice(0, 8)}`;
-    if ((config.removed || []).includes(slug) || old?.corrected) return false;
-    const story = toRelease({ ...i, date: old?.date || date }, { id, slug, source });
-    if (!story) return true;
-    if (old?.release && old.title === story.title && old.body.join('\n') === story.body.join('\n')) return false;
-    if (dry) { console.log(`  [dry] release ${story.section}/${story.district || '-'} ${story.importance}: ${story.title}`); return false; }
-    story.photo = old?.photo || photoFor(story);
-    writeJson(join(ROOT, 'content/posts', story.date.slice(0, 7), `${slug}.json`), story);
-    state.seen[id] = { at: new Date(now).toISOString(), done: true, tries: 1 };
-    if (old) recent.splice(recent.indexOf(old), 1);
-    recent.push(story); known.push(story.sourceTitle);
-    releases++;
-    return false;
-  });
+async function releasePhoto(shot, id) {
+  try {
+    const r = await fetch(shot.url, { headers: { 'user-agent': process.env.SITE_UA || 'NewsSiteBuilder/1.0' }, signal: AbortSignal.timeout(25000) });
+    const data = Buffer.from(await r.arrayBuffer());
+    if (!r.ok || data.length > 1e6 || data.readUInt16BE(0) !== 0xffd8) throw new Error(`HTTP ${r.status}, ${data.length} bytes`);
+    writeFileSync(join(ROOT, 'static/photos', `prd-${id}.jpg`), data);
+    return { image: `/photos/prd-${id}.jpg`, imageWidth: shot.w, imageHeight: shot.h, photoBy: 'പി.ആർ.ഡി, കേരള സർക്കാർ' };
+  } catch (e) { console.log(`  photo of release ${id}: ${e.message}`); return null; } // the next run tries again
+}
+async function saveReleases(source, items) {
+  const rest = [];
+  for (const i of items) if (await saveRelease(source, i)) rest.push(i);
+  return rest;
+}
+// True when the item is left to the AI writer.
+async function saveRelease(source, i) {
+  if (!i.date || now - Date.parse(i.date) > source.days * 864e5) return false;
+  const id = hash(i.url), date = Date.parse(i.date) > now ? new Date(now).toISOString() : i.date;
+  const old = recent.find((p) => p.id === id), slug = old?.slug || `${date.slice(0, 10).replaceAll('-', '')}-${id.slice(0, 8)}`;
+  if ((config.removed || []).includes(slug) || old?.corrected) return false;
+  const story = toRelease({ ...i, date: old?.date || date }, { id, slug, source });
+  if (!story) return true;
+  const shot = photoOf(i);
+  if (old?.release && old.title === story.title && old.body.join('\n') === story.body.join('\n') && (old.image || !shot)) return false;
+  if (dry) { console.log(`  [dry] release ${story.section}/${story.district || '-'} ${story.importance}: ${story.title}`); return false; }
+  const got = old?.image ? { image: old.image, imageWidth: old.imageWidth, imageHeight: old.imageHeight, photoBy: old.photoBy } : shot && await releasePhoto(shot, id);
+  if (got) Object.assign(story, got); else story.photo = old?.photo || photoFor(story);
+  writeJson(join(ROOT, 'content/posts', story.date.slice(0, 7), `${slug}.json`), story);
+  state.seen[id] = { at: new Date(now).toISOString(), done: true, tries: 1 };
+  if (old) recent.splice(recent.indexOf(old), 1);
+  recent.push(story); known.push(story.sourceTitle);
+  releases++;
+  return false;
 }
 
 const queues = [];
@@ -61,7 +77,7 @@ for (const source of settings.sources) {
   try {
     let items = await readSource(source);
     working++;
-    if (source.full) items = saveReleases(source, items);
+    if (source.full) items = await saveReleases(source, items);
     const fresh = items.filter((i) => !(state.seen[hash(i.url)]?.done) && (!i.date || now - Date.parse(i.date) < settings.maxAgeHours * 3600e3));
     console.log(`${source.id}: ${items.length} items, ${fresh.length} new`);
     queues.push(fresh.map((i) => ({ ...i, source, section: source.section, sourceName: source.name })));

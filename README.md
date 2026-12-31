@@ -38,7 +38,7 @@ To correct a story, edit its file and add `"corrected": { "at": "<time>", "note"
 - Photos are made smaller in the browser, which also removes the place where they were taken.
 
 ## Government releases
-Press releases from PRD Live run in full and without AI (`scripts/lib/releases.mjs`; `"full": true` in `sources.json`), with the mark "സർക്കാർ അറിയിപ്പ്". `categorySections` gives each PRD category a section and an importance. For 24 hours those with importance 3 or more go before other news in the Kerala and Thiruvananthapuram places, the other front stories and each section; World, India and Gulf keep their places. Job and course notices (2) do not. The front page shows the beginning and the story page the full text. PRD's photos are not used.
+Press releases from PRD Live run in full and without AI (`scripts/lib/releases.mjs`; `"full": true` in `sources.json`), with the mark "സർക്കാർ അറിയിപ്പ്". `categorySections` gives each PRD category a section and an importance. For 24 hours those with importance 3 or more go before other news in the Kerala and Thiruvananthapuram places, the other front stories and each section; World, India and Gulf keep their places. Job and course notices (2) do not. The front page shows the beginning and the story page the full text. PRD's own photos are used with credit (Hashim, 2026-12-31), but not the agency stock pictures it sometimes adds.
 A release that PRD changes within 7 days is changed here too, unless it has a `corrected` note.
 
 ## How AI stories are kept in check

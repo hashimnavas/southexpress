@@ -32,6 +32,7 @@ export function parseWp(json, source) {
     date: day(p.date_gmt + 'Z'),
     text: paragraphs(p.content.rendered).join('\n'),
     categories: p.categories || [],
+    media: p._embedded?.['wp:featuredmedia']?.[0],
     district: (p.categories || []).map((c) => source.categoryDistricts?.[c]).find(Boolean),
   })).filter((i) => i.title && i.url);
 }

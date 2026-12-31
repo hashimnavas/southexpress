@@ -26,6 +26,14 @@ export function toRelease(item, { id, slug, source }) {
   return { id, slug, release: true, title, summary, body, section, district: item.district, importance, date: item.date, source: { name: source.name, url: item.url }, sourceTitle: item.title };
 }
 
+// The release's own photo, in the size of 1024 pixels: { url, w, h }, or null.
+// PRD also uses old stock pictures bought from agencies. Those are not PRD's to give, so only photos uploaded with the release count.
+export function photoOf(item) {
+  const m = item.media, s = m?.media_details?.sizes?.large, days = Math.abs(Date.parse(`${m?.date_gmt || m?.date}Z`) - Date.parse(item.date)) / 864e5;
+  if (!s || s.mime_type !== 'image/jpeg' || !(days < 14) || s.width < s.height * 1.1 || /istock|shutterstock|getty|alamy|dreamstime|adobe/i.test(m.source_url)) return null;
+  return URL.canParse(s.source_url) && new URL(s.source_url).host === 'prdlive.kerala.gov.in' ? { url: s.source_url, w: s.width, h: s.height } : null;
+}
+
 // Fresh releases first, the rest in the order it had. Routine notices, such as job interviews, do not jump the queue.
 export const releasesFirst = (list, now) => {
   const up = (p) => p.release && p.importance >= 3 && now - Date.parse(p.date) < HOURS * 36e5;

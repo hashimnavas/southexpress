@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { opening, releasesFirst, toRelease } from '../scripts/lib/releases.mjs';
+import { opening, photoOf, releasesFirst, toRelease } from '../scripts/lib/releases.mjs';
 import { checkMore } from '../scripts/lib/headlines.mjs';
 import { loadConfig, readJson } from '../scripts/lib/store.mjs';
 
@@ -37,4 +37,9 @@ test('the longer part needs four sites and no new numbers', () => {
   assert.equal(checkMore(b, list, loadConfig()), null);
   assert.match(checkMore({ ...b, ids: [1, 2, 3] }, list, loadConfig()), /fewer/);
   assert.match(checkMore({ ...b, more: b.more.replace('25', '40') }, list, loadConfig()), /40/);
+});
+test('only a photo made for the release is used', () => {
+  const media = (x = {}, s = {}) => ({ date_gmt: '2026-12-30T06:00:00', source_url: 'https://prdlive.kerala.gov.in/a.jpg', media_details: { sizes: { large: { width: 1024, height: 679, mime_type: 'image/jpeg', source_url: 'https://prdlive.kerala.gov.in/a-1024x679.jpg', ...s } } }, ...x });
+  assert.equal(photoOf({ ...item, media: media() }).w, 1024);
+  for (const m of [undefined, media({ date_gmt: '2024-02-07T06:00:00' }), media({ source_url: 'https://prdlive.kerala.gov.in/istockphoto-1.jpg' }), media({}, { width: 819, height: 1024 }), media({}, { source_url: 'https://other.in/a.jpg' })]) assert.equal(photoOf({ ...item, media: m }), null);
 });

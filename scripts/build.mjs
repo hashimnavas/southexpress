@@ -170,7 +170,7 @@ const onPage = once(), onPaper = once();
 // A story printed on the page. Long ones continue on their own page.
 const piece = (p, { h = 3, photo = true, room = 330, cls = '', first = false, pic = onPage } = {}) => {
   const all = words(p), i = photo && pic(p), more = all.length > room + 60 || (p.brief && p.body.length > 1);
-  return `<article class="piece ${cls}"><p class="meta">${ours(p)}<a href="${labelPath(p)}">${label(p)}</a> ${time(p.date)}</p><h${h}><a href="${p.path}">${esc(p.title)}</a></h${h}>${i ? `<figure><a href="${p.path}" tabindex="-1" aria-hidden="true">${img(p, !first)}</a>${i.own ? '' : `<figcaption>ഫയൽ ചിത്രം: ${credit(i)}</figcaption>`}</figure>` : ''}<p class="body">${esc(clip(all, all.length > room + 60 ? room : all.length))}${more ? ` <a class="more" href="${p.path}">തുടർന്ന് വായിക്കാം</a>` : ''}</p></article>`;
+  return `<article class="piece ${cls}"><p class="meta">${ours(p)}<a href="${labelPath(p)}">${label(p)}</a> ${time(p.date)}</p><h${h}><a href="${p.path}">${esc(p.title)}</a></h${h}>${i ? `<figure><a href="${p.path}" tabindex="-1" aria-hidden="true">${img(p, !first)}</a>${i.own ? (p.release && i.by ? `<figcaption>ഫോട്ടോ: ${esc(i.by)}</figcaption>` : '') : `<figcaption>ഫയൽ ചിത്രം: ${credit(i)}</figcaption>`}</figure>` : ''}<p class="body">${esc(clip(all, all.length > room + 60 ? room : all.length))}${more ? ` <a class="more" href="${p.path}">തുടർന്ന് വായിക്കാം</a>` : ''}</p></article>`;
 };
 const print = (p, n) => ({ t: p.title, s: clip(words(p), n), l: label(p), i: ((x) => light(x) || x)(onPaper(p)?.src) });
 const [a1, a2, a3, a4, a5, ...inner] = lead;

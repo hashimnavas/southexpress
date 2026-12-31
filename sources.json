@@ -15,7 +15,7 @@
       "type": "wp",
       "full": true,
       "days": 7,
-      "url": "https://prdlive.kerala.gov.in/wp-json/wp/v2/posts?per_page=50",
+      "url": "https://prdlive.kerala.gov.in/wp-json/wp/v2/posts?per_page=50&_embed=wp:featuredmedia",
       "section": "kerala",
       "why": "Kerala government press releases, given to newspapers to print; used in full",
       "categoryDistricts": {
