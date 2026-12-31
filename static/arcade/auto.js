@@ -1,5 +1,6 @@
 // Auto rickshaw on a Kerala road, seen from behind.
 import { autoNew, autoStep, gearOf, gone, speed } from './rules.js';
+import { label } from '../band.js';
 import { circle, layer, limb, palm, path, sound } from './kit.js';
 const W = 480, H = 640, SKY = 226, LANE = 108;
 const see = (z) => 1 / (1 + z / 7);
@@ -44,6 +45,15 @@ const rick = layer(170, 180, (c) => {
   c.fillStyle = '#a80d23'; c.fillRect(14, 100, 142, 7); c.fillStyle = '#f6f0dc'; c.font = '800 15px Anek,sans-serif'; c.textAlign = 'center'; c.fillText('നാടൻ രാജ', 85, 123); c.fillStyle = '#f2b91d'; c.fillRect(56, 132, 58, 17); c.fillStyle = '#1c1a19'; c.font = '700 12px sans-serif'; c.fillText('KL 07 SE', 85, 145); for (const x of [28, 142]) { circle(c, x, 122, 8, '#e2321f'); circle(c, x - 1, 120, 3, '#ff9d86'); }
 });
 
+// A sponsor's name on a board over the back window, always with the word for advertisement.
+const BOARD = { x: 24, y: 17, w: 122, h: 78 };
+function board(c, ink) {
+  const { x, y, w, h } = BOARD;
+  c.fillStyle = '#00000040'; c.beginPath(); c.roundRect(x, y + 2, w, h, 5); c.fill(); c.fillStyle = '#fff6e2'; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill(); c.strokeStyle = '#a80d23'; c.lineWidth = 2; c.stroke();
+  c.fillStyle = '#1b1719'; c.font = '700 13px Anek,sans-serif'; c.textAlign = 'center'; c.fillText('പരസ്യം', x + w / 2, y + 16);
+  if (ink) c.drawImage(ink, 157, 55, 710, 290, x + 3, y + 22, w - 6, (w - 6) * 290 / 710);
+}
+
 // Gear and speed, like a dashboard dial.
 function dial(c, x, y, s, calm) {
   const kmh = Math.round(speed(s.t) * 1.6), hot = s.gear > 3, a = (k) => Math.PI * (0.75 + 1.5 * k), pop = calm ? 0 : Math.max(0, 1 - s.shift / 24);
@@ -55,6 +65,7 @@ function dial(c, x, y, s, calm) {
 
 export default {
   id: 'auto', title: 'ഓട്ടോ ഓട്ടം', unit: 'പോയിന്റ്', how: 'ഇടത്തോ വലത്തോ തൊട്ട് ഓട്ടോ മാറ്റുക. കുഴി, പശു, ബസ് എന്നിവ ഒഴിവാക്കി നാണയങ്ങൾ എടുക്കുക. ഒരു മിനിറ്റ് കഴിഞ്ഞാൽ ഗിയർ കയറിക്കൊണ്ടേയിരിക്കും!', keys: 'കമ്പ്യൂട്ടറിൽ: ← → കീകൾ',
+  async sponsor(name) { const ink = name && await label(name, false); board(rick.getContext('2d'), ink); },
   start: (seed) => ({ ...autoNew(seed), seed, go: 0, dirs: [], moves: [], pos: 0, tilt: 0, gear: 1, shift: 99, pops: [], dead: 0, over: false, end: false }),
   act(s, dir) { if (!s.dead) { s.dirs.push(dir); sound.play('turn'); } },
   step(s) {

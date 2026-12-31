@@ -80,7 +80,7 @@ vec2 c=p-vec2(.10,-.02)-.004*vec2(sin(time*.7),cos(time*.53));float r=dot(c,c);
 l+=lamp*(vec3(.82,.68,.40)*exp(-r*7.)+vec3(.16,.10,.03)*exp(-r*1.6));
 o=vec4(l*.5,1);}`;
 export const FS_RAIN = `#version 300 es
-precision highp float;${TABLE}uniform sampler2D frame;uniform float time,rain,show,ratio;uniform vec3 cup;uniform vec4 dish,set;uniform vec3 side;
+precision highp float;${TABLE}uniform sampler2D frame;uniform float time,rain,show,ratio;uniform vec3 cup;uniform vec4 dish,set,card;uniform vec3 side;
 vec3 h3(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h3(i).x,h3(i+vec2(1,0)).x,f.x),mix(h3(i+vec2(0,1)).x,h3(i+1.).x,f.x),f.y);}
 vec2 see(vec2 p){vec4 q=cam*vec4(p,0,1);return lens*q.xy/-q.z*.5+.5;}
@@ -88,7 +88,7 @@ vec3 pic(vec2 f){f=clamp(f,.001,.999);return textureLod(frame,vec2(f.x,(1.-f.y)*
 float paper(vec2 f){f=clamp(f,.001,.999);return textureLod(frame,vec2(f.x*.5,2./3.+(1.-f.y)/3.),0.).r;}
 // how far a place on the table is from the glass, the plate and the paper
 float dry(vec2 p){vec2 a=cup.xy,b=(cup.xy-eye.xy)*.115/(eye.z-.115),q=p-a;float k=clamp(dot(q,b)/dot(b,b),0.,1.);float d=length(q-b*k)-.040;
-d=min(d,min(length(p-dish.xy)-dish.z,length(p-side.xy)-side.z));vec2 s=abs(p-set.xy)-set.zw;d=min(d,length(max(s,0.))+min(max(s.x,s.y),0.));vec2 e=abs(p-vec2(.17,0.))-vec2(.17,.24);return min(d,length(max(e,0.))+min(max(e.x,e.y),0.)-.006);}
+d=min(d,min(length(p-dish.xy)-dish.z,length(p-side.xy)-side.z));vec2 s=abs(p-set.xy)-set.zw;d=min(d,length(max(s,0.))+min(max(s.x,s.y),0.));s=abs(p-card.xy)-card.zw;d=min(d,length(max(s,0.))+min(max(s.x,s.y),0.));vec2 e=abs(p-vec2(.17,0.))-vec2(.17,.24);return min(d,length(max(e,0.))+min(max(e.x,e.y),0.)-.006);}
 void main(){vec2 nd=(sc*2.-1.)/fit.xy-fit.zw,p=spot(nd);vec3 c=vec3(0);float a=0.;
 // measured here, because Windows draws a broken mosaic if it is asked for inside the loop
 float fine=.9*length(fwidth(p));

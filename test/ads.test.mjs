@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { adsPage, lineAd, ratesPage, ratesText, RATES_PDF, readTariff, sponsorsOn, withPdf, teaAd } from '../scripts/lib/ads.mjs';
+import { adsPage, lineAd, ratesPage, ratesText, RATES_PDF, readTariff, SPOTS, tableAd, sponsorsOn, withPdf, teaAd } from '../scripts/lib/ads.mjs';
 import { BANNERS, banner, bannersOn } from '../scripts/lib/banners.mjs';
 import { memoryDb } from '../scripts/lib/memory-db.mjs';
+import { SPOTS as BOOKED } from '../play/bookings.mjs';
 import { LIMITS, play } from '../play/server.mjs';
 const ok = { name: 'A & B <Shop>', url: 'https://shop.example/', from: '2027-01-01', to: '2027-01-31' };
 
@@ -14,15 +15,16 @@ test('a sponsor shows only on its days, and a faulty entry is left out', () => {
   assert.deepEqual(sponsorsOn(undefined, '2027-01-10'), {});
 });
 test('every sponsor is labelled, and a free place says nothing false', () => {
-  for (const html of [teaAd(ok), lineAd(ok)]) { assert.match(html, /പരസ്യം/); assert.match(html, /rel="sponsored noopener"/); assert.ok(html.includes('A &amp; B &lt;Shop&gt;')); }
-  assert.equal(teaAd(undefined), ''); assert.match(lineAd(undefined), /href="\/advertise\/"/);
+  for (const html of [teaAd(ok), lineAd(ok), tableAd(ok)]) { assert.match(html, /പരസ്യം/); assert.match(html, /rel="sponsored noopener"/); assert.ok(html.includes('A &amp; B &lt;Shop&gt;')); }
+  assert.equal(teaAd(undefined), ''); assert.equal(tableAd(undefined), ''); assert.match(lineAd(undefined), /href="\/advertise\/"/);
 });
+test('the booking places are the same on the site and the server', () => assert.deepEqual(SPOTS, BOOKED));
 test('WhatsApp appears only when a number is given', () => {
   assert.ok(!adsPage({ email: 'a@b.c', adsWhatsapp: '' }).includes('wa.me')); assert.ok(adsPage({ email: 'a@b.c', adsWhatsapp: '+971 50 000 0000' }).includes('wa.me/971500000000?'));
 });
 test('the price list uses the booking prices and is absent without them', () => {
-  const c = { email: 'a@b.c', url: 'https://x.example', adsWhatsapp: '919800000000', adsPay: '9800000000', adPrices: { tea: 1000, cricket: 500, gold: 700 }, tariff: readTariff('910000, 820000,730000,640000,55000,46000,37000') };
-  for (const sum of ['₹1,000', '₹4,000', '₹500', '₹2,000', '₹700', '₹2,800', '₹9,10,000', '₹46,000']) assert.ok(ratesPage(c).includes(`<td>${sum}</td>`), sum);
+  const c = { email: 'a@b.c', url: 'https://x.example', adsWhatsapp: '919800000000', adsPay: '9800000000', adPrices: { tea: 1000, cricket: 500, gold: 700, auto: 600, radio: 1100, table: 1300 }, tariff: readTariff('910000, 820000,730000,640000,55000,46000,37000') };
+  for (const sum of ['₹1,000', '₹4,000', '₹500', '₹2,000', '₹700', '₹2,800', '₹600', '₹4,400', '₹5,200', '₹9,10,000', '₹46,000']) assert.ok(ratesPage(c).includes(`<td>${sum}</td>`), sum);
   assert.ok(!ratesPage(c).includes(RATES_PDF)); assert.ok(withPdf(ratesPage(c)).includes(`href="${RATES_PDF}" download`)); assert.ok(!adsPage(c).includes(RATES_PDF));
   const open = adsPage(c); assert.match(open, /Footer Banner/); for (const sum of ['₹9,10,000', '₹8,20,000', '₹7,30,000', '₹6,40,000', '₹55,000', '₹46,000', '₹37,000', '/rates']) assert.ok(!open.includes(sum), `${sum} is public`);
   assert.match(ratesText(c), /₹37,000.*₹500/); for (const bad of [undefined, '', '1,2,3', '1,2,3,4,5,6,x', '1,2,3,4,5,6,0']) assert.equal(readTariff(bad), null); assert.equal(ratesPage({ ...c, adPrices: { ...c.adPrices, gold: 0 } }), '');

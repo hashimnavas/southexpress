@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asWav, broadcast, keyOf, sane, script, seconds, speak, stillGood } from '../scripts/lib/radio.mjs';
+import { adFile, adLine, asWav, broadcast, keyOf, sane, script, seconds, speak, stillGood } from '../scripts/lib/radio.mjs';
 const list = [1, 2, 3, 4, 5].map((n) => ({ title: `വാർത്ത ${n}`, say: 'ഒരു ചെറിയ വാക്യം', path: `/news/${n}/` }));
 const text = script(list), pcm = (sec) => Buffer.alloc(24000 * 2 * sec, 1);
 const reply = (sec) => ({ ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/L16;rate=24000', data: pcm(sec).toString('base64') } }] } }] }) });
@@ -30,4 +30,8 @@ test('an old bulletin is dropped when it is old, odd, or a story in it is gone',
   assert.ok(!stillGood(old, (p) => p !== '/news/3/', now));
   assert.ok(!stillGood({ ...old, at: '2026-12-29T08:00:00Z' }, () => true, now));
   assert.ok(!stillGood({ ...old, file: '/../x.mp3' }, () => true, now)); assert.ok(!stillGood(null, () => true, now));
+});
+test('the sponsor is announced as an advertisement, in a sound of its own', () => {
+  assert.match(adLine('Achu Bakery'), /^പരസ്യം\..*Achu Bakery\.$/); assert.match(adFile(adLine('A')), /^\/radio\/ad-[0-9a-f]{12}\.mp3$/);
+  assert.notEqual(adFile(adLine('A')), adFile(adLine('B'))); assert.ok(!text.includes('പരസ്യം'));
 });

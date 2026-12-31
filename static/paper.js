@@ -3,6 +3,7 @@
 // The pictures are rendered in 3D beforehand; today's stories are printed onto the moving pages here.
 import { FS_LIGHT, FS_RAIN, follow } from './mood.js';
 import { radio } from './radio.js';
+import { calendar, corners, SHEET } from './cal.js';
 
 const stage = document.querySelector('.desk');
 const news = JSON.parse(document.querySelector('#print')?.textContent || 'null');
@@ -14,6 +15,8 @@ const DISH = [[0.05, 0.345, 0.094, 0], [-0.415, 0.232, 0.094, 0]]; // where the 
 const FEAST = { onam: [[0.008, 0.368, 0.13, 0], [-0.378, 0.162, 0.14, 0], [0.465, 0.23, 0.065]], vishu: [[0.004, 0.374, 0.125, 0], [-0.40, 0.21, 0.125, 0], [0.47, 0.19, 0.105]], eid: [[0.02, 0.36, 0.125, 0], [-0.36, 0.15, 0.10, 0], [0.45, 0.232, 0.065]], christmas: [[0.002, 0.372, 0.13, 0], [-0.39, 0.205, 0.13, 0], [0.48, 0.23, 0.10]], newyear: [[-0.006, 0.36, 0.135, 0], [-0.35, 0.185, 0.115, 0], [0.45, 0.2, 0.06]] };
 // The old radio: its picture's place in the first picture of the scene (x0, y0, x1, y1), the radio itself in it, the ground it hides from the rain (middle and half size, metres), and when it fades.
 const SET = [{ kind: 'tall', box: [0.46, 0.10, 0.86, 0.30], body: [0.52, 0.113, 0.784, 0.226], ground: [0.245, 0.355, 0.105, 0.09], gone: 0.40 }, { kind: 'wide', box: [0.21, 0.05, 0.49, 0.39], body: [0.235, 0.12, 0.423, 0.365], ground: [-0.126, 0.166, 0.112, 0.105], gone: 0.19 }];
+// The sponsor's calendar: its middle on the table, its turn and size, on phones, wide screens and tablets, whose picture has less room at the left. It is clear of every festival table.
+const CAL = [[[0.212, -0.319], -0.05, 0.92], [[-0.272, -0.052], 0.07, 0.74], [[-0.17, -0.132], 0.05, 0.62]];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ss = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const wave = (x, y) => 0.0011 * Math.sin(x * 21 + 1.3) * Math.sin(y * 13 + 0.4) + 0.0007 * Math.sin(x * 47 + y * 31);
@@ -163,7 +166,7 @@ function engine(canvas, cams, pages, tall, dish, side) {
   for (let j = 0; j <= NT; j++) for (let i = 0; i <= NS; i++) { const x = i / NS * W, y = (j / NT - 0.5) * H; under[n++] = x; under[n++] = y; under[n++] = H0 + wave(x, y) + crease(j / NT); }
   const cover = new Float32Array(count * 3), G1 = grid(under), G2 = grid(cover);
   const ratio = tall ? 9 / 16 : 16 / 9;
-  let fit = [1, 1, 0, 0], shown = -1, wrap = null, set = null;
+  let fit = [1, 1, 0, 0], shown = -1, wrap = null, set = null, card = null;
   const size = () => { const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } const v = w / h; const sx = Math.max(1, ratio / v), sy = Math.max(1, v / ratio); fit = [sx, sy, tall ? (1 - 1 / sx) * 0.7 : 0, tall ? 0 : 0]; };
   const cam4 = (m) => { const [a, b, c, x, d, e, f, y, g, h, i, z] = m; return new Float32Array([a, b, c, 0, d, e, f, 0, g, h, i, 0, -(a * x + d * y + g * z), -(b * x + e * y + h * z), -(c * x + f * y + i * z), 1]); };
   return {
@@ -174,6 +177,12 @@ function engine(canvas, cams, pages, tall, dish, side) {
       for (let i = 0; i <= S; i++) for (const up of [0, 1]) { v.push(...onBand(cams[0], i / S, up)); t.push(i / S, 1 - up); }
       const o = gl.createVertexArray(); gl.bindVertexArray(o); for (const [i, d, n] of [[0, v, 3], [1, t, 2]]) { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); }
       gl.activeTexture(gl.TEXTURE1); wrap = { ...E, o, n: v.length / 3, ink: tex(ink, true) };
+    },
+    // The calendar lies flat on the table, so it is drawn like the band, before the page.
+    card(ink, at) {
+      const E = prog(VS_BAND, FS_CARD), o = gl.createVertexArray(), v = corners(...at).flatMap(([x, y]) => [x, y, 0.001]); gl.bindVertexArray(o);
+      for (const [i, d, n] of [[0, v, 3], [1, [0, 0, 1, 0, 0, 1, 1, 1], 2]]) { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); }
+      gl.activeTexture(gl.TEXTURE1); card = { ...E, o, ink: tex(ink, true), dry: [...at[0], at[2] * SHEET.w / 2 + 0.008, at[2] * SHEET.h / 2 + 0.008] };
     },
     // The radio's two pictures, with its dial dark and lit.
     radio(off, lit, at) { const S = prog(VS_SET, FS_SET); gl.activeTexture(gl.TEXTURE1); set = { ...S, at, off: tex(off, true), lit: tex(lit, true) }; },
@@ -190,6 +199,7 @@ function engine(canvas, cams, pages, tall, dish, side) {
       gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, frame);
       gl.useProgram(A.p); gl.uniform4fv(A.u.fit, fit); gl.uniform1i(A.u.frame, 0); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (set && air.radio > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(set.p); gl.uniform4fv(set.u.fit, fit); gl.uniform4fv(set.u.box, set.at.box); gl.uniform1f(set.u.show, air.radio); gl.uniform1f(set.u.glow, air.glow); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, set.off); gl.uniform1i(set.u.off, 1); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, set.lit); gl.uniform1i(set.u.lit, 2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND); }
+      if (card && air.name > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(card.p); gl.uniform4fv(card.u.fit, fit); gl.uniform2fv(card.u.lens, lens); gl.uniformMatrix4fv(card.u.cam, false, M); gl.uniform1f(card.u.show, air.name); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, card.ink); gl.uniform1i(card.u.ink, 1); gl.bindVertexArray(card.o); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND); }
       gl.enable(gl.DEPTH_TEST); gl.useProgram(B.p); gl.uniform4fv(B.u.fit, fit); gl.uniform2fv(B.u.lens, lens); gl.uniformMatrix4fv(B.u.cam, false, M); gl.uniform1i(B.u.frame, 0); gl.uniform1i(B.u.front, 1); gl.uniform1i(B.u.back, 2);
       const page = (g, f, b, two) => { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, f); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, b); gl.uniform1f(B.u.two, two); gl.bindVertexArray(g.v); gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0); };
       if (k.p > 0) page(G1, p3, p3, 0);
@@ -199,7 +209,7 @@ function engine(canvas, cams, pages, tall, dish, side) {
       if (mood.rain) {
         R ??= prog(VS_FULL, FS_RAIN); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); onTable(R); gl.uniform1f(R.u.time, performance.now() / 1000); // rain that stands still looks broken, so it falls for people who ask for less motion too
        
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, frame); gl.uniform1i(R.u.frame, 0); gl.uniform1f(R.u.rain, mood.rain); gl.uniform1f(R.u.show, air.drops); gl.uniform1f(R.u.ratio, canvas.width / canvas.height); gl.uniform3f(R.u.cup, cams[0].t[0], cams[0].t[1], 0); gl.uniform4f(R.u.dish, ...dish); gl.uniform3f(R.u.side, ...side); gl.uniform4fv(R.u.set, set && air.radio > 0 ? set.at.ground : [9, 9, 0, 0]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, frame); gl.uniform1i(R.u.frame, 0); gl.uniform1f(R.u.rain, mood.rain); gl.uniform1f(R.u.show, air.drops); gl.uniform1f(R.u.ratio, canvas.width / canvas.height); gl.uniform3f(R.u.cup, cams[0].t[0], cams[0].t[1], 0); gl.uniform4f(R.u.dish, ...dish); gl.uniform3f(R.u.side, ...side); gl.uniform4fv(R.u.set, set && air.radio > 0 ? set.at.ground : [9, 9, 0, 0]); gl.uniform4fv(R.u.card, card && air.name > 0 ? card.dry : [9, 9, 0, 0]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       // steam and leaf shadows are alive even when nobody scrolls
       const [x, y, z] = k.t, e = (a, b, c) => { const q = [0, 1, 2].map((r) => M[r] * a + M[4 + r] * b + M[8 + r] * c + M[12 + r]); return [lens[0] * q[0] / -q[2] * 0.5 + 0.5, lens[1] * q[1] / -q[2] * 0.5 + 0.5, -q[2]]; };
@@ -232,6 +242,9 @@ const VS_BAND = `#version 300 es
 in vec3 v;in vec2 t;uniform mat4 cam;uniform vec4 fit;uniform vec2 lens;out vec2 uv;void main(){vec4 q=cam*vec4(v,1);vec2 n=lens*q.xy/-q.z;uv=t;float d=-q.z;gl_Position=vec4((n+fit.zw)*fit.xy*d,0.,d);}`;
 const FS_BAND = `#version 300 es
 precision mediump float;in vec2 uv;uniform sampler2D ink;uniform float show;out vec4 o;void main(){float e=abs(uv.x*2.-1.);vec3 c=texture(ink,uv).rgb*(1.-.42*e*e)*mix(.86,1.,smoothstep(0.,.5,uv.x));float a=show*smoothstep(1.,.96,e);o=vec4(c*a,a);}`;
+
+const FS_CARD = `#version 300 es
+precision mediump float;in vec2 uv;uniform sampler2D ink;uniform float show;out vec4 o;void main(){vec4 c=texture(ink,uv);float a=c.a*show;o=vec4(c.rgb*mix(.80,.95,uv.x)*a,a);}`;
 
 // ---------- birds, and the rustle of the page
 const sound = (() => {
@@ -309,7 +322,12 @@ async function begin() {
   };
   // The sponsor, if there is one: a band on the glass and a card on the table, until the hand comes.
   const tag = stage.querySelector('.tag'), named = () => 1 - ss((pos - 0.05) / 0.04);
-  const put = () => { if (!tag) return; const [x, y] = tall ? e.place(0.05, 0.035) : e.place(-0.05, -0.055); tag.style.left = `${Math.max(12, x)}px`; tag.style.top = `${y}px`; };
+  // The calendar takes the card's usual place, so the card then lies below the glass on phones and beside it on computers.
+  const cal = stage.querySelector('.shopcal'), lie = CAL[tall ? 0 : innerWidth / innerHeight > 1.55 ? 1 : 2];
+  if (cal) { e.card(await calendar(cal.dataset.shop), lie); cal.hidden = false; }
+  const put = () => {
+    if (cal) { const [[gx, gy]] = [cams[0].t], p = corners(...lie).map(([x, y]) => e.place(x - gx, y - gy)), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]), x = Math.min(...xs), y = Math.min(...ys); Object.assign(cal.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(...xs) - x}px`, height: `${Math.max(...ys) - y}px` }); }
+    if (!tag) return; const [x, y] = tall ? cal ? e.place(-0.075, -0.034) : e.place(0.05, 0.035) : cal ? e.place(0.045, 0.02) : e.place(-0.05, -0.055); tag.style.left = `${Math.max(12, x)}px`; tag.style.top = `${y}px`; };
   if (tag) { const { label, onBand } = await import('./band.js'); e.wrap(await label(tag.querySelector('b').textContent), onBand); }
   // The radio, once there is something to hear. The button over it belongs to static/radio.js.
   const set = SET[tall ? 0 : 1], key = stage.querySelector('.radio'); let seenAt = 0, glow = 0;
@@ -332,6 +350,7 @@ async function begin() {
     broad.style.pointerEvents = pos > 0.97 ? '' : 'none';
     cue.style.opacity = 1 - ss(pos / 0.06);
     if (seenAt) { const h = heard(); key.style.opacity = h; key.style.visibility = h > 0.05 ? '' : 'hidden'; }
+    if (cal) cal.style.visibility = named() > 0.05 ? '' : 'hidden';
     if (tag) { tag.style.opacity = named(); tag.style.visibility = named() > 0.05 ? '' : 'hidden'; }
     document.body.classList.toggle('reading', pos > 0.9);
   };

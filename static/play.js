@@ -86,7 +86,7 @@ async function know() {
   return true;
 }
 // The batter wears the reader's nickname.
-const stages = {}, sponsor = $('#cricket').dataset.ad;
+const stages = {};
 const dress = () => { const p = stages.cricket; if (p) { p.game.wear(me.nick); p.set(p.state()); } };
 const after = async () => { await know(); ranks(); };
 
@@ -125,7 +125,7 @@ await dared();
 await document.fonts.load('800 20px Anek', 'സൗത്ത്').catch(() => {});
 const [{ stage }, { sound }, ...games] = await Promise.all(['stage', 'kit', 'cricket', 'auto'].map((f) => import(`./arcade/${f}.js`)));
 for (const { default: game } of games) {
-  if (sponsor) game.sponsor?.(sponsor);
+  const shop = $(`#${game.id}`).dataset.ad; if (shop) await game.sponsor(shop);
   let next = null, real = false; // next: the promise of the seed for the following game
   const c = dare?.game === game.id ? dare.id : null, ask = (body) => api(game.id, c ? { ...body, c } : body);
   stages[game.id] = stage($(`#${game.id} .ground`), game, {

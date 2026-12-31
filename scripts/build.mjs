@@ -15,13 +15,13 @@ import { calendarBox, cricketBox, mineBox, goldBox, gamesBox, moneyBoard, playPa
 import { myPaperBox, myPaperPage } from './lib/mypaper.mjs';
 import { banner, bannersOn } from './lib/banners.mjs';
 import { sellPage } from './lib/sell.mjs';
-import { adsPage, noticesOn, RATES_PDF, lineAd, ratesPage, ratesText, readTariff, sponsorsOn, teaAd } from './lib/ads.mjs';
+import { adsPage, noticesOn, RATES_PDF, lineAd, ratesPage, ratesText, readTariff, sponsorsOn, tableAd, teaAd } from './lib/ads.mjs';
 import { NOTICE_PAGES, noticesBox, noticesPage } from './lib/notices.mjs';
 import { frontKinds, KINDS, tipOf } from './lib/daily.mjs';
 import { dayName, edition, noon, papersBox, papersOf, papersPage } from './lib/papers.mjs';
 import { asPosts } from './lib/own.mjs';
 import { festivals } from './lib/festivals.mjs';
-import { onAir, radioIndex, radioKey, radioTool } from './lib/radio.mjs';
+import { adLine, onAir, radioIndex, radioKey, radioTool } from './lib/radio.mjs';
 import { redirects } from './lib/redirects.mjs';
 import { releasesFirst } from './lib/releases.mjs';
 import { topFirst } from './lib/top.mjs';
@@ -226,7 +226,7 @@ const sceneVersion = createHash('sha1').update(sceneTables.split(' ').flatMap((t
 // Old papers: past days, each with its own top story.
 const papers = papersOf(posts, now).map((x) => { const e = edition(x.posts, c.sections, picture); return { ...x, ...e, first: e.lead[0] }; });
 const home = lead.length ? `<section class="desk" aria-label="മേശപ്പുറത്തെ പത്രം"><div class="pin" data-tables="${sceneTables}" data-feasts="${feasts}" data-v="${sceneVersion}" data-alt="മേശപ്പുറത്ത് ആവി പറക്കുന്ന ഗ്ലാസും ഇന്നത്തെ സൗത്ത് എക്സ്പ്രസ്സ് പത്രവും"><noscript><img src="/table/wide/wood/still-chai.jpg" alt=""></noscript><script src="/pick.js"></script><canvas aria-hidden="true"></canvas>
-${worldTick()}${weather ? `<p class="now" hidden ${PLACES.slice(0, 14).map(([id, name]) => `data-${id}="${name}"`).join(' ')}></p>` : ''}${teaAd(sponsors.tea)}${preview ? '' : radioKey}
+${worldTick()}${weather ? `<p class="now" hidden ${PLACES.slice(0, 14).map(([id, name]) => `data-${id}="${name}"`).join(' ')}></p>` : ''}${teaAd(sponsors.tea)}${tableAd(sponsors.table)}${preview ? '' : radioKey}
 <a class="cue" href="#main"><span>പത്രം തുറക്കാൻ താഴേക്ക് നീക്കുക</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
 <main id="main" class="broad"><header class="plate"><div class="title"><p id="day"><b>${leafDay.num}</b><span>${leafDay.month}</span><span>${leafDay.week}</span><span>${leafDay.era}</span></p><h1><img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347"></h1></div>${facts.length ? `<p class="facts">${facts.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
 <nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${preview ? '' : radioIndex}${arena ? '<a class="toplay" href="/play/">കളികൾ</a>' : ''}${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}${notices ? NOTICE_PAGES.map((x) => `<a href="#${x.page}">${x.title}</a>`).join('') : ''}<a href="#helps">അറിഞ്ഞിരിക്കാം</a>${arena ? '<a href="#photo">ഇന്നത്തെ ഫോട്ടോ</a><a href="#predict">പ്രവചിക്കൂ</a><a href="#problems">നാട്ടിലെ പ്രശ്നം</a>' : ''}${preview ? '' : '<a href="#mypaper">എന്റെ പത്രം</a>'}${papers.length ? '<a href="#papers">പഴയ പത്രങ്ങൾ</a>' : ''}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
@@ -242,14 +242,14 @@ ${papersBox(papers, img)}
 ${headlines.length ? `<section class="sec" id="others" aria-labelledby="el"><h2 id="el">മറ്റു മാധ്യമങ്ങളിൽ<a href="/headlines/">എല്ലാം കാണാം</a></h2><div class="else"><ul>${headlines.slice(0, 24).map(headline).join('')}</ul>${gdelt}</div></section>` : ''}
 <section class="sec mydist" aria-labelledby="md"><h2 id="md">ജില്ലകളിലെ വാർത്തകൾ</h2><div class="dl">${c.districts.map((d) => `<a href="/districts/${d.id}/" data-d="${d.id}">${d.name}</a>`).join('')}</div></section>
 ${poster('foot')}<div class="imprint"><p><b>${esc(c.name)}</b> ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a> ${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join(' ')}</p><p class="ai">${[posts.some((p) => p.own) && '“സ്വന്തം വാർത്ത” എന്നു കാണുന്നവ ഞങ്ങൾ എഴുതിയത്.', posts.some((p) => p.release) && '“സർക്കാർ അറിയിപ്പ്” എന്നു കാണുന്നവ സർക്കാരിന്റെ പത്രക്കുറിപ്പുകൾ.'].filter(Boolean).join(' ')} ${posts.some((p) => p.own || p.release) ? 'മറ്റുള്ളവ' : 'ഇവിടത്തെ വാർത്തകൾ'} AI സഹായത്തോടെ ചുരുക്കിയതാണ്; ഉറവിടം അവയിലുണ്ട്. <a href="/about/">കൂടുതൽ അറിയാം</a></p></div></main>
-<p class="tools">${arena ? '<a class="playbtn" href="/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10a5 5 0 015 5l.8 5.2a2.6 2.6 0 01-4.6 1.9L16 15H8l-2.200 3.100a2.600 2.600 0 01-4.600-1.900L2 11a5 5 0 015-5zm0 3v1.500H5.500v1.500H7v1.500h1.500V12H10v-1.500H8.500V9zm8.500 0a1.200 1.200 0 100 2.400 1.200 1.200 0 000-2.400zm2.500 2.200a1.200 1.200 0 100 2.400 1.200 1.200 0 000-2.400z" fill-rule="evenodd"/></svg>കളിക്കാം</a>' : ''}<button type="button" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9z"/><path class="on" d="M16 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>കിളിനാദം കേൾക്കാം</span></button>${preview ? '' : radioTool}</p>${preview ? '' : onAir}
+<p class="tools">${arena ? '<a class="playbtn" href="/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10a5 5 0 015 5l.8 5.2a2.6 2.6 0 01-4.6 1.9L16 15H8l-2.200 3.100a2.600 2.600 0 01-4.600-1.900L2 11a5 5 0 015-5zm0 3v1.500H5.500v1.500H7v1.500h1.500V12H10v-1.500H8.500V9zm8.500 0a1.200 1.200 0 100 2.400 1.200 1.200 0 000-2.400zm2.500 2.200a1.200 1.200 0 100 2.400 1.200 1.200 0 000-2.400z" fill-rule="evenodd"/></svg>കളിക്കാം</a>' : ''}<button type="button" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9z"/><path class="on" d="M16 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>കിളിനാദം കേൾക്കാം</span></button>${preview ? '' : radioTool}</p>${preview ? '' : onAir(lineAd(sponsors.radio))}
 ${market ? `<script type="application/json" id="market">${JSON.stringify({ ...market, days: market.days.slice(-3) })}</script>` : ''}
 <script type="application/json" id="print">${JSON.stringify(proof).replace(/</g, '\\u003c')}</script>`
   : '<main id="main"><h1>വാർത്തകൾ ഉടൻ എത്തും</h1></main>';
 save('/', layout({ path: '/', active: '', bare: true, body: home, jsonld: { '@context': 'https://schema.org', '@type': 'NewsMediaOrganization', name: c.nameEn, alternateName: c.name, url: c.url, email: c.email, sameAs: [c.whatsapp, c.instagram] } }));
 
 // What the radio reads: scripts/radio.mjs adds the sound to this file.
-if (!preview) save('/radio.json', JSON.stringify({ at: now.toISOString(), list: lead.slice(0, 5).map((p) => ({ title: p.title, say: clip(p.summary || words(p), 260), path: p.path })) }));
+if (!preview) save('/radio.json', JSON.stringify({ at: now.toISOString(), list: lead.slice(0, 5).map((p) => ({ title: p.title, say: clip(p.summary || words(p), 260), path: p.path })), ...(sponsors.radio ? { ad: { name: sponsors.radio.name, say: adLine(sponsors.radio.name) } } : {}) }));
 
 save('/headlines/', layout({ title: 'മറ്റു മാധ്യമങ്ങളിലെ തലക്കെട്ടുകൾ', path: '/headlines/', active: 'headlines', noindex: true, body: `<h1 class="ptitle">മറ്റു മാധ്യമങ്ങളിൽ</h1>${gdelt}<div class="else page"><ul>${headlines.map(headline).join('') || '<li>ഇപ്പോൾ തലക്കെട്ടുകളില്ല.</li>'}</ul></div>` }));
 
@@ -306,7 +306,7 @@ ${related.length ? `<aside class="rel" aria-labelledby="rl"><h2 id="rl">കൂ�
 // Fixed pages, search, 404
 for (const p of pages) save(`/${p.slug}/`, layout({ title: p.title, path: `/${p.slug}/`, description: p.body[0], script: p.slug === 'advertise' && !preview ? '/ads.js' : '', body: p.slug === 'advertise' ? adsPage(c) : `<article class="story fixed"><h1>${p.title}</h1><div class="text">${p.body.map((x) => x.startsWith('## ') ? `<h2>${esc(x.slice(3))}</h2>` : `<p>${link(x)}</p>`).join('')}</div></article>` }));
 if (!preview && ratesPage(c)) save('/rates/', layout({ title: 'പരസ്യ നിരക്കുകൾ', path: '/rates/', noindex: true, description: ratesText(c), body: ratesPage(c) }));
-if (arena) save('/play/', layout({ title: 'കളിക്കളം', path: '/play/', active: 'play', description: 'ക്രിക്കറ്റ്, ഓട്ടോ ഓട്ടം, സ്വർണവില, ക്രിക്കറ്റ് പ്രവചനം: ലീഡർബോർഡ് സഹിതം മലയാളം കളികൾ.', script: '/play.js', body: playPage(c.districts, sponsors.cricket) }));
+if (arena) save('/play/', layout({ title: 'കളിക്കളം', path: '/play/', active: 'play', description: 'ക്രിക്കറ്റ്, ഓട്ടോ ഓട്ടം, സ്വർണവില, ക്രിക്കറ്റ് പ്രവചനം: ലീഡർബോർഡ് സഹിതം മലയാളം കളികൾ.', script: '/play.js', body: playPage(c.districts, sponsors.cricket, sponsors.auto) }));
 if (!preview) save('/mypaper/', layout({ title: 'നിങ്ങളുടെ പേരും പത്രത്തിൽ', path: '/mypaper/', active: 'mypaper', image: '/mypaper-share.jpg', description: 'പിറന്നാളിനും വിവാഹത്തിനും പ്രിയപ്പെട്ടവരുടെ പേരിൽ ഒരു ഒന്നാം പേജ് ഉണ്ടാക്കി പങ്കിടാം. വിനോദത്തിനു മാത്രം.', script: '/mypaper.js', body: myPaperPage(c.districts) }));
 if (arena) save('/photo/', layout({ title: 'ഇന്നത്തെ ഫോട്ടോ', path: '/photo/', description: 'കേരളത്തിലോ ഗൾഫിലോ നിങ്ങൾ എടുത്ത ഫോട്ടോ അയക്കാം. തിരഞ്ഞെടുത്താൽ നിങ്ങളുടെ പേരോടെ സൗത്ത് എക്സ്പ്രസ്സിന്റെ മുൻപേജിൽ.', script: '/photo.js', body: photoPage() }));
 if (notices) for (const x of NOTICE_PAGES) save(x.path, layout({ title: x.title, path: x.path, active: x.path.slice(1, -1), description: x.about, script: '/notices.js', body: noticesPage(c, x.page) }));

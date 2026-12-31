@@ -25,24 +25,29 @@ if (box && keys.length) radio.ready = (async () => {
   const sorry = () => { fail.textContent = 'ശബ്ദം കിട്ടിയില്ല. അൽപം കഴിഞ്ഞ് വീണ്ടും നോക്കൂ.'; show(false); };
   let start, stop;
   if (news.file) {
-    const sound = new Audio(); sound.preload = 'none'; sound.src = root + news.file.slice(1);
-    sound.addEventListener('timeupdate', () => { bar.value = Math.min(1, sound.currentTime / (Number.isFinite(sound.duration) ? sound.duration : news.sec)); });
-    for (const [e, on] of [['play', true], ['pause', false], ['ended', false]]) sound.addEventListener(e, () => show(on));
-    start = () => { if (sound.error) sound.load(); sound.play().catch((e) => { if (e.name !== 'AbortError') sorry(); }); };
+    // The sponsor, if there is one, comes before the news. When its sound is missing, the news starts at once.
+    const parts = [...(news.ad?.file ? [news.ad] : []), news], total = parts.reduce((n, p) => n + p.sec, 0), sound = new Audio(); let at = 0, over = false;
+    const tune = (i) => { at = i; sound.src = root + parts[i].file.slice(1); }, more = () => at < parts.length - 1;
+    const go = () => sound.play().catch((e) => { if (e.name === 'AbortError') return; if (more()) { tune(at + 1); go(); } else sorry(); });
+    sound.preload = 'none'; tune(0);
+    sound.addEventListener('timeupdate', () => { bar.value = Math.min(1, (parts.slice(0, at).reduce((n, p) => n + p.sec, 0) + sound.currentTime) / total); });
+    sound.addEventListener('play', () => show(true)); sound.addEventListener('pause', () => { if (!sound.ended || !more()) show(false); });
+    sound.addEventListener('ended', () => { if (more()) { tune(at + 1); go(); } else { over = true; show(false); } });
+    start = () => { if (over && parts.length > 1) tune(0); else if (sound.error) sound.load(); over = false; go(); };
     stop = () => sound.pause();
     if ('mediaSession' in navigator && globalThis.MediaMetadata) sound.addEventListener('play', () => { navigator.mediaSession.metadata = new MediaMetadata({ title: 'പ്രധാന വാർത്തകൾ', artist: 'സൗത്ത് എക്സ്പ്രസ്സ് റേഡിയോ' }); });
   } else {
     // One story at a time: some phones fall silent in the middle of a long text.
-    let at = 0, turn = 0;
+    const lines = [...(news.ad ? [news.ad.say] : []), ...news.list.map((s) => `${s.title}. ${s.say}`)]; let at = 0, turn = 0;
     const next = (t) => {
       if (t !== turn) return;
-      if (at >= news.list.length) { at = 0; bar.value = 1; show(false); return; }
-      const u = new SpeechSynthesisUtterance(`${news.list[at].title}. ${news.list[at].say}`); u.voice = own; u.lang = own.lang; u.rate = 0.95;
-      u.onend = () => { if (t !== turn) return; at++; bar.value = at / news.list.length; next(t); };
+      if (at >= lines.length) { at = 0; bar.value = 1; show(false); return; }
+      const u = new SpeechSynthesisUtterance(lines[at]); u.voice = own; u.lang = own.lang; u.rate = 0.95;
+      u.onend = () => { if (t !== turn) return; at++; bar.value = at / lines.length; next(t); };
       u.onerror = () => { if (t === turn) { turn++; sorry(); } };
       talk.speak(u);
     };
-    start = () => { talk.cancel(); bar.value = at / news.list.length; show(true); next(++turn); };
+    start = () => { talk.cancel(); bar.value = at / lines.length; show(true); next(++turn); };
     stop = () => { turn++; talk.cancel(); show(false); };
     addEventListener('pagehide', () => { if (radio.on) stop(); });
   }

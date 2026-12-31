@@ -2,7 +2,7 @@
 // nothing shows before an editor has seen the money and allows it on /approve/. The price is worked out here, never in the browser.
 import { wholeLetters } from '../static/letters.js';
 import { addDays } from './day.mjs';
-export const SPOTS = ['tea', 'cricket', 'gold'], WEEKS = [1, 2, 4];
+export const SPOTS = ['tea', 'cricket', 'gold', 'auto', 'radio', 'table'], WEEKS = [1, 2, 4];
 export const AHEAD = 60; // how many days ahead an ad may start
 export const HOLD = 3; // days that an unchecked booking keeps its dates
 const DAY = /^\d{4}-\d\d-\d\d$/;
