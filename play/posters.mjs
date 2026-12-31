@@ -6,15 +6,17 @@ import { addDays } from './day.mjs';
 import { cleanJpeg } from './snaps.mjs';
 
 // w and h: the size of the picture we ask for. It is shown smaller and sharp, and never cut or stretched.
+// tall: a place that takes any shape, portrait posters too; the picture is as wide or as high as fits in TALL, with no white added.
 export const BANNERS = {
   top: { ml: 'ടോപ്പ് ബാനർ', en: 'Top Banner', w: 1200, h: 240, where: 'ഒന്നാം പേജിൽ ലോഗോയ്ക്കു താഴെ, എല്ലാ വാർത്താ പേജുകളിലും ഏറ്റവും മുകളിൽ' },
   front: { ml: 'ഒന്നാം പേജ് ബാനർ', en: 'Front Page Banner', w: 1200, h: 400, where: 'ഒന്നാം പേജിൽ പ്രധാന വാർത്തകൾക്കു തൊട്ടുതാഴെ' },
-  story: { ml: 'വാർത്താ ബാനർ', en: 'Story Banner', w: 1200, h: 1000, where: 'ഓരോ വാർത്തയും വായിച്ചു തീരുന്നിടത്ത്, വലുതായി' },
-  side: { ml: 'സൈഡ് ബാനർ', en: 'Side Banner', w: 1200, h: 1000, where: 'കമ്പ്യൂട്ടറിൽ വാർത്തയുടെ വലതുവശത്ത് മുകളിൽ; ഫോണിൽ വാർത്തയ്ക്കു താഴെ, മറ്റു വാർത്തകൾക്കിടയിൽ' },
+  story: { ml: 'വാർത്താ ബാനർ', en: 'Story Banner', w: 1200, h: 1000, tall: true, where: 'ഓരോ വാർത്തയും വായിച്ചു തീരുന്നിടത്ത്, വലുതായി' },
+  side: { ml: 'സൈഡ് ബാനർ', en: 'Side Banner', w: 1200, h: 1000, tall: true, where: 'കമ്പ്യൂട്ടറിൽ വാർത്തയുടെ വലതുവശത്ത് മുകളിൽ; ഫോണിൽ വാർത്തയ്ക്കു താഴെ, മറ്റു വാർത്തകൾക്കിടയിൽ' },
   below: { ml: 'താഴത്തെ ബാനർ', en: 'Below Story Banner', w: 1200, h: 300, where: 'വാർത്തയ്ക്കു താഴെ, പങ്കിടാനുള്ള ബട്ടണുകൾക്കു ശേഷം' },
   small: { ml: 'ചെറിയ ബാനർ', en: 'Small Banner', w: 1200, h: 400, where: 'വാർത്താ പേജിൽ “കൂടുതൽ വായിക്കാം” പട്ടികയ്ക്കു താഴെ' },
   foot: { ml: 'ഫൂട്ടർ ബാനർ', en: 'Footer Banner', w: 1200, h: 200, where: 'ഒന്നാം പേജിന്റെയും എല്ലാ വാർത്താ പേജുകളുടെയും ഏറ്റവും താഴെ' },
 };
+export const TALL = { w: 1200, h: 1800, least: 600 };
 export const KEEP_ENDED = 60; // days that an ended ad can still be put up again
 const AHEAD = 730; // how many days ahead an ad may end
 const real = (d) => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d)) && addDays(d, 0) === d;
@@ -33,7 +35,8 @@ export function checkPoster(b, today, old = null) {
   let photo = null;
   if (b.photo !== undefined || !old) {
     photo = cleanJpeg(b.photo, 100);
-    if (!photo || photo.w !== BANNERS[spot].w || photo.h !== BANNERS[spot].h) return { error: 'photo' };
+    const { w, h, tall } = BANNERS[spot];
+    if (!photo || (tall ? photo.w < TALL.least || photo.w > TALL.w || photo.h > TALL.h : photo.w !== w || photo.h !== h)) return { error: 'photo' };
   }
   return { spot, name, url, from: b.from, to: b.to, photo: photo?.data };
 }

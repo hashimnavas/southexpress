@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { bannersOn } from '../scripts/lib/banners.mjs';
+import { banner, bannersOn } from '../scripts/lib/banners.mjs';
 import { posters } from '../scripts/lib/posters.mjs';
 import { memoryDb } from '../scripts/lib/memory-db.mjs';
 import { play } from '../play/server.mjs';
@@ -40,6 +40,8 @@ test('a taken place says till when, and faulty ads are refused', async () => {
   assert.ok((await s.ed({ ...ad, spot: 'front', photo: jpeg(1200, 400) })).ok);
   const free = { ...ad, from: '2027-03-01', to: '2027-03-31' };
   for (const [bad, error] of [[{ spot: 'toString' }, 'spot'], [{ name: ' ' }, 'name'], [{ url: 'javascript:alert(1)' }, 'url'], [{ from: '2027-01-09' }, 'from'], [{ from: '2027-02-30' }, 'from'], [{ to: '2027-02-28' }, 'to'], [{ to: '2030-01-01' }, 'to'], [{ photo: undefined }, 'photo'], [{ photo: jpeg(1200, 400) }, 'photo'], [{ photo: 'PHN2Zz4=' }, 'photo']]) assert.equal((await s.ed({ ...free, ...bad })).error, error, JSON.stringify(bad));
+  // Story and side take portrait posters, in their own shape.
+  for (const spot of ['story', 'side']) for (const [w, h, ok] of [[1200, 1697, true], [1200, 240, true], [600, 1800, true], [500, 1800, false], [1200, 1900, false]]) { const r = await s.ed({ ...free, spot, photo: jpeg(w, h) }); assert.equal(!!r.ok, ok, `${spot} ${w}x${h}`); if (r.ok) await s.ed({ act: 'remove', id: r.id }); }
   // A running ad can be made longer or shorter, keeps its picture, and doesn't stand in its own way.
   assert.ok((await s.ed({ ...ad, id, to: '2027-01-25', photo: undefined }, T0 + 5 * DAY)).ok);
   assert.equal((await s.ed({ ...ad, id, to: '2027-02-05', photo: undefined })).error, 'taken');
@@ -55,5 +57,7 @@ test('an ad shows on its days only, and one to come stays private', async () => 
   assert.equal(day.stamp, (await s.go('posters', null, at('2027-01-13'))).stamp); assert.equal(on('2027-01-13').url, 'https://shop.example/'); assert.equal(on('2027-01-14'), undefined); assert.equal(readdirSync(dir).length, 1);
   await assert.rejects(posters(async () => ({ error: 'rest' }), null, dir)); assert.equal(readdirSync(dir).length, 1);
   assert.deepEqual(await fetchAt('2027-01-14'), { stamp: '', list: [] }); assert.equal(readdirSync(dir).length, 0);
+  const story = await s.ed({ ...ad, spot: 'story', photo: jpeg(1200, 1697) });
+  const tall = await fetchAt('2027-01-10'); assert.match(banner(bannersOn({}, '2027-01-10', dir, () => {}, tall), 'story'), /width="1200" height="1697"/); await s.ed({ act: 'remove', id: story.id });
   const failed = await posters(() => s.go('posters', null, at('2027-01-12')), async () => { throw new Error('HTTP 503'); }, dir); assert.equal(failed.stamp, '');
 });

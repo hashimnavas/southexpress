@@ -15,8 +15,8 @@ export function bannersOn(file, today, folder, warn = console.warn, posters = nu
     if (!b || out[id]) continue;
     const wrong = typeof b.name !== 'string' || !b.name.trim() ? 'name' : !/^[\w-]+\.(webp|jpe?g|png)$/.test(b.image) || !existsSync(join(folder, b.image)) ? 'image' : !safeUrl(b.url) ? 'url' : !DAY.test(b.from) || !DAY.test(b.to) || b.from > b.to ? 'from and to' : '';
     if (wrong) { warn(`banner "${id}" is left out, check ${wrong}`); continue; }
-    if (b.from <= today && today <= b.to) out[id] = { name: b.name.trim(), image: b.image, url: safeUrl(b.url) };
+    if (b.from <= today && today <= b.to) out[id] = { name: b.name.trim(), image: b.image, url: safeUrl(b.url), ...(BANNERS[id].tall && b.w > 0 && b.h > 0 ? { w: b.w, h: b.h } : {}) };
   }
   return out;
 }
-export const banner = (on, id) => { const b = on[id], { w, h } = BANNERS[id]; return b ? `<p class="poster p-${id}"><small>പരസ്യം</small><a href="${esc(b.url)}" rel="sponsored noopener" target="_blank"><img src="/posters/${esc(b.image)}" alt="${esc(b.name)}" width="${w}" height="${h}"${id === 'top' ? '' : ' loading="lazy"'} decoding="async"></a></p>` : ''; };
+export const banner = (on, id) => { const b = on[id], { w, h } = b?.w ? b : BANNERS[id]; return b ? `<p class="poster p-${id}"><small>പരസ്യം</small><a href="${esc(b.url)}" rel="sponsored noopener" target="_blank"><img src="/posters/${esc(b.image)}" alt="${esc(b.name)}" width="${w}" height="${h}"${id === 'top' ? '' : ' loading="lazy"'} decoding="async"></a></p>` : ''; };

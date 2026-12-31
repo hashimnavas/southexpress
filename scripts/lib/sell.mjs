@@ -1,7 +1,8 @@
 // Where the editor puts up the main banners. static/sell.js opens it for editors only.
+import { TALL } from '../../play/posters.mjs';
 import { BANNERS } from './banners.mjs';
 import { esc } from './text.mjs';
-const spots = Object.entries(BANNERS).map(([id, b], i) => ({ id, name: `${i + 1}. ${b.ml}`, en: b.en, w: b.w, h: b.h, where: b.where }));
+const spots = Object.entries(BANNERS).map(([id, b], i) => ({ id, name: `${i + 1}. ${b.ml}`, en: b.en, w: b.w, h: b.h, ...(b.tall ? { tall: TALL } : {}), where: b.where }));
 export const sellPage = () => `<h1 class="ptitle">ബാനർ പരസ്യങ്ങൾ</h1><div class="desk-w sell" data-spots="${esc(JSON.stringify(spots))}"><p class="wait">തുറക്കുന്നു…</p>
 <section class="spots" hidden aria-labelledby="sp"><h2 id="sp">ഏഴ് സ്ഥലങ്ങൾ</h2><p class="done" role="status"></p><ol></ol></section>
 <form hidden novalidate><h2 class="which" tabindex="-1"></h2><p class="hint"></p>

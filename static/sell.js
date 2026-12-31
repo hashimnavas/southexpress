@@ -14,17 +14,20 @@ const others = (s, but) => list.filter((a) => a.spot === s && a.to >= today && a
 async function send(body) {
   try { return await (await fetch('/api/play/sell', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).json(); } catch { return { error: 'offline' }; }
 }
-// The whole picture on white in the exact size of the place, so that what is seen here is what readers see.
+// The whole picture as readers will see it: in its own shape where the place takes any, else on white in the exact size of the place.
 async function draw(file) {
-  const full = await createImageBitmap(file), k = Math.min(spot.w / full.width, spot.h / full.height), w = full.width * k, h = full.height * k, c = document.createElement('canvas');
-  c.width = spot.w; c.height = spot.h;
-  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(full, (spot.w - w) / 2, (spot.h - h) / 2, w, h);
-  const notes = [];
-  if (Math.min(w / spot.w, h / spot.h) < 0.97) notes.push(`ചിത്രത്തിന്റെ ആകൃതി ഈ സ്ഥലത്തിനു ചേരുന്നില്ല, അതിനാൽ വശങ്ങളിൽ വെള്ള കാണും. ${spot.w} x ${spot.h} വലിപ്പത്തിൽ ചിത്രം ചോദിക്കൂ.`);
-  if (k > 1.5) notes.push('ചിത്രം ചെറുതാണ്, മങ്ങി കാണും.');
+  const full = await createImageBitmap(file), t = spot.tall, k = Math.min((t || spot).w / full.width, (t || spot).h / full.height), w = full.width * k, h = full.height * k, c = document.createElement('canvas');
+  const high = full.height > full.width; c.width = t ? Math.round(w) : spot.w; c.height = t ? Math.round(h) : spot.h;
+  if (t && (c.width < t.least || c.height < 100)) { full.close(); return { error: 'ചിത്രം ഒരു ദിശയിലേക്ക് വളരെ നീണ്ടതാണ്. 1200 x 1000 അല്ലെങ്കിൽ 1200 x 1700 വലിപ്പത്തിൽ ചിത്രം ചോദിക്കൂ.' }; }
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high';
+  if (t) g.drawImage(full, 0, 0, c.width, c.height); else g.drawImage(full, (spot.w - w) / 2, (spot.h - h) / 2, w, h);
   full.close();
+  const notes = [], tall = spots.filter((s) => s.tall).map((s) => s.name).join(', ');
+  if (!t && Math.min(w / spot.w, h / spot.h) < 0.97) notes.push(high ? `ഉയരം കൂടിയ ചിത്രം ഇവിടെ ചെറുതായേ കാണൂ. ഈ സ്ഥലങ്ങൾ നോക്കൂ: ${tall}.` : `ചിത്രത്തിന്റെ ആകൃതി ഈ സ്ഥലത്തിനു ചേരുന്നില്ല, അതിനാൽ വശങ്ങളിൽ വെള്ള കാണും. ${spot.w} x ${spot.h} വലിപ്പത്തിൽ ചിത്രം ചോദിക്കൂ.`);
+  if (k > 1.5) notes.push('ചിത്രം ചെറുതാണ്, മങ്ങി കാണും.');
+  const most = t ? MOST * 1.4 : MOST;
   let q = 0.92, url = c.toDataURL('image/jpeg', q);
-  while (url.length > MOST && q > 0.4) url = c.toDataURL('image/jpeg', q -= 0.08);
+  while (url.length > most && q > 0.4) url = c.toDataURL('image/jpeg', q -= 0.08);
   return { url, note: notes.join(' ') };
 }
 function show(src, note = '') { shot.hidden = !src; if (src) shot.firstElementChild.src = src; $('.fit').textContent = note; }
@@ -42,7 +45,7 @@ function days() {
 }
 function open(s, a = null) {
   spot = s; ad = a; photo = undefined; ownEnd = !!a && a.to >= today; form.reset(); say.textContent = ''; done.textContent = '';
-  $('.which').textContent = s.name; form.querySelector('.hint').textContent = s.where; $('.size').textContent = `${s.w} x ${s.h} വലിപ്പത്തിൽ. JPG, PNG, WebP.`;
+  $('.which').textContent = s.name; form.querySelector('.hint').textContent = s.where; $('.size').textContent = `${s.tall ? 'ഏത് ആകൃതിയും ആകാം, ഉയരം കൂടിയതും. നല്ലത് 1200 x 1700 അല്ലെങ്കിൽ 1200 x 1000' : `${s.w} x ${s.h} വലിപ്പത്തിൽ`}. JPG, PNG, WebP.`;
   form.querySelector('.go').textContent = a && a.to >= today ? 'മാറ്റം സൂക്ഷിക്കാം' : 'പരസ്യം ഇടാം';
   const running = a && a.to >= today, first = dayAfter(takenTill(others(s.id, a), today) ?? dayAfter(today, -1));
   f.name.value = a?.name || ''; f.url.value = a?.url || '';
@@ -54,7 +57,7 @@ f.photo.addEventListener('change', async () => {
   const [file] = f.photo.files;
   if (!file) return;
   say.textContent = '';
-  try { const { url, note } = await draw(file); photo = url.slice(url.indexOf(',') + 1); show(url, note); } catch { f.photo.value = ''; photo = undefined; show(ad ? pic(ad) : ''); say.textContent = ERRORS.photo; }
+  try { const { url, note, error } = await draw(file); if (error) { f.photo.value = ''; say.textContent = error; return; } photo = url.slice(url.indexOf(',') + 1); show(url, note); } catch { f.photo.value = ''; photo = undefined; show(ad ? pic(ad) : ''); say.textContent = ERRORS.photo; }
 });
 f.from.addEventListener('change', () => { if (f.from.value && !ownEnd) f.to.value = monthFrom(f.from.value); days(); });
 f.to.addEventListener('change', () => { ownEnd = true; days(); });
@@ -76,7 +79,7 @@ function item(s, a) {
   const li = make('li'), text = make('div'), acts = make('p', 'acts'), ended = a.to < today;
   text.append(make('b', '', a.name), make('span', 'state', `${day(a.from)} മുതൽ ${day(a.to)} വരെ`));
   if (a.hand) { li.append(make('span'), text); return li; }
-  const img = make('img'); img.src = pic(a); img.alt = ''; img.width = s.w; img.height = s.h; img.loading = 'lazy';
+  const img = make('img'); img.src = pic(a); img.alt = ''; if (!s.tall) { img.width = s.w; img.height = s.h; } img.loading = 'lazy';
   let sure = false;
   acts.append(button(ended ? 'വീണ്ടും ഇടാം' : 'തിരുത്താം', '', () => open(s, a)), button(ended ? 'മായ്ക്കാം' : 'നീക്കം ചെയ്യാം', '', async (b) => {
     if (!sure) { sure = true; b.textContent = 'ഉറപ്പാണോ? നീക്കാം'; return; }
