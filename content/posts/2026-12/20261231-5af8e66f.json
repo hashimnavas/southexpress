@@ -3,16 +3,36 @@
  "slug": "20261231-5af8e66f",
  "ai": true,
  "brief": true,
- "title": "കശ്മീരിൽ വൻ ഹിമപാതം: മരണസംഖ്യ 30 ആയി",
- "summary": "ജമ്മു കശ്മീരിലെ ഗുറെസ് മേഖലയിലുണ്ടായ ശക്തമായ ഹിമപാതത്തിൽ മരിച്ചവരുടെ എണ്ണം 30 ആയി ഉയർന്നു. പ്രദേശത്ത് വ്യാപക നാശനഷ്ടങ്ങൾ റിപ്പോർട്ട് ചെയ്തിട്ടുണ്ട്.",
+ "title": "കശ്മീർ ഹിമപാതം: മരണസംഖ്യ 60 ആയതായി സംശയം; പ്രധാനമന്ത്രി ധനസഹായം പ്രഖ്യാപിച്ചു",
+ "summary": "ജമ്മു കശ്മീരിലെ ഗുറെസിലുണ്ടായ വൻ ഹിമപാതത്തിൽ 60 പേർ മരിച്ചതായി സംശയിക്കുന്നു. ദുരന്തത്തിൽ പ്രധാനമന്ത്രി നരേന്ദ്ര മോദി തീവ്രദുഃഖം രേഖപ്പെടുത്തി.",
  "body": [
-  "ജമ്മു കശ്മീരിലെ ഗുറെസ് മേഖലയിലുണ്ടായ ശക്തമായ ഹിമപാതത്തിൽ മരിച്ചവരുടെ എണ്ണം 30 ആയി ഉയർന്നു. പ്രദേശത്ത് വ്യാപക നാശനഷ്ടങ്ങൾ റിപ്പോർട്ട് ചെയ്തിട്ടുണ്ട്.",
-  "ബന്ദിപ്പൊറ ജില്ലയിൽ 55 വീടുകൾക്ക് കേടുപാടുണ്ടായി. കേന്ദ്ര ആഭ്യന്തരമന്ത്രി അമിത് ഷാ ജമ്മു കശ്മീർ മുഖ്യമന്ത്രി ഒമർ അബ്ദുള്ളയുമായി സംസാരിച്ചു."
+  "ജമ്മു കശ്മീരിലെ ഗുറെസിലുണ്ടായ വൻ ഹിമപാതത്തിൽ 60 പേർ മരിച്ചതായി സംശയിക്കുന്നു. ദുരന്തത്തിൽ പ്രധാനമന്ത്രി നരേന്ദ്ര മോദി തീവ്രദുഃഖം രേഖപ്പെടുത്തി.",
+  "മരിച്ചവരുടെ കുടുംബങ്ങൾക്ക് പ്രധാനമന്ത്രി രണ്ട് ലക്ഷം രൂപ വീതം ധനസഹായം പ്രഖ്യാപിച്ചു. രക്ഷാപ്രവർത്തനങ്ങൾക്കായി ദേശീയ ദുരന്തനിവാരണ സേനയെയും വ്യോമസേനയെയും പ്രദേശത്ത് നിയോഗിച്ചിട്ടുണ്ട്."
  ],
  "section": "india",
  "importance": 5,
- "date": "2026-12-31T10:14:37.576Z",
+ "date": "2026-12-31T10:25:39.215Z",
  "links": [
+  {
+   "name": "theguardian.com",
+   "url": "https://www.theguardian.com/world/2026/dec/31/people-dead-in-kashmir-avalanche-gg-sheikh-heaviest-snowfall-in-decades",
+   "title": "About 60 feared dead in Kashmir avalanche amid heaviest snowfall in decades"
+  },
+  {
+   "name": "livemint.com",
+   "url": "https://www.livemint.com/news/india/jammu-and-kashmir-avalanche-60-feared-dead-in-gurez-ndrf-teams-being-mobilised-says-cm-omar-abdullah-11798703258257.html",
+   "title": "Jammu and Kashmir avalanche: 60 feared dead in Gurez, NDRF teams being mobilised, says CM Omar Abdullah"
+  },
+  {
+   "name": "moneycontrol.com",
+   "url": "https://www.moneycontrol.com/news/india/gurez-avalanche-pm-modi-announces-ex-gratia-ndrf-iaf-teams-deployed-as-death-toll-rises-what-we-know-so-far-14114560.html",
+   "title": "Gurez avalanche: PM Modi announces ex gratia, NDRF, IAF teams deployed as death toll rises"
+  },
+  {
+   "name": "hindustantimes.com",
+   "url": "https://www.hindustantimes.com/india-news/deeply-saddened-pm-modi-expresses-grief-over-j-k-avalanche-announces-ex-gratia-of-rs-2-lakh-101798709772315.html",
+   "title": "'Deeply saddened': PM Modi expresses grief over J-K avalanche, announces ex-gratia of ₹ 2 lakh"
+  },
   {
    "name": "mathrubhumi.com",
    "url": "https://www.mathrubhumi.com/news/india/jammu-kashmir-gurez-avalanche-28-dead-bandipora-ptiml7977wccr",
@@ -32,26 +52,6 @@
    "name": "moneycontrol.com",
    "url": "https://www.moneycontrol.com/city/kashmir-avalanches-11-killed-in-gurez-tulail-55-houses-damaged-in-bandipora-article-14114476.html",
    "title": "Kashmir avalanches: 11 killed in Gurez, Tulail; 55 houses damaged in Bandipora"
-  },
-  {
-   "name": "aljazeera.com",
-   "url": "https://www.aljazeera.com/news/2026/12/31/heaviest-snowfall-in-decades-kills-at-least-25-people-in-kashmir",
-   "title": "Dozens feared dead as avalanche hits India-administered Kashmir"
-  },
-  {
-   "name": "bbc.co.uk",
-   "url": "https://www.bbc.co.uk/news/articles/cwlyy8dexke3o",
-   "title": "Dozens feared dead after avalanche buries Kashmir village"
-  },
-  {
-   "name": "prokerala.com",
-   "url": "https://www.prokerala.com/news/articles/a1855711.html",
-   "title": "Over 60 people feared buried under massive avalanche in J&K's Gurez area"
-  },
-  {
-   "name": "hindustantimes.com",
-   "url": "https://www.hindustantimes.com/india-news/jammu-kashmir-gurez-avalanche-live-rescue-operations-bandipora-omar-abdullah-101798703904337.html",
-   "title": "Kashmir avalanche LIVE updates: Toll could be around 60, says CM Abdullah as massive avalanche strikes Gurez area"
   }
  ],
  "photo": {
@@ -66,6 +66,13 @@
  },
  "first": "2026-12-31T09:54:00.514Z",
  "earlier": [
+  {
+   "at": "2026-12-31T10:14:37.576Z",
+   "text": [
+    "ജമ്മു കശ്മീരിലെ ഗുറെസ് മേഖലയിലുണ്ടായ ശക്തമായ ഹിമപാതത്തിൽ മരിച്ചവരുടെ എണ്ണം 30 ആയി ഉയർന്നു. പ്രദേശത്ത് വ്യാപക നാശനഷ്ടങ്ങൾ റിപ്പോർട്ട് ചെയ്തിട്ടുണ്ട്.",
+    "ബന്ദിപ്പൊറ ജില്ലയിൽ 55 വീടുകൾക്ക് കേടുപാടുണ്ടായി. കേന്ദ്ര ആഭ്യന്തരമന്ത്രി അമിത് ഷാ ജമ്മു കശ്മീർ മുഖ്യമന്ത്രി ഒമർ അബ്ദുള്ളയുമായി സംസാരിച്ചു."
+   ]
+  },
   {
    "at": "2026-12-31T09:54:00.514Z",
    "text": [
