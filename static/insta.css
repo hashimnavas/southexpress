@@ -1,0 +1,4 @@
+/* The page for visitors from Instagram */
+.insta{max-width:900px;font-size:19px}.insta .post{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;padding:20px 0;border-top:3px solid var(--ink)}.insta .post img{display:block;width:100%;height:auto}
+.insta h2{font-size:28px;line-height:1.3;margin-bottom:8px}.insta ol,.insta ul{list-style:none}.insta .post li{border-bottom:1px solid var(--hair)}.insta .post li a{display:block;padding:11px 0;font-weight:600;line-height:1.4}.insta .go{display:inline-flex;align-items:center;min-height:48px;padding:8px 24px;margin-top:10px;border-radius:4px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}.insta .bare{grid-template-columns:1fr}.ptitle.small{font-size:32px;margin-top:34px}
+@media(max-width:640px){.insta .post{grid-template-columns:104px minmax(0,1fr);gap:14px}.insta h2{font-size:23px}.insta .post li a{font-size:17px}}

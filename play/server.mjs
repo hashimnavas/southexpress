@@ -53,6 +53,8 @@ export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS limits (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, who)) WITHOUT ROWID`,
   // Visitors a day. The salt hides today's addresses in `limits`; both go the next day.
   `CREATE TABLE IF NOT EXISTS visits (day TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,
+  // Those of them who came from Instagram.
+  `CREATE TABLE IF NOT EXISTS insta_visits (day TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,
   // Ads booked by shops. status 0: waits for an editor, 1: allowed, 2: refused.
   `CREATE TABLE IF NOT EXISTS bookings (id TEXT PRIMARY KEY, day TEXT NOT NULL, spot TEXT NOT NULL, name TEXT NOT NULL, url TEXT NOT NULL, phone TEXT NOT NULL, utr TEXT NOT NULL, amount INTEGER NOT NULL, start TEXT NOT NULL, stop TEXT NOT NULL, status INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL) WITHOUT ROWID`,
   // The editor's own stories (play/stories.mjs). at: first published, empty for a draft. photo: a number that changes with the photo, 0 for none.
@@ -359,6 +361,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const v = await db.prepare('SELECT n FROM visits WHERE day = ?').bind(today).first();
     if (v?.n >= LIMITS.visitors || !await take(`at:${await address()}`, LIMITS.address)) return reply({ ok: false });
     await db.prepare('INSERT INTO visits (day, n) VALUES (?, 1) ON CONFLICT (day) DO UPDATE SET n = n + 1').bind(today).run();
+    if (body.from === 'instagram') await db.prepare('INSERT INTO insta_visits (day, n) VALUES (?, 1) ON CONFLICT (day) DO UPDATE SET n = n + 1').bind(today).run();
     return reply({ ok: true });
   }
 
@@ -461,7 +464,8 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const [all, last] = await db.batch([db.prepare('SELECT MIN(day) AS first, COALESCE(SUM(n), 0) AS n FROM visits'), db.prepare('SELECT day, n FROM visits WHERE day > ?').bind(addDays(today, -30))]);
     const has = Object.fromEntries(last.results.map((x) => [x.day, x.n])), days = [];
     for (let d = 0; d < 30 && addDays(today, -d) >= (all.results[0].first || today); d++) days.push([addDays(today, -d), has[addDays(today, -d)] || 0]);
-    return reply({ since: all.results[0].first, total: all.results[0].n, days });
+    const insta = await db.prepare('SELECT COALESCE(SUM(n), 0) AS total, COALESCE(SUM(CASE WHEN day = ?1 THEN n END), 0) AS today, COALESCE(SUM(CASE WHEN day > ?2 THEN n END), 0) AS month FROM insta_visits').bind(today, addDays(today, -30)).first();
+    return reply({ since: all.results[0].first, total: all.results[0].n, days, insta });
   }
   // Writing stories, for editors only.
   if (what === 'write') {

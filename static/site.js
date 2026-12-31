@@ -43,13 +43,15 @@ for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('cl
 
 // Counts this browser once a day, after a few seconds of reading. Nothing about the reader is sent.
 const today = new Date(now.getTime() + 198e5).toISOString().slice(0, 10), counted = { get: () => localStorage.getItem('counted'), set: () => localStorage.setItem('counted', today) };
+// Only whether the visit began on Instagram, for the numbers at /visitors/.
+const insta = location.pathname === '/insta/' || /^https:\/\/([a-z]+\.)?instagram\.com\//.test(document.referrer) || /\bInstagram\b/.test(navigator.userAgent);
 if (root === '/' && today >= '2026-12-30' && !navigator.webdriver) setTimeout(() => {
   const count = () => {
     if (document.hidden) return;
     document.removeEventListener('visibilitychange', count);
     // A browser that keeps nothing would be counted on every page, so it is left out.
     try { if (counted.get() === today || localStorage.getItem('editor')) return; counted.set(); if (counted.get() !== today) return; } catch { return; }
-    fetch('/api/play/visitors', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
+    fetch('/api/play/visitors', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(insta ? { from: 'instagram' } : {}) }).catch(() => {});
   };
   document.addEventListener('visibilitychange', count); count();
 }, 4000);

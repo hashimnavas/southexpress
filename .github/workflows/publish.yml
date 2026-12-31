@@ -87,6 +87,12 @@ jobs:
       - name: Tool for light copies of photos
         continue-on-error: true
         run: pip install -q pillow
+      # Chooses a post for Instagram and draws its cards. Off while instagramPosts in config.json is false.
+      - name: Draw the Instagram cards
+        if: ${{ github.event_name != 'push' }}
+        continue-on-error: true
+        timeout-minutes: 4
+        run: npm run insta
       - run: npm run build
         env:
           AD_TARIFF: ${{ secrets.AD_TARIFF }}
@@ -118,3 +124,40 @@ jobs:
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::Cloudflare is not connected yet, so nothing was put online."; exit 0; fi
           npx --yes wrangler@4 pages project create southexpress --production-branch=main || true
           npx --yes wrangler@4 pages deploy dist --project-name=southexpress --branch=main --commit-dirty=true
+  # Sends the post, once its cards are on the site. The key is a secret; README "Instagram".
+  instagram:
+    needs: publish
+    if: ${{ github.event_name != 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Post to Instagram
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+        run: npm run insta post
+      - name: Remember what was sent
+        if: always()
+        run: |
+          git config user.name "South Express bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in content/insta.json content/insta-key.json; do [ ! -f "$f" ] || git add "$f"; done
+          git diff --cached --quiet || (git commit -m "Update Instagram" && git pull --rebase && git push)
+      - name: Tell the owner when it does not work
+        if: failure()
+        run: |
+          title="Instagram posting has stopped"
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          [ -n "$open" ] || gh issue create --title "$title" --assignee "$OWNER" --body "@$OWNER A post could not be sent. If this repeats, open the project in Claude and say: Instagram posting has stopped. Runs: https://github.com/$GH_REPO/actions"

@@ -10,6 +10,7 @@
     "build": "node scripts/build.mjs",
     "ratespdf": "node scripts/ratespdf.mjs",
     "radio": "node scripts/radio.mjs",
+    "insta": "node scripts/insta.mjs",
     "serve": "node scripts/serve.mjs",
     "test": "node --test test/*.test.mjs"
   }

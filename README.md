@@ -157,6 +157,14 @@ Signed-in readers send a photo on `/photo/` (`static/photo.js`, `play/snaps.mjs`
 - The list shows name and cups at once after the yes, for a year. A refused or removed name is deleted.
 - It is support for the paper, not charity: keep the line that says there is no tax benefit, and don't call it a donation.
 
+## Instagram
+Up to three posts a day at @southexpressnews, sent by GitHub with Instagram's own publishing tool (never with the password). `instagramPosts` in `config.json` switches it on (`true`) and off (`false`).
+- When (`SLOTS` in `scripts/lib/insta.mjs`, India time; the first news update inside the hours sends it): 7 to 11 the five most reported stories, 12 to 17 a quiz (one day the place, the next day a dialect word), 18 to 22 the explainer of the day or else the most reported Kerala story. Without an update in those hours that post is left out.
+- `NOT` in the same file keeps suicide, sexual crime, killings, drugs and bodies out. Only free photos with a licence go on a card, with photographer and licence on the card and under the post; government and readers' photos stay on the site.
+- `npm run insta` chooses and draws the cards before the build (`static/insta-card.css`, Chrome); they are not kept in the repository. `npm run insta post` sends them (`scripts/lib/instapost.mjs`). `content/insta.json` remembers what was sent, so nothing goes out twice.
+- The key: Meta app dashboard, Instagram, "API setup with Instagram login", Generate token, saved as the GitHub secret `INSTAGRAM_TOKEN`. It lasts 60 days and is renewed every week by itself; the renewed one is kept in `content/insta-key.json`, locked with the first one. **Don't change or delete the secret** unless you put in a new key. If posting fails, an issue emails the owner.
+- `/insta/` is the page for the link in the profile: the last posts with their links, a banner place and the main news. `/visitors/` shows how many of the day's visitors came from Instagram (table `insta_visits`).
+
 ## Protection
 - Daily limits (`LIMITS` in `play/server.mjs`): new guests, all guests together, and each signed-in reader. When the guests' limit is used up, guests see "resting" until midnight in India; signed-in readers go on. The table `limits` counts.
 - Cloudflare, the domain's Security rules: a speed limit for `/api/play/` per visitor address. The games don't answer at the pages.dev address, which that rule can't guard.

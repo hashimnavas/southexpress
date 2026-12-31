@@ -10,6 +10,7 @@ export const TABLES = {
   voices: ['report', 'voter'],
   editors: ['player'],
   visits: ['day', 'n'],
+  insta_visits: ['day', 'n'],
   bookings: ['id', 'day', 'spot', 'name', 'url', 'phone', 'utr', 'amount', 'start', 'stop', 'status', 'at'],
   // Without the pictures.
   notices: ['id', 'day', 'page', 'kind', 'info', 'phone', 'sender', 'utr', 'amount', 'weeks', 'start', 'stop', 'status', 'votes', 'at', 'w', 'h'],

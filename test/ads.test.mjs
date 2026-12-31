@@ -53,6 +53,7 @@ test('visitors: robots, repeats and early days are not counted', async () => {
 test('visitor numbers are for editors only, with today and empty days', async () => {
   const DB = memoryDb(), now = Date.parse('2027-01-02T10:00:00Z');
   for (const [day, ip] of [['2026-12-30', '1'], ['2026-12-30', '2'], ['2027-01-01', '1'], ['2027-01-02', '1']]) await visit(DB, day, ip);
+  await play(new Request(`${SITE}/api/play/visitors`, { method: 'POST', headers: { origin: SITE, 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 Instagram', 'cf-connecting-ip': '3' }, body: '{"from":"instagram"}' }), { DB }, { now });
   const ask = (cookie) => play(new Request(`${SITE}/api/play/visitors`, { headers: cookie ? { cookie } : {} }), { DB }, { now });
   assert.equal((await ask()).status, 404);
   const key = 'a'.repeat(48), id = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key))).toString('hex');
@@ -60,6 +61,6 @@ test('visitor numbers are for editors only, with today and empty days', async ()
   assert.equal((await ask(`__Host-play=${key}`)).status, 404);
   await DB.prepare("INSERT INTO editors (player) VALUES ('p')").run();
   const r = await ask(`__Host-play=${key}`); assert.match(r.headers.get('cache-control'), /no-store/);
-  assert.deepEqual(await r.json(), { since: '2026-12-30', total: 4, days: [['2027-01-02', 1], ['2027-01-01', 1], ['2026-12-31', 0], ['2026-12-30', 2]] });
+  assert.deepEqual(await r.json(), { since: '2026-12-30', total: 5, days: [['2027-01-02', 2], ['2027-01-01', 1], ['2026-12-31', 0], ['2026-12-30', 2]], insta: { total: 1, today: 1, month: 1 } });
   assert.ok(!adsPage({ email: 'a@b.c' }).includes('class="reach"'));
 });
