@@ -21,7 +21,7 @@ for l in open('q.txt'):
         good=[]
         for x in d.get('query',{}).get('pages',[]):
             if not x.get('imageinfo'): continue
-            i=x['imageinfo'][0]; lic=i.get('extmetadata',{}).get('LicenseShortName',{}).get('value','')
+            i=x['imageinfo'][0]; lic=(i.get('extmetadata') or {}).get('LicenseShortName',{}).get('value','')
             if i['mime']=='image/jpeg' and i['width']>1280 and 1.2<i['width']/i['height']<2.6 and free.match(lic) and x['title'][5:] not in out: good.append((x['title'][5:],i['url'].split('?')[0]))
         step=max(1,len(good)//6)
         print(k,c,len(good),flush=True)
