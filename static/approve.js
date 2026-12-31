@@ -68,6 +68,24 @@ function notes(list) {
     return [make('h2', '', `${s ? 'പ്രസിദ്ധീകരിച്ച അറിയിപ്പുകൾ' : 'പുതിയ അറിയിപ്പുകൾ, ചെറുപരസ്യങ്ങൾ'} (${mine.length})`), ...(s ? [] : [make('p', '', 'തുകയും UTR-ഉം Google Pay-യിൽ ഒത്തുനോക്കുക. ചരമ അറിയിപ്പിൽ നിർബന്ധമായും വിളിച്ച് ഉറപ്പാക്കുക. വിദേശജോലി അനുവദിക്കരുത്. വേണ്ടെന്നു വച്ചാൽ പണം Google Pay വഴി തിരികെ അയക്കണം.')]), ol];
   });
 }
+// Readers who bought a chai and want their name on the thank-you list.
+function chais(list) {
+  return [0, 1].flatMap((s) => {
+    const mine = list.filter((x) => x.status === s);
+    if (!mine.length) return [];
+    const ol = make('ol', 'wall');
+    ol.append(...mine.map((x) => {
+      const li = make('li'), acts = make('p', 'acts'), say = make('p', 'say');
+      for (const [act, text, cls] of AD_ACTS[s]) {
+        const b = make('button', cls, act === 'show' ? 'പണം കിട്ടി, പേര് ചേർക്കാം' : text); b.type = 'button';
+        b.addEventListener('click', async () => { for (const y of acts.children) y.disabled = true; if ((await api('desk', { chai: x.id, act })).ok) load(); else { say.textContent = 'നടന്നില്ല. വീണ്ടും ശ്രമിക്കൂ.'; for (const y of acts.children) y.disabled = false; } });
+        acts.append(b);
+      }
+      li.append(make('p', 'tag', `${x.cups} ചായ. ${x.day}`), make('blockquote', '', x.name), make('p', 'money', `₹${x.amount} · ${x.utr.startsWith('hand') ? 'എഡിറ്റർ ചേർത്തത്' : `UTR ${x.utr}`}`), acts, say); return li;
+    }));
+    return [make('h2', '', `${s ? 'ചായ: നന്ദിപ്പട്ടിക' : 'ചായ: പുതിയ പേരുകൾ'} (${mine.length})`), ...(s ? [] : [make('p', '', 'തുകയും UTR-ഉം Google Pay-യിൽ ഒത്തുനോക്കിയ ശേഷം മാത്രം ചേർക്കുക. കടയുടെ പേരോ പ്രശസ്തരുടെ പേരോ ആണെങ്കിൽ വേണ്ടെന്നു വയ്ക്കുക.')]), ol];
+  });
+}
 const districts = JSON.parse(box.dataset.districts);
 async function load() {
   const r = await api('desk');
@@ -78,7 +96,7 @@ async function load() {
     else box.replaceChildren(make('p', '', 'എഡിറ്റർ സൈൻ ഇൻ ചെയ്യണം. അതിനു ശേഷം ഈ പേജ് വീണ്ടും തുറക്കൂ.'), signInLink());
     return;
   }
-  box.replaceChildren(...notes(r.notices || []), ...ads(r.ads || []), ...photos(r.photos || []), ...[0, 1, 3].flatMap((s) => {
+  box.replaceChildren(...notes(r.notices || []), ...ads(r.ads || []), ...chais(r.chais || []), ...photos(r.photos || []), ...[0, 1, 3].flatMap((s) => {
     const list = r.list.filter((c) => c.status === s);
     if (!list.length && s) return [];
     const ol = make('ol', 'wall');

@@ -123,11 +123,17 @@ Signed-in readers send a photo on `/photo/` (`static/photo.js`, `play/snaps.mjs`
 ## Family notices and classifieds
 `/family/` (birthday, wedding, death, remembrance) and `/classifieds/` (rent, jobs, land and houses, vehicles): paid, sent by readers and allowed by an editor at `/approve/`. Both also have a place on the front page.
 - `static/notice-kinds.js` lists the kinds and their fields for the server, the form and the pages; `play/notices.mjs` checks what comes in; `static/notice-card.js` draws a card, `static/notices.js` runs the pages and the form, `scripts/lib/notices.mjs` writes them.
-- Prices are `noticePrices` in `config.json` (`small`: a classified, per week). With one missing or 0 both pages disappear. Payment is by UPI and UTR, like the shop ads: **the site can't see the money**. One UTR works once, for an ad or a notice. An editor who is signed in can leave the UTR empty, for people who pay in cash.
+- Prices are `noticePrices` in `config.json` (`small`: a classified, per week). With one missing or 0 both pages disappear. Payment is by UPI and UTR, like the shop ads: **the site can't see the money**. One UTR works once, for an ad, a notice or a chai. An editor who is signed in can leave the UTR empty, for people who pay in cash.
 - Everything is only in the database, never in this public repository, and shows at once when it is allowed, without a site update. It leaves within about ten minutes when an editor removes it; the words and photo are then deleted.
 - A family notice is in the paper for 7 days, and at its own address `/n/<id>` for 90 days (birthday, wedding) or a year. The sender gets the address at once; until the yes it only says that the notice waits. It carries the WhatsApp preview (`play/notice-link.mjs`). An allowance that comes late moves the days, so nobody loses any.
 - Against pranks: a payment, the sender's private name and phone number, and for a death a phone call before allowing it. Phone numbers and links are refused in the text. Jobs abroad are not taken (Hashim, 2026-12-31), because they need a government licence. Flat and plot projects are refused, because those ads need a K-RERA number and QR code.
 - Readers can leave one good wish or tribute each (table `wishes`); there are no written comments.
+
+## Buy us a chai
+`/chai/` (box on the front page, a line under each story): readers support the paper with 1, 2 or 5 cups by UPI, to the same number and UPI ID as the ads. `chaiPrice` in `config.json` is the price of a cup; 0 takes everything away.
+- Paying is enough. Only somebody who wants to be on the thank-you list sends a name and the UTR; an editor compares them in Google Pay and allows the name at `/approve/` (`play/chai.mjs`, `static/chai.js`, `scripts/lib/chai.mjs`, table `chais`). One UTR works once, for an ad, a notice or a chai. An editor can leave the UTR empty.
+- The list shows name and cups at once after the yes, for a year. A refused or removed name is deleted.
+- It is support for the paper, not charity: keep the line that says there is no tax benefit, and don't call it a donation.
 
 ## Protection
 - Daily limits (`LIMITS` in `play/server.mjs`): new guests, all guests together, and each signed-in reader. When the guests' limit is used up, guests see "resting" until midnight in India; signed-in readers go on. The table `limits` counts.

@@ -9,6 +9,7 @@ import { problems } from './report.js';
 import { photoOfDay } from './snap.js';
 import { mine } from './mine.js';
 import { frontNotices } from './notices.js';
+import { thanks } from './chai.js';
 import { hijri, kollavarsham } from './calendar.js';
 const all = (s, e = document) => [...e.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -166,4 +167,4 @@ const ranks = arena && board(arena);
 if (ranks) new IntersectionObserver((list, o) => { if (list.some((e) => e.isIntersecting)) { o.disconnect(); ranks(); } }, { rootMargin: '600px' }).observe(arena);
 
 // The guesses and the local problems too.
-for (const [box, fill] of [[document.querySelector('.guess'), guesses], [document.querySelector('.report'), problems], [document.querySelector('.snap'), photoOfDay], ...[...document.querySelectorAll('.nt')].map((box) => [box, frontNotices])]) if (box) new IntersectionObserver((list, o) => { if (list.some((e) => e.isIntersecting)) { o.disconnect(); fill(box); } }, { rootMargin: '600px' }).observe(box);
+for (const [box, fill] of [[document.querySelector('.guess'), guesses], [document.querySelector('.report'), problems], [document.querySelector('.snap'), photoOfDay], [document.querySelector('.chai'), thanks], ...[...document.querySelectorAll('.nt')].map((box) => [box, frontNotices])]) if (box) new IntersectionObserver((list, o) => { if (list.some((e) => e.isIntersecting)) { o.disconnect(); fill(box); } }, { rootMargin: '600px' }).observe(box);

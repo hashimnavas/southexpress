@@ -12,6 +12,7 @@ import { clashes, takenTill } from '../static/free.js';
 import { KEEP_PHOTOS, checkSnap } from './snaps.mjs';
 import { copy } from './backup.mjs';
 import { checkNotice, daysFor, findNotice, isOpen, lastDay, open as openNotice } from './notices.mjs';
+import { KEEP_CHAI, checkChai } from './chai.mjs';
 import { KINDS as NOTICES } from '../static/notice-kinds.js';
 
 export const SCHEMA = [
@@ -67,11 +68,15 @@ export const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS notices_shown ON notices (status, page, stop)`,
   `CREATE INDEX IF NOT EXISTS notices_paid ON notices (utr)`,
   `CREATE TABLE IF NOT EXISTS wishes (notice TEXT NOT NULL, voter TEXT NOT NULL, PRIMARY KEY (notice, voter)) WITHOUT ROWID`,
+  // Readers who bought us a chai and want to be thanked by name (play/chai.mjs). utr and status: as in `notices`; a refused one loses its name.
+  `CREATE TABLE IF NOT EXISTS chais (id TEXT PRIMARY KEY, day TEXT NOT NULL, name TEXT NOT NULL, utr TEXT NOT NULL, cups INTEGER NOT NULL, amount INTEGER NOT NULL, status INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS chais_shown ON chais (status, at)`,
+  `CREATE INDEX IF NOT EXISTS chais_paid ON chais (utr)`,
   `CREATE TABLE IF NOT EXISTS salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL) WITHOUT ROWID`,
 ];
 // Daily limits, so that a robot can't use up the free database (100,000 written rows a day) for everybody.
 // Guests share theirs; when it is used up, readers who have signed in can still play.
-export const LIMITS = { newGuests: 2500, guests: 8000, member: 400, logins: 40, visitors: 20000, address: 20, bookings: 40, bookingsEach: 4, photosEach: 3, photosWaiting: 60, notices: 60, noticesEach: 5 };
+export const LIMITS = { newGuests: 2500, guests: 8000, member: 400, logins: 40, visitors: 20000, address: 20, bookings: 40, bookingsEach: 4, photosEach: 3, photosWaiting: 60, notices: 60, noticesEach: 5, chais: 60, chaisEach: 5 };
 // Counting visitors begins on this day, announced on the privacy page.
 const COUNT_FROM = '2026-12-30';
 // Columns that came later. On a new database the tables above already have them.
@@ -93,7 +98,7 @@ const cookie = (name, value, age) => `__Host-${name}=${value}; Path=/; HttpOnly;
 export const ARCADE = { cricket: { replay: cricketReplay, points: (n) => Math.min(50, Math.floor(n / 2)) }, auto: { replay: autoReplay, points: (n) => Math.min(50, Math.floor(n / 40)) } };
 const seedOf = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 2;
 
-export async function play(request, env, { clientId, facts = {}, districts = [], sections = [], prices = null, noticePrices = null, now = Date.now(), get = fetch, later = () => {} }) {
+export async function play(request, env, { clientId, facts = {}, districts = [], sections = [], prices = null, noticePrices = null, chaiPrice = 0, now = Date.now(), get = fetch, later = () => {} }) {
   const url = new URL(request.url), what = url.pathname.replace(/^\/api\/play\/?/, '').replace(/\/$/, ''), post = request.method === 'POST';
   const db = env.DB, today = istDay(now), week = weekStart(today);
   if (!post && request.method !== 'GET') return reply({ error: 'method' }, 405);
@@ -111,7 +116,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   // The tables are made once, on the very first request.
   const setup = async () => {
     if (ready.has(db)) return;
-    try { await db.prepare('SELECT 1 FROM notices LIMIT 1').first(); } catch (e) {
+    try { await db.prepare('SELECT 1 FROM chais LIMIT 1').first(); } catch (e) {
       if (!/no such table/i.test(e.message)) throw e;
       for (const s of LATER) try { await db.prepare(s).run(); } catch (x) { if (!/no such table|duplicate column/i.test(x.message)) throw x; }
       await db.batch(SCHEMA.map((s) => db.prepare(s)));
@@ -162,6 +167,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       db.prepare('DELETE FROM bookings WHERE stop < ?').bind(addDays(today, -180)),
       ...Object.entries(NOTICES).map(([kind, k]) => (k.page === 'small' ? db.prepare('DELETE FROM notices WHERE kind = ? AND stop < ?').bind(kind, addDays(today, -90)) : db.prepare('DELETE FROM notices WHERE kind = ? AND start < ?').bind(kind, addDays(today, -k.keep)))),
       db.prepare('DELETE FROM wishes WHERE notice NOT IN (SELECT id FROM notices)'),
+      db.prepare('DELETE FROM chais WHERE day < ?').bind(addDays(today, -KEEP_CHAI)),
       db.prepare('DELETE FROM challenges WHERE day < ?').bind(addDays(today, -KEEP)),
       db.prepare('DELETE FROM tries WHERE challenge NOT IN (SELECT id FROM challenges)'),
       db.prepare('DELETE FROM voices WHERE report NOT IN (SELECT id FROM reports)'),
@@ -266,7 +272,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   if (what === 'ads' && !post) {
     await setup();
     const list = await db.prepare('SELECT spot, name, url, start AS "from", stop AS "to" FROM bookings WHERE status = 1 AND stop >= ? ORDER BY start').bind(today).all();
-    const n = await db.prepare('SELECT (SELECT COUNT(*) FROM bookings WHERE status = 0) + (SELECT COUNT(*) FROM notices WHERE status = 0) AS n').first();
+    const n = await db.prepare('SELECT (SELECT COUNT(*) FROM bookings WHERE status = 0) + (SELECT COUNT(*) FROM notices WHERE status = 0) + (SELECT COUNT(*) FROM chais WHERE status = 0) AS n').first();
     return reply({ today, list: list.results, taken: (await taken()).map(({ spot, from, to }) => ({ spot, from, to })), waiting: n.n }); // never kept: a shop must see today's free days before it pays
   }
   // The main banners of today for the next build. Those still to come stay private.
@@ -315,6 +321,12 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const [family, small] = await db.batch([list('family', 100), list('small', 300)]);
     return reply({ family: family.results.map(openNotice), small: small.results.map(openNotice) }, 200, { 'cache-control': 'public, max-age=60' });
   }
+  // The thank-you list: names an editor has allowed, never a payment number.
+  if (what === 'chai' && !post) {
+    await setup();
+    const list = await db.prepare('SELECT name, cups FROM chais WHERE status = 1 AND day >= ? ORDER BY at DESC LIMIT 200').bind(addDays(today, -KEEP_CHAI)).all();
+    return reply({ list: list.results }, 200, { 'cache-control': 'public, max-age=60' });
+  }
   // One notice at its own address. The sender has the address from the start, so it also says how far things are.
   if (what === 'notice' && !post) {
     await setup();
@@ -346,8 +358,8 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     return reply({ ok: true });
   }
 
-  // One payment is good for one thing only: an ad, a notice or a classified.
-  const paidWith = (utr) => db.prepare('SELECT 1 FROM bookings WHERE utr = ?1 AND status <> 2 UNION ALL SELECT 1 FROM notices WHERE utr = ?1 AND status <> 2').bind(utr).first();
+  // One payment is good for one thing only: an ad, a notice, a classified or a chai.
+  const paidWith = (utr) => db.prepare('SELECT 1 FROM bookings WHERE utr = ?1 AND status <> 2 UNION ALL SELECT 1 FROM notices WHERE utr = ?1 AND status <> 2 UNION ALL SELECT 1 FROM chais WHERE utr = ?1 AND status <> 2').bind(utr).first();
   if (what === 'notice') {
     const editor = !!(await who())?.editor, b = checkNotice(body, noticePrices, districts, today, editor);
     if (b.error) return reply({ error: b.error, field: b.field }, 400);
@@ -359,6 +371,16 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       WHERE NOT EXISTS (SELECT 1 FROM notices WHERE utr = ?8 AND status <> 2) AND NOT EXISTS (SELECT 1 FROM bookings WHERE utr = ?8 AND status <> 2)`)
       .bind(id, today, b.page, b.kind, JSON.stringify(b.info), b.phone, b.sender, b.utr || `hand${id}`, b.amount, b.weeks, b.from, b.to, now, b.photo?.w || 0, b.photo?.h || 0, b.photo?.data || '').run();
     return r.meta.changes ? reply({ ok: true, id, amount: b.amount }) : reply({ error: 'used' }, 409);
+  }
+  if (what === 'chai') {
+    const editor = !!(await who())?.editor, b = checkChai(body, chaiPrice, editor);
+    if (b.error) return reply({ error: b.error }, 400);
+    if (b.utr && await paidWith(b.utr)) return reply({ error: 'used' }, 409);
+    if (!editor && (!await take(`ch:${await address()}`, LIMITS.chaisEach) || !await take('chais', LIMITS.chais))) return rest();
+    const id = random().slice(0, 12);
+    // Looks once more while saving, in case the button was pressed twice.
+    const r = await db.prepare('INSERT INTO chais (id, day, name, utr, cups, amount, at) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE NOT EXISTS (SELECT 1 FROM chais WHERE utr = ?4 AND status <> 2)').bind(id, today, b.name, b.utr || `hand${id}`, b.cups, b.amount, now).run();
+    return r.meta.changes ? reply({ ok: true }) : reply({ error: 'used' }, 409);
   }
   if (what === 'book') {
     const b = checkBooking(body, prices, today);
@@ -424,7 +446,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       db.prepare('SELECT q, pick, points FROM guesses WHERE player = ? AND day >= ?').bind(p.id, addDays(today, -14)),
       db.prepare('SELECT report FROM voices WHERE voter = ?').bind(p.id),
       db.prepare('SELECT text, place, status FROM reports WHERE player = ? ORDER BY at DESC LIMIT 3').bind(p.id),
-      db.prepare('SELECT (SELECT COUNT(*) FROM reports WHERE status = 0) + (SELECT COUNT(*) FROM bookings WHERE status = 0) + (SELECT COUNT(*) FROM reader_photos WHERE status = 0) + (SELECT COUNT(*) FROM notices WHERE status = 0) AS n'),
+      db.prepare('SELECT (SELECT COUNT(*) FROM reports WHERE status = 0) + (SELECT COUNT(*) FROM bookings WHERE status = 0) + (SELECT COUNT(*) FROM reader_photos WHERE status = 0) + (SELECT COUNT(*) FROM notices WHERE status = 0) + (SELECT COUNT(*) FROM chais WHERE status = 0) AS n'),
       db.prepare('SELECT c.id, c.game, c.score, t.score AS theirs, p.nick FROM (SELECT * FROM challenges WHERE player = ? ORDER BY at DESC LIMIT 3) c LEFT JOIN tries t ON t.challenge = c.id LEFT JOIN players p ON p.id = t.player ORDER BY c.at DESC, t.score DESC LIMIT 30').bind(p.id),
     ]);
     return reply({ member: !!p.sub, nick: p.nick, points, place, games: Object.fromEntries(plays.filter((x) => !x.game.startsWith('c:')).map((x) => [x.game, x.points])), district: p.district, challenges: dares.results, guesses: guesses.results, voices: voices.results.map((x) => x.report), reports: reports.results, ...(p.editor ? { waiting: waiting.results[0].n } : {}) });
@@ -517,6 +539,11 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       const r = await db.prepare('UPDATE notices SET status = 1, start = ?2, stop = ?3 WHERE id = ?1 AND status = 0').bind(n.id, from, to).run();
       return r.meta.changes ? reply({ ok: true, from, to }) : reply({ error: 'gone' }, 409);
     }
+    if (post && body.chai !== undefined) {
+      if (typeof body.chai !== 'string' || !['show', 'refuse'].includes(body.act)) return reply({ error: 'unknown' }, 400);
+      const r = await db.prepare(body.act === 'show' ? 'UPDATE chais SET status = 1 WHERE id = ? AND status = 0' : "UPDATE chais SET status = 2, name = '' WHERE id = ? AND status <> 2").bind(body.chai).run();
+      return r.meta.changes ? reply({ ok: true }) : reply({ error: 'gone' }, 404);
+    }
     if (post && body.photo !== undefined) {
       if (typeof body.photo !== 'string' || !['show', 'refuse'].includes(body.act)) return reply({ error: 'unknown' }, 400);
       // One photo a day: an allowed one gets the first day after those already allowed.
@@ -535,7 +562,8 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const ads = await db.prepare('SELECT id, day, spot, name, url, phone, utr, amount, start AS "from", stop AS "to", status FROM bookings WHERE status <> 2 AND (status = 0 OR stop >= ?) ORDER BY status, start LIMIT 100').bind(today).all();
     const photos = await db.prepare('SELECT id, day, by, place, text, w, h, status, shown FROM reader_photos WHERE status = 0 OR (status = 1 AND shown > ?) ORDER BY status, shown DESC, at LIMIT 100').bind(addDays(today, -7)).all();
     const notices = await db.prepare('SELECT id, day, kind, info, phone, sender, utr, amount, weeks, start, stop, status, votes, w, h FROM notices WHERE status = 0 OR (status = 1 AND stop >= ?) ORDER BY status, at LIMIT 200').bind(today).all();
-    return reply({ list: list.results, ads: ads.results, photos: photos.results, notices: notices.results.map((n) => ({ ...openNotice(n), day: n.day, phone: n.phone, sender: n.sender, utr: n.utr, amount: n.amount, weeks: n.weeks, status: n.status })) });
+    const chais = await db.prepare('SELECT id, day, name, utr, cups, amount, status FROM chais WHERE status = 0 OR (status = 1 AND day >= ?) ORDER BY status, at DESC LIMIT 200').bind(addDays(today, -KEEP_CHAI)).all();
+    return reply({ list: list.results, chais: chais.results, ads: ads.results, photos: photos.results, notices: notices.results.map((n) => ({ ...openNotice(n), day: n.day, phone: n.phone, sender: n.sender, utr: n.utr, amount: n.amount, weeks: n.weeks, status: n.status })) });
   }
   // A reader's own photos, so that they can follow them and take them back.
   if (what === 'snap' && !post) {
