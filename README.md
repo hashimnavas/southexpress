@@ -137,7 +137,7 @@ Signed-in readers send a photo on `/photo/` (`static/photo.js`, `play/snaps.mjs`
 
 ## Buy us a chai
 `/chai/` (box on the front page, a line under each story): readers support the paper with 1, 2 or 5 cups by UPI, to the same number and UPI ID as the ads. `chaiPrice` in `config.json` is the price of a cup; 0 takes everything away.
-- Paying is enough. Only somebody who wants to be on the thank-you list sends a name; the UTR is optional here only (Hashim, 2026-12-31). An editor compares it, or without one the sum and time, in Google Pay and allows the name at `/approve/` (`play/chai.mjs`, `static/chai.js`, `scripts/lib/chai.mjs`, table `chais`). One UTR works once, for an ad, a notice or a chai.
+- Paying is enough. Only somebody who wants to be on the thank-you list sends the form; name and UTR are both optional, a nameless one shows as "ഒരു സുഹൃത്ത്". The UTR is optional here only (Hashim, 2026-12-31). An editor compares it, or without one the sum and time, in Google Pay and allows the name at `/approve/` (`play/chai.mjs`, `static/chai.js`, `scripts/lib/chai.mjs`, table `chais`). One UTR works once, for an ad, a notice or a chai.
 - The list shows name and cups at once after the yes, for a year. A refused or removed name is deleted.
 - It is support for the paper, not charity: keep the line that says there is no tax benefit, and don't call it a donation.
 

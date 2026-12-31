@@ -17,7 +17,8 @@ async function site() {
 }
 test('a name is checked, and the sum comes from the server', () => {
   assert.deepEqual(checkChai({ ...tea, amount: 1 }, 20), { cups: 2, name: 'അനു, കൊല്ലം', utr: '123456789012', amount: 40 });
-  for (const [b, e] of [[{ cups: 3 }, 'cups'], [{ cups: '1' }, 'cups'], [{ name: '' }, 'name'], [{ name: 7 }, 'name'], [{ name: 'അ'.repeat(25) }, 'long'], [{ name: '<b>x</b>' }, 'letters'], [{ name: 'shop.com' }, 'letters'], [{ name: 'Anu 98470 00000' }, 'letters'], [{ name: '....' }, 'letters'], [{ name: 'fuck' }, 'no'], [{ utr: '123' }, 'utr']]) assert.equal(checkChai({ ...tea, ...b }, 20).error, e, JSON.stringify(b));
+  for (const [b, e] of [[{ cups: 3 }, 'cups'], [{ cups: '1' }, 'cups'], [{ name: 'അ' }, 'name'], [{ name: 'അ'.repeat(25) }, 'long'], [{ name: '<b>x</b>' }, 'letters'], [{ name: 'shop.com' }, 'letters'], [{ name: 'Anu 98470 00000' }, 'letters'], [{ name: '....' }, 'letters'], [{ name: 'fuck' }, 'no'], [{ utr: '123' }, 'utr']]) assert.equal(checkChai({ ...tea, ...b }, 20).error, e, JSON.stringify(b));
+  assert.deepEqual(checkChai({ cups: 1, name: ' ', utr: '' }, 20), { cups: 1, name: '', utr: '', amount: 20 });
   assert.equal(checkChai(tea, 0).error, 'cups'); assert.equal(checkChai({ ...tea, utr: '' }, 20).utr, '');
 });
 test('a name shows only after the yes, without the payment number, and leaves when removed or after a year', async () => {
