@@ -1,19 +1,6 @@
-// Instagram's official publishing (Instagram API with Instagram Login). Never log an address or an answer that holds the token.
-import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:crypto';
-const API = 'https://graph.instagram.com', DAY = 864e5;
+// Instagram's official publishing (Instagram API with Unified Login). Never log an address or an answer that holds the key.
+const API = 'https://graph.facebook.com/v26.0', DAY = 864e5;
 const rest = (ms) => new Promise((ok) => setTimeout(ok, ms));
-
-// Instagram's key lasts 60 days and must be exchanged for a new one before that. GitHub can't change its own secret from here,
-// so the new key is kept in the repository, locked (AES-256-GCM) with the first one, which only the GitHub secret holds.
-const lockKey = (secret) => Buffer.from(hkdfSync('sha256', secret, 'southexpress', 'instagram key', 32));
-export function lock(secret, text) {
-  const iv = randomBytes(12), x = createCipheriv('aes-256-gcm', lockKey(secret), iv), data = Buffer.concat([x.update(text, 'utf8'), x.final()]);
-  return [iv, x.getAuthTag(), data].map((b) => b.toString('base64')).join('.');
-}
-// null when it was locked with another secret, for instance after a new one was put in.
-export function unlock(secret, locked) {
-  try { const [iv, seal, data] = locked.split('.').map((x) => Buffer.from(x, 'base64')), x = createDecipheriv('aes-256-gcm', lockKey(secret), iv, { authTagLength: 16 }); x.setAuthTag(seal); return Buffer.concat([x.update(data), x.final()]).toString('utf8'); } catch { return null; }
-}
 
 async function call(get, token, path, form) {
   const r = await get(`${API}/${path}`, { method: form ? 'POST' : 'GET', headers: { authorization: `Bearer ${token}` }, ...(form ? { body: new URLSearchParams(form) } : {}), signal: AbortSignal.timeout(60000) }).catch(() => { throw new Error('Instagram did not answer'); });
@@ -22,24 +9,24 @@ async function call(get, token, path, form) {
   return a;
 }
 
-export async function login({ secret, saved, save, now, name, get = fetch, log = console.log }) {
-  const mask = (t) => process.env.GITHUB_ACTIONS && log(`::add-mask::${t}`);
-  let token = saved && unlock(secret, saved.key), at = saved?.at, renewed = saved?.renewed, warning;
-  if (!token) { token = secret; at = now; renewed = false; save({ at, renewed, key: lock(secret, token) }); }
-  mask(token);
-  // Weekly; the first one a new secret needs after two days, because its own age is unknown.
-  if (now - at > (renewed ? 7 : 2) * DAY) {
-    try {
-      // Here the token has to stand in the address, so the error must not show it.
-      const r = await get(`${API}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`, { signal: AbortSignal.timeout(60000) }), a = await r.json();
-      if (!r.ok || !a.access_token) throw new Error(String(r.status));
-      token = a.access_token; mask(token); save({ at: now, renewed: true, key: lock(secret, token) });
-    } catch (e) { if (now - at > 21 * DAY) warning = 'The Instagram key could not be renewed for three weeks. It stops working after 60 days.'; log(`Instagram key not renewed (${/^\d+$/.test(e.message) ? e.message : 'no answer'}).`); }
-  }
-  const me = await call(get, token, 'me?fields=user_id,username');
+// The key is made not to expire. If Meta ever gives it an end, the owner hears of it two weeks before.
+export async function login({ secret, name, now, get = fetch }) {
+  const token = secret.trim(), list = (await call(get, token, 'me/assigned_instagram_accounts?fields=id,username')).data || [];
   // Never post to another account by mistake.
-  if (me.username !== name) throw new Error('The key belongs to another Instagram account.');
-  return { token, id: me.user_id, get, warning };
+  const me = list.find((x) => x.username === name);
+  if (!me) throw new Error('The key does not belong to the paper\'s Instagram account.');
+  const about = (await call(get, token, `debug_token?input_token=${encodeURIComponent(token)}`).catch(() => ({}))).data;
+  const ends = Math.min(...[about?.expires_at, about?.data_access_expires_at].filter((x) => x > 0)) * 1000;
+  return { token, id: me.id, get, ends, known: !!about, warning: ends < now + 14 * DAY ? `The Instagram key ends on ${new Date(ends).toISOString().slice(0, 10)}. Make a new one.` : undefined };
+}
+
+// Tries everything but publishing: an unpublished card is seen by nobody and Instagram drops it after a day.
+export async function check({ token, id, get }, image_url, wait = rest) {
+  const used = (await call(get, token, `${id}/content_publishing_limit?fields=quota_usage,config`)).data?.[0];
+  await call(get, token, `${id}/media?fields=id,caption&limit=1`);
+  const box = (await call(get, token, `${id}/media`, { image_url, is_carousel_item: 'true' })).id;
+  for (let n = 0; n < 15; n++) { const s = (await call(get, token, `${box}?fields=status_code`)).status_code; if (s === 'FINISHED') return `ready, ${used?.quota_usage ?? '?'} of ${used?.config?.quota_total ?? '?'} posts used today`; if (s !== 'IN_PROGRESS') break; await wait(4000); }
+  throw new Error('Instagram could not read a picture from the site.');
 }
 
 // Sends one post and returns its number. The first image decides the shape, so all have the same size.

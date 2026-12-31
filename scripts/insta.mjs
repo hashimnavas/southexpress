@@ -1,18 +1,26 @@
 // Instagram, without Claude: "npm run insta" chooses a post and draws its cards before the build,
-// "npm run insta post" sends it with Instagram's own publishing tool once the site is online. README "Instagram".
+// "npm run insta post" sends it with Instagram's own publishing tool once the site is online, "npm run insta check" tries the connection without publishing. README "Instagram".
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { cardPage, cardsOf, makePost, slotNow } from './lib/insta.mjs';
-import { login, publish } from './lib/instapost.mjs';
+import { check, login, publish } from './lib/instapost.mjs';
 import { stockFor } from './lib/photos.mjs';
 import { loadConfig, loadFolder, readJson, ROOT, writeJson } from './lib/store.mjs';
 
-const c = loadConfig(), content = join(ROOT, 'content'), FILE = join(content, 'insta.json'), TOKEN = join(content, 'insta-key.json'), OUT = join(ROOT, '.insta');
+const c = loadConfig(), content = join(ROOT, 'content'), FILE = join(content, 'insta.json'), OUT = join(ROOT, '.insta');
 const file = readJson(FILE, { posts: [] }), now = Date.now();
 const KEEP = 4; // posts on the page for Instagram visitors
+const secret = process.env.INSTAGRAM_TOKEN, name = c.instagram.split('/').filter(Boolean).at(-1);
+if (process.argv[2] === 'check') {
+  if (!secret) throw new Error('The secret INSTAGRAM_TOKEN is missing.');
+  const account = await login({ secret, name, now });
+  console.log(`Key: ${!account.known ? 'end unknown' : account.ends < Infinity ? `ends ${new Date(account.ends).toISOString().slice(0, 10)}` : 'does not end'}`);
+  console.log(`Instagram: ${await check(account, `${c.url}/table/wood.jpg`)}. Nothing was published.`);
+  process.exit();
+}
 if (c.instagramPosts !== true) { console.log('Instagram posts are switched off (instagramPosts in config.json).'); process.exit(); }
 
 async function draw(post) {
@@ -46,12 +54,11 @@ if (process.argv[2] !== 'post') {
   writeJson(FILE, { posts: good });
   console.log(`Instagram: ${post ? post.id : 'no post at this hour'}`);
 } else {
-  const secret = process.env.INSTAGRAM_TOKEN;
   // Only a post of this update or the last one: an old one is not sent late.
   const post = file.posts.find((p) => !p.sent && p.cards && now - p.at < 4 * 36e5);
   const gone = post?.stories?.some((s) => !existsSync(join(content, 'posts', `${s.slug.slice(0, 4)}-${s.slug.slice(4, 6)}`, `${s.slug}.json`)));
   if (!secret) { console.log('Instagram is not connected yet (secret INSTAGRAM_TOKEN).'); process.exit(); }
-  const account = await login({ secret, saved: readJson(TOKEN, null), save: (v) => writeJson(TOKEN, v), now, name: c.instagram.split('/').filter(Boolean).at(-1) });
+  const account = await login({ secret, name, now });
   if (!post || gone) console.log('Instagram: nothing to send.');
   else {
     post.sent = await publish(account, post, Array.from({ length: post.cards }, (_, i) => `${c.url}/insta/${post.id}-${i + 1}.jpg`));
