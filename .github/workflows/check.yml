@@ -1,0 +1,15 @@
+name: Check
+on: {push: {branches: [player-check]}}
+permissions: {contents: read}
+env: {SITE_UA: SouthExpressBot/1.0 (+https://southexpressnews.com)}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node check.mjs
+      - uses: actions/upload-artifact@v4
+        with: {name: p, path: static/photos/player-*.jpg}
