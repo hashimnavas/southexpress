@@ -32,9 +32,9 @@ for l in open('q.txt'):
         if len(out)>=10: break
     out=out[:20]
     meta[k]=out; print(k,len(out),int(time.time()-T0),flush=True); time.sleep(.3)
-json.dump(meta,open('out/metad.json','w'),ensure_ascii=False,indent=1)
+json.dump(meta,open('out/metae.json','w'),ensure_ascii=False,indent=1)
 for s in range(0,len(cells),60):
     sh=Image.new('RGB',(5*2*165+0,6*170),'white') if 0 else Image.new('RGB',(10*200,6*170),'white'); dr=ImageDraw.Draw(sh)
     for n,(t,im) in enumerate(cells[s:s+60]):
         im=im.copy(); im.thumbnail((194,146)); x,y=n%10*200,n//10*170; sh.paste(im,(x,y+18)); dr.text((x+3,y+3),t,fill='black',font_size=13)
-    sh.save(f'out/d{s//60}.jpg',quality=85)
+    sh.save(f'out/e{s//60}.jpg',quality=85)

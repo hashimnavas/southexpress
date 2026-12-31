@@ -1,21 +1,8 @@
-isro|Launches from Satish Dhawan Space Centre;PSLV;GSLV Mk III;LVM3;Vikram Sarabhai Space Centre;Rockets of India
-storm|Storm clouds in the United States;Shelf clouds;Cumulonimbus;Thunderstorms;Storms;Rough seas;Lightning
-drought|Cracked soil;Desiccation cracks in mud;Mudcracks;Dried mud;Drought in India;Soil cracks
-heat|Outdoor thermometers;Mercury-in-glass thermometers;Thermometers;Alcohol thermometers;Sun in the sky
-coal|Coal mines in India;Coal mining in India;Coal mines in Jharia;Coal mining in Jharkhand;Coal mines in West Bengal
-diplomacy|International flags;Groups of flags;Flags of the United Nations members in New York;Flags of the world;Multiple flags;National flags
-sydney|Sydney Harbour Bridge;Views of Sydney Harbour Bridge;Sydney Harbour Bridge from Dawes Point
-indflag|Flag of India;Flags of India on buildings;Monumental flags in India;Indian flag;Tiranga
-powerline|Electricity pylons;Electricity pylons in India;Transmission lines in India;High voltage transmission lines;Electricity pylons in Germany
-xcourt|Gavels;Judges' gavels;Statues of Lady Justice;Themis statues
-xparl|Parliament House, New Delhi;Sansad Bhavan;Parliament of India;New Parliament House, New Delhi
-xtrain|Vande Bharat Express;Trains in Kerala;Rail transport in Kerala;Thiruvananthapuram Central railway station
-xhospital|Hospital corridors;Hospital beds;Ambulances in India;Hospitals in Kerala;Hospital wards
-xmoney|Banknotes of India;2016 Indian banknotes;Indian rupee banknotes;500 Indian rupee banknotes
-xvote|Electronic voting in India;Electronic voting machines in India;Electronic voting machines;Indelible ink
-xship|Oil tankers;Oil tankers at sea;Crude oil tankers;Ships in the Strait of Hormuz;Bulk carriers
-xassembly|Kerala Legislative Assembly;Niyamasabha Mandiram;Kerala Government Secretariat;Kerala Secretariat
-xrain|Monsoon in Kerala;Rain in Kerala;Rain in India;Umbrellas in rain
-wildfire2|Wildfires in California
-xcricket|Cricket balls;Cricket bats;Cricket stumps;Cricket equipment
-xphone|Smartphones in use;People using smartphones;Smartphones;Mobile phones in hand
+cinema|Movie cameras;Film reels;Clapperboards;Cinemas in Kerala;Cinema auditoriums;Digital movie cameras;Film projectors;Popcorn
+snow|Winter in Jammu and Kashmir;Snow in Jammu and Kashmir;Dal Lake in winter;Gulmarg
+oil|Oil refineries;Pumpjacks;Oil storage tanks;Ships of the Bahri company;VLCC;Tankers (ships)
+elephant|Elephants in Kerala;Captive elephants in Kerala;Thrissur Pooram
+hallticket|Written exams;Examination halls;Interviews;Office desks;Resumes
+police|Kerala Police;Police vehicles in Kerala;Police cars of India
+parl|New Parliament House, New Delhi;Parliament House (India);Sansad Bhawan;Central Vista;India Gate
+voting|Elections in India;Voting in India;2024 Indian general election;Ballot boxes
