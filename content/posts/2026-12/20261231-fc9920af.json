@@ -1,0 +1,27 @@
+{
+ "id": "fc9920af93",
+ "slug": "20261231-fc9920af",
+ "ai": true,
+ "brief": true,
+ "title": "ഫ്രാൻസിൽ വ്യാപക സൈബർ ആക്രമണം; ആശങ്കയോടെ അധികൃതർ",
+ "summary": "ആർട്ടിഫിഷ്യൽ ഇന്റലിജൻസ് അധിഷ്ഠിതമായ അഭൂതപൂർവമായ സൈബർ ആക്രമണ പരമ്പര ഫ്രാൻസ് നേരിടുന്നതായി അധികൃതർ വ്യക്തമാക്കി.",
+ "body": [
+  "ആർട്ടിഫിഷ്യൽ ഇന്റലിജൻസ് അധിഷ്ഠിതമായ അഭൂതപൂർവമായ സൈബർ ആക്രമണ പരമ്പര ഫ്രാൻസ് നേരിടുന്നതായി അധികൃതർ വ്യക്തമാക്കി."
+ ],
+ "section": "world",
+ "importance": 3,
+ "date": "2026-12-31T09:54:00.514Z",
+ "links": [
+  {
+   "name": "timesofoman.com",
+   "url": "https://timesofoman.com/article/181053-france-under-unprecedented-wave-of-ai-powered-cyberattacks-pm",
+   "title": "France under 'unprecedented' wave of AI-powered cyberattacks"
+  },
+  {
+   "name": "dw.com",
+   "url": "https://www.dw.com/id/serangan-siber-di-prancis-kian-masif-pm-peringatkan-penggunaan-ai/a-80323673",
+   "title": "Prancis Hadapi Gelombang Serangan Siber Masif, PM Soroti AI"
+  }
+ ],
+ "topic": "Computers"
+}
