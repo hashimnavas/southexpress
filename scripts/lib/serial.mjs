@@ -46,14 +46,16 @@ const picture = (x, lazy = true) => `<img src="/cartoons/${x.n}.webp" alt="${esc
 const DRAWN = 'കഥാപാത്രങ്ങൾ സാങ്കൽപ്പികം. AI സഹായത്തോടെ വരച്ചത്.', FICTION = 'സാങ്കൽപ്പിക കഥ. ഇതിലെ ആളുകൾക്കും സ്ഥലങ്ങൾക്കും സംഭവങ്ങൾക്കും യാഥാർഥ്യവുമായി ബന്ധമില്ല. AI സഹായത്തോടെ എഴുതിയത്.';
 const whenNext = (s, p) => `ഭാഗം ${p.n}: ${dayName(p.from)}, ഇന്ത്യൻ സമയം വൈകിട്ട് 7-ന്`;
 
-export function funBox(toons, serials, url) {
-  const s = serials[0];
+// A finished story leaves the front page two days after its last part; /story/ keeps it.
+const leaves = (s) => s.parts.at(-1).from + 2 * DAY;
+export function funBox(toons, serials, url, now) {
+  const s = serials.find((x) => now.getTime() < leaves(x));
   const one = (x, at) => `<div${at}><h3>${esc(x.t)}</h3><a href="/cartoon/${x.n}/">${picture(x)}</a>${wa(`${x.t}: ഇന്നത്തെ കാർട്ടൂൺ\n${url}/cartoon/${x.n}/`)}</div>`;
   const part = (p, at) => `<div${at}><p class="partno">ഭാഗം ${p.n} <span>/ ${s.parts.length}</span></p><h3><a href="${p.path}">${esc(p.title)}</a></h3><p class="body">${esc(clip(p.body.join(' '), 430))}</p><p class="fun-go"><a class="fun-read" href="${p.path}">തുടർന്ന് വായിക്കാം</a>${p.n > 1 ? `<a href="/story/${s.id}/1/">ആദ്യം മുതൽ</a>` : ''}${wa(`തുടർക്കഥ: ${s.title}, ഭാഗം ${p.n}\n${url}${p.path}`)}</p>${s.parts[p.n] ? `<p class="fun-then">${whenNext(s, s.parts[p.n])}</p>` : '<p class="fun-then">കഥ ഇവിടെ പൂർത്തിയാകുന്നു.</p>'}</div>`;
   const turn = (now, next, draw) => (now ? draw(now, next ? until(next.from) : '') + (next ? draw(next, from(next.from)) : '') : '');
   const toon = turn(toons.today, toons.next, one), tale = s ? turn(s.out.at(-1), s.next, part) : '';
   if (!toon && !tale) return '';
-  return `<section class="sec fun" id="fun" aria-labelledby="fn"><h2 id="fn">കാർട്ടൂണും കഥയും<a href="/cartoon/">എല്ലാ കാർട്ടൂണും</a></h2><div class="funs">${toon ? `<div class="toon"><p class="fun-tag">ഇന്നത്തെ കാർട്ടൂൺ</p>${toon}<p class="note">${DRAWN}</p></div>` : ''}${tale ? `<div class="tale"><p class="fun-tag">തുടർക്കഥ</p><p class="fun-name"><a href="/story/">${esc(s.title)}</a></p>${tale}<p class="note">${FICTION}</p></div>` : ''}</div></section>`;
+  return `<section class="sec fun" id="fun" aria-labelledby="fn"><h2 id="fn">${tale ? 'കാർട്ടൂണും കഥയും' : 'കാർട്ടൂൺ'}<a href="/cartoon/">എല്ലാ കാർട്ടൂണും</a></h2><div class="funs">${toon ? `<div class="toon"><p class="fun-tag">ഇന്നത്തെ കാർട്ടൂൺ</p>${toon}<p class="note">${DRAWN}</p></div>` : ''}${tale ? `<div class="tale"${until(leaves(s))}><p class="fun-tag">തുടർക്കഥ</p><p class="fun-name"><a href="/story/">${esc(s.title)}</a></p>${tale}<p class="note">${FICTION}</p></div>` : ''}</div></section>`;
 }
 
 // Every page of both: [{ path, title, description, image, body }]

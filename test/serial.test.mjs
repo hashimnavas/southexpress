@@ -26,12 +26,15 @@ test('one part every evening at seven, and never one too early', () => {
   const pages = funPages(cartoonsNow(at('2027-01-01T12:00')), [noon], 'https://a.in');
   assert.ok(pages.some((p) => p.path === '/story/1/1/') && !pages.some((p) => p.path === '/story/1/2/'));
   assert.ok(!JSON.stringify(pages).includes(s.parts[1].title));
-  assert.match(funBox(cartoonsNow(at('2027-01-01T18:00')), [six], 'https://a.in'), /data-from="\d+" hidden><p class="partno">ഭാഗം 2 /);
+  assert.match(funBox(cartoonsNow(at('2027-01-01T18:00')), [six], 'https://a.in', at('2027-01-01T18:00')), /data-from="\d+" hidden><p class="partno">ഭാഗം 2 /);
 });
-test('after the last part the story stays, complete', () => {
-  const end = serialsNow(list.slice(0, 1), at('2027-06-01T12:00'))[0];
-  assert.deepEqual([end.out.length, end.soon], [s.parts.length, undefined]);
-  assert.match(funBox(cartoonsNow(at('2027-06-01T12:00')), [end], 'https://a.in'), /പൂർത്തിയാകുന്നു/);
+test('a finished story leaves the front page after two days but stays readable', () => {
+  const box = (t) => { const now = at(t); return funBox(cartoonsNow(now), serialsNow(list.slice(0, 1), now), 'https://a.in', now); };
+  assert.match(box('2027-01-30T12:00'), /പൂർത്തിയാകുന്നു/);
+  const later = box('2027-02-01T12:00');
+  assert.doesNotMatch(later, /class="tale"/); assert.match(later, /class="toon"/);
+  const now = at('2027-06-01T12:00');
+  assert.ok(funPages(cartoonsNow(now), serialsNow(list, now), 'https://a.in').some((p) => p.path === '/story/1/30/'));
 });
 test('a new cartoon each day, then again from the first, and each page once', () => {
   assert.equal(cartoonOf('2026-12-30'), null);

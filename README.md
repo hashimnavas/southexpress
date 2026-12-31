@@ -79,7 +79,7 @@ Six boxes on `/daily/`, three of them on the front page in turn (`scripts/lib/da
 ## Daily cartoon and serial story
 Both are made beforehand, so they cost nothing and need no AI on the day (`scripts/lib/serial.mjs`, `static/fun.css`).
 - Cartoons: a new one at midnight in India, 30 in all, then again from the first (from 30 January 2027). `tools/cartoon/cartoons.mjs` holds the list, `kit.mjs` draws people and things, and `node tools/cartoon/render.mjs 31` makes the pictures with the words inside, so letters look the same on every phone. Add new ones at the end. No real people, parties, religions or communities.
-- Story: `content/serial/1.md`, 30 parts, the first on 31 December 2026 and then one every evening at 7 in India until 29 January 2027. The next story is a new file `2.md` with its own `start`; without one the last part stays on the front page.
+- Story: `content/serial/1.md`, 30 parts, the first on 31 December 2026 and then one every evening at 7 in India until 29 January 2027. Two days after the last part the story leaves the front page by itself and stays at `/story/`. No further story is planned (Hashim, 2026-12-31); one would be a new file `2.md` with its own `start`.
 - The next cartoon and part are in the page up to four hours early, hidden, and `static/turns.js` shows them at their hour, so a late site update does not matter.
 
 ## Games, sign-in and leaderboards
