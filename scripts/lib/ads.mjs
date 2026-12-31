@@ -21,14 +21,14 @@ export function sponsorsOn(file, today, warn = console.warn, booked = []) {
 const link = (s, cls, inner) => `<a class="${cls}" href="${esc(s.url)}" rel="sponsored noopener" target="_blank">${inner}</a>`;
 // The card beside the tea. static/paper.js also prints its name on the glass.
 export const teaAd = (s) => (s ? link(s, 'tag', `<small>പരസ്യം</small><b>${esc(s.name)}</b>`) : '');
-// The calendar sheet on the table; static/paper.js draws it and lays this link over it.
-export const tableAd = (s) => (s ? `<a class="shopcal" href="${esc(s.url)}" rel="sponsored noopener" target="_blank" aria-label="പരസ്യം: ${esc(s.name)}" data-shop="${esc(s.name)}" hidden></a>` : '');
+// The name cut into the table; static/paper.js cuts it and lays this link over it. While the place is free, the table says that you can advertise here.
+export const tableAd = (s) => (s ? `<a class="carved" href="${esc(s.url)}" rel="sponsored noopener" target="_blank" aria-label="പരസ്യം: ${esc(s.name)}" data-name="${esc(s.name)}" data-shop hidden></a>` : '<a class="carved" href="/advertise/" aria-label="ഇവിടെ പരസ്യം നൽകാം" data-name="ഇവിടെ പരസ്യം നൽകാം" hidden></a>');
 // A line in the gold box, under the cricket and auto games or in the radio's panel: the sponsor, or an invitation while the place is free.
 export const lineAd = (s) => (s ? `<p class="ad">${link(s, '', `<small>പരസ്യം</small><b>${esc(s.name)}</b>`)}</p>` : '<p class="ad free"><a href="/advertise/">ഇവിടെ നിങ്ങളുടെ സ്ഥാപനത്തിന്റെ പേര് വരാം</a></p>');
 
 const priced = (c) => /^\d{10}$/.test(c.adsPay || '') && SPOTS.every((id) => Number.isInteger(c.adPrices?.[id]) && c.adPrices[id] > 0);
-const NAMES = { tea: 'ചായഗ്ലാസ്', cricket: 'ക്രിക്കറ്റ് ബൗണ്ടറി', gold: 'സ്വർണവില', auto: 'ഓട്ടോയുടെ പിന്നിൽ', radio: 'റേഡിയോ', table: 'മേശപ്പുറത്തെ കലണ്ടർ' };
-const WHERE = { tea: 'ഒന്നാം പേജ് തുറക്കുമ്പോൾ ആദ്യം കാണുന്ന ഗ്ലാസിലും അടുത്തുള്ള കാർഡിലും.', cricket: 'കളിയിലെ ബൗണ്ടറി ബോർഡുകളിലും കളിക്കു താഴെയും.', gold: 'ഒന്നാം പേജിലെ സ്വർണം, വെള്ളി വിലയ്ക്കൊപ്പം.', auto: 'ഓട്ടോ ഓട്ടം കളിയിൽ ഓട്ടോയുടെ പിന്നിലും കളിക്കു താഴെയും.', radio: 'ഒന്നാം പേജിലെ റേഡിയോ വാർത്തയ്ക്കു മുമ്പ് പേര് പറയും. കേൾക്കുമ്പോൾ പേര് എഴുതിയും കാണാം.', table: 'ഒന്നാം പേജ് തുറക്കുമ്പോൾ മേശപ്പുറത്ത് കാണുന്ന ഈ മാസത്തെ കലണ്ടറിൽ.' };
+const NAMES = { tea: 'ചായഗ്ലാസ്', cricket: 'ക്രിക്കറ്റ് ബൗണ്ടറി', gold: 'സ്വർണവില', auto: 'ഓട്ടോയുടെ പിന്നിൽ', radio: 'റേഡിയോ', table: 'മേശയിൽ കൊത്തിയ പേര്' };
+const WHERE = { tea: 'ഒന്നാം പേജ് തുറക്കുമ്പോൾ ആദ്യം കാണുന്ന ഗ്ലാസിലും അടുത്തുള്ള കാർഡിലും.', cricket: 'കളിയിലെ ബൗണ്ടറി ബോർഡുകളിലും കളിക്കു താഴെയും.', gold: 'ഒന്നാം പേജിലെ സ്വർണം, വെള്ളി വിലയ്ക്കൊപ്പം.', auto: 'ഓട്ടോ ഓട്ടം കളിയിൽ ഓട്ടോയുടെ പിന്നിലും കളിക്കു താഴെയും.', radio: 'ഒന്നാം പേജിലെ റേഡിയോയിൽ ബ്രാൻഡ് പോലെ കൊത്തിയ പേര്. വാർത്തയ്ക്കു മുമ്പ് പേര് പറയും.', table: 'ഒന്നാം പേജ് തുറക്കുമ്പോൾ മേശപ്പുറത്ത് വലുതായി കൊത്തിയ അക്ഷരത്തിൽ.' };
 const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
 // One QR code for each sum that can come up; static/book.js shows the right one.
 export const codes = (c, sums = SPOTS.flatMap((id) => [1, 2, 4].map((w) => c.adPrices[id] * w)), note = 'Ad') => (/^[\w.-]+@[a-z]+$/i.test(c.adsUpi || '') ? `<div class="scan">${[...new Set(sums)].map((n) => `<figure data-code="${n}" hidden>${qrSvg(`upi://pay?pa=${c.adsUpi}&pn=South%20Express%20News&am=${n}.00&cu=INR&tn=${note}`)}<figcaption>സ്കാൻ ചെയ്താൽ ${rupees(n)} തനിയെ വരും</figcaption></figure>`).join('')}</div><p class="or">അല്ലെങ്കിൽ ഈ നമ്പറിലേക്ക് അയക്കാം. UPI ID: <b>${esc(c.adsUpi)}</b></p>` : '');
@@ -60,7 +60,7 @@ const bannerPlaces = (number) => {
 
 export function adsPage(c) {
   const number = String(c.adsWhatsapp || '').replace(/\D/g, ''), hello = encodeURIComponent('സൗത്ത് എക്സ്പ്രസ്സിൽ പരസ്യം നൽകാൻ താൽപര്യമുണ്ട്.');
-  const shot = (id, w, h, name, text) => `<figure class="shot-${id}"><div><img src="/ads/${id}.webp" alt="" width="${w}" height="${h}" decoding="async">${id === 'tea' ? '<canvas class="cup" width="1440" height="1080" aria-hidden="true"></canvas>' : ''}${id === 'table' ? '<canvas class="cup sheet" width="1440" height="1080" aria-hidden="true"></canvas>' : id === 'auto' ? '<canvas class="on-auto" width="710" height="290" aria-hidden="true"></canvas>' : `<span class="on-${id}"><small>പരസ്യം</small>${id === 'radio' ? '<i>ഈ റേഡിയോ വാർത്ത നിങ്ങളിലെത്തിക്കുന്നത്</i>' : ''}<b data-name></b></span>`}</div><figcaption><b>${name}</b>${text}</figcaption></figure>`;
+  const shot = (id, w, h, name, text) => `<figure class="shot-${id}"><div><img src="/ads/${id}.webp" alt="" width="${w}" height="${h}" decoding="async">${id === 'tea' ? '<canvas class="cup" width="1440" height="1080" aria-hidden="true"></canvas>' : ''}${['auto', 'radio', 'table'].includes(id) ? `<canvas class="cup cut-${id}" width="1440" height="1080" aria-hidden="true"></canvas>` : `<span class="on-${id}"><small>പരസ്യം</small><b data-name></b></span>`}</div><figcaption><b>${name}</b>${text}</figcaption></figure>`;
   return `<article class="adpage"><h1 class="ptitle">പരസ്യങ്ങൾ നൽകാൻ</h1><p class="lead-in">വായനക്കാർ കാണുകയും കേൾക്കുകയും ചെയ്യുന്ന ആറിടത്ത് നിങ്ങളുടെ സ്ഥാപനത്തിന്റെ പേര്. ഓരോ സ്ഥലത്തും ഒരു സമയം ഒരു പരസ്യം മാത്രം.</p>
 <form class="try" hidden><label for="shop">സ്ഥാപനത്തിന്റെ പേര് എഴുതി നോക്കൂ</label><input id="shop" maxlength="24" autocomplete="off" placeholder="നിങ്ങളുടെ കട"><small>മാതൃക മാത്രം. എഴുതുന്നത് എവിടേക്കും അയക്കില്ല.</small></form>
 <div class="shots">${SPOTS.map((id) => shot(id, 720, 540, NAMES[id], WHERE[id])).join('')}</div>
@@ -70,7 +70,7 @@ ${priced(c) ? bookForm(c, number) : ''}${bannerPlaces(number)}${noticesOn(c) ? '
 
 // The tariff at /rates/, a short link to send to advertisers: first the main banners by the month, then the six small places by the week. It prints on three A4 sheets.
 // The main rates are private: they come from the repository secret AD_TARIFF, never from a file here. The contact person is "adsEditor" in config.json; the small rates are adPrices, so they always agree with the booking form.
-const ENGLISH = { tea: 'Tea Glass', cricket: 'Cricket Boundary', gold: 'Gold Price Box', auto: 'Back of the Auto', radio: 'Radio News', table: 'Calendar on the Table' };
+const ENGLISH = { tea: 'Tea Glass', cricket: 'Cricket Boundary', gold: 'Gold Price Box', auto: 'Back of the Auto', radio: 'Radio News', table: 'Engraved on the Table' };
 // scripts/ratespdf.mjs prints the page and puts the button here. Without a PDF there is no button.
 const PDF_SPOT = '<!--pdf-->';
 export const RATES_PDF = '/rates/South-Express-Ad-Rates.pdf';

@@ -16,7 +16,7 @@ test('a sponsor shows only on its days, and a faulty entry is left out', () => {
 });
 test('every sponsor is labelled, and a free place says nothing false', () => {
   for (const html of [teaAd(ok), lineAd(ok), tableAd(ok)]) { assert.match(html, /പരസ്യം/); assert.match(html, /rel="sponsored noopener"/); assert.ok(html.includes('A &amp; B &lt;Shop&gt;')); }
-  assert.equal(teaAd(undefined), ''); assert.equal(tableAd(undefined), ''); assert.match(lineAd(undefined), /href="\/advertise\/"/);
+  assert.equal(teaAd(undefined), ''); assert.match(tableAd(undefined), /href="\/advertise\/"/); assert.ok(!tableAd(undefined).includes('data-shop')); assert.match(lineAd(undefined), /href="\/advertise\/"/);
 });
 test('the booking places are the same on the site and the server', () => assert.deepEqual(SPOTS, BOOKED));
 test('WhatsApp appears only when a number is given', () => {

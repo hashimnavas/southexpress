@@ -7,7 +7,7 @@ import { KINDS as NOTICES } from './notice-kinds.js';
 const box = document.querySelector('.approve');
 const NAMES = { 0: 'പുതിയവ', 1: 'പ്രസിദ്ധീകരിച്ചവ', 3: 'പരിഹരിച്ചവ' };
 const ACTS = { 0: [['show', 'പ്രസിദ്ധീകരിക്കാം', 'yes'], ['refuse', 'വേണ്ട', 'no']], 1: [['solved', 'പരിഹരിച്ചു', ''], ['refuse', 'നീക്കം ചെയ്യാം', 'no']], 3: [['refuse', 'നീക്കം ചെയ്യാം', 'no']] };
-const SPOTS = { tea: 'ചായഗ്ലാസ്', cricket: 'ക്രിക്കറ്റ്', gold: 'സ്വർണവില', auto: 'ഓട്ടോ', radio: 'റേഡിയോ', table: 'മേശപ്പുറത്തെ കലണ്ടർ' };
+const SPOTS = { tea: 'ചായഗ്ലാസ്', cricket: 'ക്രിക്കറ്റ്', gold: 'സ്വർണവില', auto: 'ഓട്ടോ', radio: 'റേഡിയോ', table: 'മേശയിൽ കൊത്തിയ പേര്' };
 const AD_ACTS = { 0: [['show', 'പണം കിട്ടി, പ്രസിദ്ധീകരിക്കാം', 'yes'], ['refuse', 'വേണ്ട', 'no']], 1: [['refuse', 'നീക്കം ചെയ്യാം', 'no']] };
 // Booked ads. The editor compares the amount and the UTR with the Google Pay app before allowing one.
 function ads(list) {

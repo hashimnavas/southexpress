@@ -3,7 +3,7 @@
 // The pictures are rendered in 3D beforehand; today's stories are printed onto the moving pages here.
 import { FS_LIGHT, FS_RAIN, follow } from './mood.js';
 import { radio } from './radio.js';
-import { calendar, corners, SHEET } from './cal.js';
+import { BRAND, CUT, carve, corners, lay } from './carve.js';
 
 const stage = document.querySelector('.desk');
 const news = JSON.parse(document.querySelector('#print')?.textContent || 'null');
@@ -15,8 +15,6 @@ const DISH = [[0.05, 0.345, 0.094, 0], [-0.415, 0.232, 0.094, 0]]; // where the 
 const FEAST = { onam: [[0.008, 0.368, 0.13, 0], [-0.378, 0.162, 0.14, 0], [0.465, 0.23, 0.065]], vishu: [[0.004, 0.374, 0.125, 0], [-0.40, 0.21, 0.125, 0], [0.47, 0.19, 0.105]], eid: [[0.02, 0.36, 0.125, 0], [-0.36, 0.15, 0.10, 0], [0.45, 0.232, 0.065]], christmas: [[0.002, 0.372, 0.13, 0], [-0.39, 0.205, 0.13, 0], [0.48, 0.23, 0.10]], newyear: [[-0.006, 0.36, 0.135, 0], [-0.35, 0.185, 0.115, 0], [0.45, 0.2, 0.06]] };
 // The old radio: its picture's place in the first picture of the scene (x0, y0, x1, y1), the radio itself in it, the ground it hides from the rain (middle and half size, metres), and when it fades.
 const SET = [{ kind: 'tall', box: [0.46, 0.10, 0.86, 0.30], body: [0.52, 0.113, 0.784, 0.226], ground: [0.245, 0.355, 0.105, 0.09], gone: 0.40 }, { kind: 'wide', box: [0.21, 0.05, 0.49, 0.39], body: [0.235, 0.12, 0.423, 0.365], ground: [-0.126, 0.166, 0.112, 0.105], gone: 0.19 }];
-// The sponsor's calendar: its middle on the table, its turn and size, on phones, wide screens and tablets, whose picture has less room at the left. It is clear of every festival table.
-const CAL = [[[0.212, -0.319], -0.05, 0.92], [[-0.272, -0.052], 0.07, 0.74], [[-0.17, -0.132], 0.05, 0.62]];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ss = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const wave = (x, y) => 0.0011 * Math.sin(x * 21 + 1.3) * Math.sin(y * 13 + 0.4) + 0.0007 * Math.sin(x * 47 + y * 31);
@@ -178,11 +176,11 @@ function engine(canvas, cams, pages, tall, dish, side) {
       const o = gl.createVertexArray(); gl.bindVertexArray(o); for (const [i, d, n] of [[0, v, 3], [1, t, 2]]) { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); }
       gl.activeTexture(gl.TEXTURE1); wrap = { ...E, o, n: v.length / 3, ink: tex(ink, true) };
     },
-    // The calendar lies flat on the table, so it is drawn like the band, before the page.
+    // The name cut into the table lies flat, so it is drawn like the band, before the page.
     card(ink, at) {
-      const E = prog(VS_BAND, FS_CARD), o = gl.createVertexArray(), v = corners(...at).flatMap(([x, y]) => [x, y, 0.001]); gl.bindVertexArray(o);
+      const E = prog(VS_BAND, FS_CARD), o = gl.createVertexArray(), v = corners(at).flatMap(([x, y]) => [x, y, 0.001]); gl.bindVertexArray(o);
       for (const [i, d, n] of [[0, v, 3], [1, [0, 0, 1, 0, 0, 1, 1, 1], 2]]) { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); }
-      gl.activeTexture(gl.TEXTURE1); card = { ...E, o, ink: tex(ink, true), dry: [...at[0], at[2] * SHEET.w / 2 + 0.008, at[2] * SHEET.h / 2 + 0.008] };
+      gl.activeTexture(gl.TEXTURE1); card = { ...E, o, ink: tex(ink, true) };
     },
     // The radio's two pictures, with its dial dark and lit.
     radio(off, lit, at) { const S = prog(VS_SET, FS_SET); gl.activeTexture(gl.TEXTURE1); set = { ...S, at, off: tex(off, true), lit: tex(lit, true) }; },
@@ -209,7 +207,7 @@ function engine(canvas, cams, pages, tall, dish, side) {
       if (mood.rain) {
         R ??= prog(VS_FULL, FS_RAIN); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); onTable(R); gl.uniform1f(R.u.time, performance.now() / 1000); // rain that stands still looks broken, so it falls for people who ask for less motion too
        
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, frame); gl.uniform1i(R.u.frame, 0); gl.uniform1f(R.u.rain, mood.rain); gl.uniform1f(R.u.show, air.drops); gl.uniform1f(R.u.ratio, canvas.width / canvas.height); gl.uniform3f(R.u.cup, cams[0].t[0], cams[0].t[1], 0); gl.uniform4f(R.u.dish, ...dish); gl.uniform3f(R.u.side, ...side); gl.uniform4fv(R.u.set, set && air.radio > 0 ? set.at.ground : [9, 9, 0, 0]); gl.uniform4fv(R.u.card, card && air.name > 0 ? card.dry : [9, 9, 0, 0]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, frame); gl.uniform1i(R.u.frame, 0); gl.uniform1f(R.u.rain, mood.rain); gl.uniform1f(R.u.show, air.drops); gl.uniform1f(R.u.ratio, canvas.width / canvas.height); gl.uniform3f(R.u.cup, cams[0].t[0], cams[0].t[1], 0); gl.uniform4f(R.u.dish, ...dish); gl.uniform3f(R.u.side, ...side); gl.uniform4fv(R.u.set, set && air.radio > 0 ? set.at.ground : [9, 9, 0, 0]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       // steam and leaf shadows are alive even when nobody scrolls
       const [x, y, z] = k.t, e = (a, b, c) => { const q = [0, 1, 2].map((r) => M[r] * a + M[4 + r] * b + M[8 + r] * c + M[12 + r]); return [lens[0] * q[0] / -q[2] * 0.5 + 0.5, lens[1] * q[1] / -q[2] * 0.5 + 0.5, -q[2]]; };
@@ -244,7 +242,7 @@ const FS_BAND = `#version 300 es
 precision mediump float;in vec2 uv;uniform sampler2D ink;uniform float show;out vec4 o;void main(){float e=abs(uv.x*2.-1.);vec3 c=texture(ink,uv).rgb*(1.-.42*e*e)*mix(.86,1.,smoothstep(0.,.5,uv.x));float a=show*smoothstep(1.,.96,e);o=vec4(c*a,a);}`;
 
 const FS_CARD = `#version 300 es
-precision mediump float;in vec2 uv;uniform sampler2D ink;uniform float show;out vec4 o;void main(){vec4 c=texture(ink,uv);float a=c.a*show;o=vec4(c.rgb*mix(.80,.95,uv.x)*a,a);}`;
+precision mediump float;in vec2 uv;uniform sampler2D ink;uniform float show;out vec4 o;void main(){vec4 c=texture(ink,uv);float a=c.a*show;o=vec4(c.rgb*a,a);}`;
 
 // ---------- birds, and the rustle of the page
 const sound = (() => {
@@ -322,18 +320,22 @@ async function begin() {
   };
   // The sponsor, if there is one: a band on the glass and a card on the table, until the hand comes.
   const tag = stage.querySelector('.tag'), named = () => 1 - ss((pos - 0.05) / 0.04);
-  // The calendar takes the card's usual place, so the card then lies below the glass on phones and beside it on computers.
-  const cal = stage.querySelector('.shopcal'), lie = CAL[tall ? 0 : innerWidth / innerHeight > 1.55 ? 1 : 2];
-  if (cal) { e.card(await calendar(cal.dataset.shop), lie); cal.hidden = false; }
+  // The name cut into the table: the sponsor's, or an invitation. On dark wood the cut is pale.
+  const cal = stage.querySelector('.carved'), lie = CUT[tall ? 0 : innerWidth / innerHeight > 1.74 ? 1 : 2];
+  const dark = () => { const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), m = still.m, [u, v] = tall ? [0.62, 0.72] : [0.10, 0.60]; c.width = c.height = 8; g.drawImage(m, m.width * u, m.height * 2 / 3 * v, 40, 30, 0, 0, 8, 8); const p = g.getImageData(0, 0, 8, 8).data; let n = 0; for (let i = 0; i < p.length; i += 4) n += p[i] * 0.3 + p[i + 1] * 0.6 + p[i + 2] * 0.1; return n / 64 < 100; };
+  if (cal) { e.card(await carve(cal.dataset.name, Math.round(lie[2] * 6000), Math.round(lie[3] * 6000), { pale: dark(), ad: cal.dataset.shop === undefined ? '' : 'over' }), lie); cal.hidden = false; }
   const put = () => {
-    if (cal) { const [[gx, gy]] = [cams[0].t], p = corners(...lie).map(([x, y]) => e.place(x - gx, y - gy)), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]), x = Math.min(...xs), y = Math.min(...ys); Object.assign(cal.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(...xs) - x}px`, height: `${Math.max(...ys) - y}px` }); }
+    if (cal) { const [[gx, gy]] = [cams[0].t], p = corners(lie).map(([x, y]) => e.place(x - gx, y - gy)), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]), x = Math.min(...xs), y = Math.min(...ys); Object.assign(cal.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(...xs) - x}px`, height: `${Math.max(...ys) - y}px` }); }
     if (!tag) return; const [x, y] = tall ? cal ? e.place(-0.075, -0.034) : e.place(0.05, 0.035) : cal ? e.place(0.045, 0.02) : e.place(-0.05, -0.055); tag.style.left = `${Math.max(12, x)}px`; tag.style.top = `${y}px`; };
   if (tag) { const { label, onBand } = await import('./band.js'); e.wrap(await label(tag.querySelector('b').textContent), onBand); }
   // The radio, once there is something to hear. The button over it belongs to static/radio.js.
   const set = SET[tall ? 0 : 1], key = stage.querySelector('.radio'); let seenAt = 0, glow = 0;
   const heard = () => (seenAt ? (calm ? 1 : clamp((performance.now() - seenAt) / 700)) * (1 - ss((pos - set.gone) / 0.06)) : 0);
   const stand = () => { const [x0, y0] = e.spot(set.body[0], set.body[1]), [x1, y1] = e.spot(set.body[2], set.body[3]); Object.assign(key.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px` }); };
-  radio.ready.then((ok) => ok && Promise.all(['off', 'on'].map((s) => photo(`/radio/${set.kind}-${s}.webp${v}`)))).then((p) => { if (!p || !p[0] || !p[1]) return; e.radio(...p, set); stand(); key.hidden = false; seenAt = performance.now(); seen = -1; });
+  radio.ready.then((ok) => ok && Promise.all(['off', 'on'].map((s) => photo(`/radio/${set.kind}-${s}.webp${v}`)))).then(async (p) => {
+    if (!p || !p[0] || !p[1]) return;
+    const shop = key.dataset.shop; if (shop) { const [w, h] = [p[0].width * 2, p[0].height * 2], ink = await carve(shop, 1500, 150, { two: false, ad: 'side' }); p = p.map((i) => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; g.drawImage(i, 0, 0, w, h); lay(g, ink, BRAND[set.kind].map(([x, y]) => [x * w, y * h])); return c; }); }
+    e.radio(...p, set); stand(); key.hidden = false; seenAt = performance.now(); seen = -1; });
   e.size(); put(); e.load(want, still); at = want; e.draw(calm ? 7 : 0, { steam: heat, shade: light().shade, name: named(), mood: light(), drops: wet() }); stage.classList.add('live');
   addEventListener('resize', () => { e.size(); put(); stand(); });
   new IntersectionObserver(([x]) => { const was = run; run = x.isIntersecting; if (run && !was) requestAnimationFrame(tick); }).observe(stage.querySelector('.pin'));

@@ -63,7 +63,8 @@ export function broadcast(wav) {
 
 // ---------- on the page. Everything stays hidden until static/radio.js knows that there is something to hear.
 const SET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7L17.5 2.8l-.7-1.700L3.900 6.400C2.800 6.800 2 7.900 2 9v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM7.500 18.500a3.500 3.500 0 110-7 3.500 3.500 0 010 7zM20 12.500h-7V9.500h7z"/></svg>';
-export const radioKey = '<button type="button" class="radio" data-radio aria-pressed="false" aria-label="റേഡിയോ: പ്രധാന വാർത്തകൾ കേൾക്കാം" hidden><span>വാർത്ത കേൾക്കാം</span></button>';
+// The sponsor's name is cut into the radio like a brand (static/paper.js).
+export const radioKey = (shop = '') => `<button type="button" class="radio" data-radio aria-pressed="false" aria-label="റേഡിയോ: പ്രധാന വാർത്തകൾ കേൾക്കാം"${shop} hidden><span>വാർത്ത കേൾക്കാം</span></button>`;
 export const radioTool = `<button type="button" class="tune" data-radio aria-pressed="false" aria-label="റേഡിയോ വാർത്ത കേൾക്കാം" hidden>${SET}</button>`;
 export const radioIndex = '<button type="button" class="toradio" data-radio aria-pressed="false" hidden>റേഡിയോ</button>';
 export const onAir = (ad) => `<aside class="onair" aria-label="റേഡിയോ വാർത്ത" hidden><header><b>റേഡിയോ വാർത്ത</b><small></small><button type="button" class="shut" aria-label="റേഡിയോ നിർത്തി അടയ്ക്കുക"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></header><div class="line"><button type="button" class="hold" aria-label="നിർത്തുക"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="b" d="M8 5l12 7-12 7z"/></svg></button><progress max="1" value="0" aria-label="എത്ര കേട്ടു"></progress></div>${ad}<p class="fail" role="status"></p><details><summary>ഇന്നത്തെ വാർത്തകൾ <span class="by">AI ശബ്ദം</span></summary><ol></ol></details></aside>`;
