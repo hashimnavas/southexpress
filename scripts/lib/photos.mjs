@@ -94,12 +94,23 @@ export function checkedPhoto(story, list, avoid = new Set()) {
   return photo;
 }
 
-// A general photo for a story without its own: first by topic, in the order of the list, then by place.
-// The topic or the place must be named in the title. When nothing fits there is no photo: scenery beside hard news looks wrong.
-export function stockFor(p, stock) {
-  const pick = (set) => set[[...p.id].reduce((n, x) => n + x.charCodeAt(0), 0) % set.length];
-  const title = same(p.title), topic = (stock.topics || []).find((t) => (!t.sections || t.sections.includes(p.section)) && (!t.words || has(title, t.words)));
-  if (topic) return pick(topic.photos);
-  const set = crime(p.title) ? [] : (stock[p.district] || stock[p.section] || []).filter((x) => x.only && has(title, x.only));
-  return set.length ? pick(set) : null;
+// A general photo for a story without its own: by a word in the title, in the order of the list, then by the topic
+// the AI chose while writing (p.topic), then by place. When nothing fits there is no photo: scenery beside hard news looks wrong.
+// "seen" holds the photos already on the page; another photo of a fitting topic takes their place.
+export function stockFor(p, stock, seen = new Set()) {
+  const title = same(p.title), topics = stock.topics || [];
+  const place = crime(p.title) ? [] : (stock[p.district] || stock[p.section] || []).filter((x) => x.only && has(title, x.only));
+  const sets = [
+    ...topics.filter((t) => !t.last && (!t.sections || t.sections.includes(p.section)) && (!t.words || has(title, t.words))).map((t) => t.photos),
+    ...topics.filter((t) => t.topic === p.topic).map((t) => t.photos),
+    place,
+    ...topics.filter((t) => t.last && (!t.sections || t.sections.includes(p.section)) && has(title, t.words || [])).map((t) => t.photos),
+  ];
+  const start = [...p.id].reduce((n, x) => n + x.charCodeAt(0), 0);
+  for (const set of sets) for (let n = 0; n < set.length; n++) { const x = set[(start + n) % set.length]; if (!seen.has(x.src)) return x; }
+  return null;
 }
+
+// What the AI may choose from: each topic with a few English words on what its photos show.
+export const topicRule = (stock) => `- topic: what a general photo beside this story should show. Choose the one name from this list that fits the main subject of the story, or "none" when no name clearly fits. ${(stock.topics || []).filter((t) => t.about).map((t) => `${t.topic} (${t.about})`).join('; ')}.`;
+export const knownTopic = (name, stock) => ((stock.topics || []).some((t) => t.topic === name) ? name : undefined);

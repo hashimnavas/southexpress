@@ -8,7 +8,7 @@ import { BRIEF_RULES, briefPrompt, briefSchema, checkBrief, checkMore, dedupe, r
 import { createWriter, QuotaError, withNewModels } from './lib/writer.mjs';
 import { verify } from './lib/guard.mjs';
 import { photoOf, toRelease } from './lib/releases.mjs';
-import { checkedPhoto } from './lib/photos.mjs';
+import { checkedPhoto, knownTopic, topicRule } from './lib/photos.mjs';
 import { loadConfig, loadFolder, readJson, ROOT, writeJson } from './lib/store.mjs';
 
 const dry = process.argv.includes('--dry');
@@ -32,6 +32,7 @@ const known = recent.map((p) => p.sourceTitle).filter(Boolean);
 
 const usedPhotos = new Set(recent.map((p) => p.photo?.title).filter(Boolean));
 const checked = readJson(join(ROOT, 'content/checked-photos.json'), []);
+const stock = readJson(join(ROOT, 'content/stock-photos.json'), {});
 const photoFor = (story) => checkedPhoto(story, checked, usedPhotos);
 
 // Government releases go online in full and need no AI. A release that the government changes later is changed here too.
@@ -90,7 +91,7 @@ for (const source of settings.sources) {
 const queue = [];
 while (queues.some((q) => q.length)) for (const q of queues) if (q.length) queue.push(q.shift());
 
-const writer = key && createWriter({ key, models: await withNewModels(settings.models, key), config, wait });
+const writer = key && createWriter({ key, models: await withNewModels(settings.models, key), config, wait, extra: topicRule(stock) });
 if (!key && !dry) console.log('GEMINI_API_KEY is not set, so no stories were written.');
 let written = 0, asked = 0;
 const titles = recent.map((p) => p.title);
@@ -118,7 +119,7 @@ try {
   console.log(`headlines for briefs: ${pick.length}`);
   if (dry) for (const i of pick.slice(0, 8)) console.log(`  [dry] ${i.site}: ${i.title}`);
   if (writer && pick.length > 1) {
-    const { answer, rejected } = await writer.request({ rules: BRIEF_RULES, think: 'low', shape: briefSchema(config), prompt: briefPrompt(pick, recent.sort((a, b) => b.date.localeCompare(a.date)).map((p) => p.title), h.maxBriefs) }, (a) => (Array.isArray(a) ? null : 'not a list'));
+    const { answer, rejected } = await writer.request({ rules: `${BRIEF_RULES}\n${topicRule(stock)}`, think: 'low', shape: briefSchema(config), prompt: briefPrompt(pick, recent.sort((a, b) => b.date.localeCompare(a.date)).map((p) => p.title), h.maxBriefs) }, (a) => (Array.isArray(a) ? null : 'not a list'));
     if (rejected) console.log(`  briefs rejected: ${rejected}`);
     const drafts = (answer || []).slice(0, h.maxBriefs).filter((b) => {
       const problem = checkBrief(b, pick, config);
@@ -140,7 +141,7 @@ try {
       const date = new Date(now).toISOString();
       const id = hash(urls[0]);
       const slug = `${date.slice(0, 10).replaceAll('-', '')}-${id.slice(0, 8)}`;
-      writeJson(join(ROOT, 'content/posts', date.slice(0, 7), `${slug}.json`), { id, slug, ai: true, brief: true, title, summary, body: [summary, ...more], section: b.section, district: b.district !== 'none' ? b.district : undefined, importance: Math.min(5, Math.max(1, Number(b.importance) || 2)), date, links, photo: photoFor({ title, summary, district: b.district }) });
+      writeJson(join(ROOT, 'content/posts', date.slice(0, 7), `${slug}.json`), { id, slug, ai: true, brief: true, title, summary, body: [summary, ...more], section: b.section, district: b.district !== 'none' ? b.district : undefined, importance: Math.min(5, Math.max(1, Number(b.importance) || 2)), date, links, topic: knownTopic(b.topic, stock), photo: photoFor({ title, summary, district: b.district }) });
       for (const u of urls) state.seen[hash(u)] = { at: date, done: true, tries: 1 };
       titles.push(title);
       written++;
@@ -189,7 +190,7 @@ for (const item of queue) {
   writeJson(join(ROOT, 'content/posts', date.slice(0, 7), `${slug}.json`), {
     id, slug, ai: true, title: story.title, summary: story.summary, body: story.body,
     section: item.district && story.section === 'kerala' ? 'districts' : story.section, district: item.district || district,
-    importance: Math.min(5, Math.max(1, Number(story.importance) || 2)), date, source: { name: item.sourceName, url: item.url }, sourceTitle: item.title, photo: photoFor({ title: story.title, summary: story.summary, district: item.district || district }),
+    importance: Math.min(5, Math.max(1, Number(story.importance) || 2)), date, source: { name: item.sourceName, url: item.url }, sourceTitle: item.title, topic: knownTopic(story.topic, stock), photo: photoFor({ title: story.title, summary: story.summary, district: item.district || district }),
   });
   known.push(item.title);
   mark(true);

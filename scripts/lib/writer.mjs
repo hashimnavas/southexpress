@@ -32,8 +32,9 @@ export function schema(config) {
       section: { type: 'STRING', enum: config.sections.map((s) => s.id) },
       district: { type: 'STRING', enum: ['none', ...config.districts.map((d) => d.id)] },
       importance: { type: 'INTEGER' },
+      topic: { type: 'STRING' },
     },
-    required: ['skip', 'title', 'summary', 'body', 'section', 'district', 'importance'],
+    required: ['skip', 'title', 'summary', 'body', 'section', 'district', 'importance', 'topic'],
   };
 }
 
@@ -86,7 +87,7 @@ export async function withNewModels(models, key, fetcher = fetch) {
 }
 
 // Tries each model in turn, so a used-up or retired model does not stop the news.
-export function createWriter({ key, models, config, wait, fetcher = fetch }) {
+export function createWriter({ key, models, config, wait, fetcher = fetch, extra = '' }) {
   const usable = [...models];
   const busy = new Set();
 
@@ -121,7 +122,7 @@ export function createWriter({ key, models, config, wait, fetcher = fetch }) {
   async function write(item) {
     const source = `${item.title}\n${item.text}`;
     const prompt = `Suggested section: ${item.section}\nPublisher: ${item.sourceName}\n\n<source>\n${item.title}\n\n${item.text.slice(0, 9000)}\n</source>`;
-    const { answer: story, rejected } = await request({ rules: RULES, prompt, shape: schema(config) }, (a) => check(a, source, config));
+    const { answer: story, rejected } = await request({ rules: extra ? `${RULES}\n${extra}` : RULES, prompt, shape: schema(config) }, (a) => check(a, source, config));
     if (rejected) return { rejected };
     if (story.skip) return { skip: true };
     return { ...story, title: tidy(story.title).replace(/[.。]$/, ''), summary: tidy(story.summary), body: story.body.map(tidy).filter(Boolean) };

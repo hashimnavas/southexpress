@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { parsePage, parseRss, parseWp } from '../scripts/lib/feeds.mjs';
 import { esc, mixedScript, paragraphs, safeUrl, similarity, tidy, unsupportedNumbers } from '../scripts/lib/text.mjs';
 import { checkBrief, cleanTitle, parseGkg, toBrief } from '../scripts/lib/headlines.mjs';
 import { check, createWriter, withNewModels } from '../scripts/lib/writer.mjs';
 import { keepWithin, loadConfig, parseOwnPost } from '../scripts/lib/store.mjs';
-import { choose, stockFor, thumbOf } from '../scripts/lib/photos.mjs';
+import { choose, knownTopic, stockFor, thumbOf, topicRule } from '../scripts/lib/photos.mjs';
 import { kollavarsham } from '../static/calendar.js';
 const config = loadConfig();
 const good = { skip: false, title: 'അബുദാബിയിൽ പാഡൽ ടൂർണമെന്റ് 2027ൽ', summary: 'സീസണിലെ ആദ്യ ടൂർണമെന്റ് അബുദാബിയിൽ നടക്കും.', body: ['പ്രീമിയർ പാഡൽ സീസണിലെ ആദ്യ ടൂർണമെന്റിന് അബുദാബി വേദിയാകുമെന്ന് അബുദാബി മീഡിയ ഓഫീസ് അറിയിച്ചു.', 'പുതുതായി ഉൾപ്പെടുത്തിയ മൂന്ന് വേദികളിൽ ഒന്നാണിത്. മത്സരങ്ങൾ വൈകുന്നേരങ്ങളിൽ നടക്കും.'], section: 'sports', district: 'none', importance: 2 };
@@ -117,8 +117,18 @@ test('a story gets a photo of its topic, or none', () => {
   const stock = JSON.parse(readFileSync(new URL('../content/stock-photos.json', import.meta.url), 'utf8')), topic = (section, title) => { const p = stockFor({ id: 'a', section, title }, stock); return p && stock.topics.find((t) => t.photos.some((x) => x.src === p.src)).topic; };
   assert.equal(topic('kerala', 'എഡിജിപി അജിത് കുമാറിന്റെ സസ്പെൻഷൻ പിൻവലിച്ചത് നടപടിക്രമം പാലിച്ചെന്ന് മുഖ്യമന്ത്രി'), 'Kerala Police');
   assert.equal(topic('world', 'ഗൂഗിൾ ജെമിനി എഐ മോഡലുകളുടെ കോഡ് ഹാക്കർമാർ ചോർത്തി'), 'Computers');
-  assert.equal(topic('kerala', 'ചരിത്രകാരി അന്തരിച്ചു'), null);
-  assert.equal(topic('india', 'ഗോവയിൽ കോൺഗ്രസ് സഖ്യം യാഥാർഥ്യമായി'), null);
+  assert.equal(topic('kerala', 'ചരിത്രകാരി അന്തരിച്ചു'), 'Tributes');
+  assert.equal(topic('districts', 'പുതിയ മേയർ ചുമതലയേറ്റു'), null);
+  for (const t of stock.topics) for (const x of t.photos) assert.ok(existsSync(new URL(`../static${x.src}`, import.meta.url)) && x.license && x.page && x.credit, `${t.topic}: ${x.title}`);
+});
+test('the topic the AI named is used when no word in the title fits, and a photo is not shown twice', () => {
+  const stock = { topics: [{ topic: 'A', about: 'a', words: ['മഴ'], photos: [{ src: '1' }, { src: '2' }] }, { topic: 'B', about: 'b', words: ['കാറ്റ്'], photos: [{ src: '3' }] }, { topic: 'C', last: true, words: ['ഇന്ത്യ'], photos: [{ src: '4' }] }] };
+  const p = { id: 'a', section: 'india', title: 'ഇന്ത്യ: പുതിയ വാർത്ത', topic: 'B' }, seen = new Set();
+  assert.equal(stockFor(p, stock).src, '3');
+  assert.equal(stockFor({ ...p, topic: 'x' }, stock).src, '4');
+  assert.deepEqual([1, 2, 3].map(() => { const x = stockFor({ id: 'a', section: 'india', title: 'മഴ' }, stock, seen); if (x) seen.add(x.src); return x?.src; }).sort(), ['1', '2', undefined]);
+  assert.deepEqual([knownTopic('A', stock), knownTopic('none', stock), knownTopic(undefined, stock)], ['A', undefined, undefined]);
+  assert.match(topicRule(stock), /A \(a\); B \(b\)\./);
 });
 test('moves to the next model when one does not answer in time', async () => {
   const { write } = createWriter({ key: 'k', models: ['a', 'b'], config, wait: async () => {}, fetcher: async (u) => { if (u.includes('/a:')) throw new DOMException('late', 'TimeoutError'); return reply(good); } });

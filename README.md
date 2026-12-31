@@ -27,7 +27,7 @@ Then open Actions, Publish, Run workflow.
 - `/write/` on the site: your own stories (see "Your own stories"); `content/my-posts/` takes them as files
 - `scripts/lib/pages.mjs`: About, Privacy and the other fixed pages
 
-Photos come only from `content/checked-photos.json`: pictures somebody has looked at, each with the words a story must contain. A person's photo needs the name in the title. No match means no photo.
+Photos come only from `content/checked-photos.json`: pictures somebody has looked at, each with the words a story must contain. A person's photo needs the name in the title. A story without one gets a general photo from `topics` in `content/stock-photos.json`: first by a word in the title, in the order of the list, then by the topic the AI named while writing (`topic` in the story; it chooses from the `about` texts), then by place; topics with `last` (countries, meetings) come at the end. A photo already on the page gives way to another one of a fitting topic. When nothing fits there is no photo. To add a topic: look at the picture first, no recognisable faces, no scenery beside hard news.
 
 To correct a story, edit its file and add `"corrected": { "at": "<time>", "note": "<what changed>" }`; the note shows under the story. To remove a story, delete its file in `content/posts/` and add its slug to `removed` in `config.json`, because Cloudflare keeps deleted pages online for days. The next update takes it offline and it will not be collected again.
 

@@ -100,8 +100,8 @@ Rules:
 export function briefSchema(config) {
   return { type: 'ARRAY', items: { type: 'OBJECT', properties: {
     title: { type: 'STRING' }, text: { type: 'STRING' }, more: { type: 'STRING' }, ids: { type: 'ARRAY', items: { type: 'INTEGER' } },
-    section: { type: 'STRING', enum: config.sections.map((s) => s.id) }, district: { type: 'STRING', enum: ['none', ...config.districts.map((d) => d.id)] }, importance: { type: 'INTEGER' },
-  }, required: ['title', 'text', 'more', 'ids', 'section', 'district', 'importance'] } };
+    section: { type: 'STRING', enum: config.sections.map((s) => s.id) }, district: { type: 'STRING', enum: ['none', ...config.districts.map((d) => d.id)] }, importance: { type: 'INTEGER' }, topic: { type: 'STRING' },
+  }, required: ['title', 'text', 'more', 'ids', 'section', 'district', 'importance', 'topic'] } };
 }
 
 // Office holders change, so a leader may be named only when a headline names them.

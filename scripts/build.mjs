@@ -77,7 +77,7 @@ const fixed = count(OUT) + c.sections.length * 40 + c.districts.length * 40 + pa
 posts = preview ? posts.slice(0, 36) : keepWithin(posts, (c.maxFiles || 19000) - fixed, (p) => picture(p)?.src);
 if (existsSync(PHOTOS)) {
   mkdirSync(join(OUT, 'photos'), { recursive: true });
-  for (const src of new Set([...posts.map((p) => picture(p)?.src), readJson(join(content, 'cricket.json'), {}).last?.photo?.src])) if (src?.startsWith('/photos/') && existsSync(join(ROOT, 'static', src))) cpSync(join(ROOT, 'static', src), join(OUT, src));
+  for (const src of new Set([...posts.map((p) => picture(p)?.src), ...Object.values(stock).flat().flatMap((t) => t.photos || [t]).map((x) => x.src), readJson(join(content, 'cricket.json'), {}).last?.photo?.src])) if (src?.startsWith('/photos/') && existsSync(join(ROOT, 'static', src))) cpSync(join(ROOT, 'static', src), join(OUT, src));
   // Light copies need Python with Pillow. Without it the site simply shows the full photos.
   if (!preview) spawnSync('python3', [join(ROOT, 'tools/small.py'), OUT], { stdio: 'inherit' });
 }
@@ -167,13 +167,22 @@ const gdelt = '<p class="note">തലക്കെട്ടുകൾ അതത്
 
 const blocks = c.sections.map((s) => ({ s, list: fresh(official(posts.filter((p) => p.section === s.id)), 7) })).filter((b) => b.list.length);
 const words = (p) => ((p.brief || !p.body.length ? p.summary : p.body.join(' ')) || p.summary).replace(/(^|\s)[#*]+|[#*]+(?=\s|$)/g, '$1').trim();
-// A file photo appears once on a page, not beside itself.
-const once = () => { const seen = new Set(); return (p) => { const i = picture(p); if (!i || p.image) return i; if (seen.has(i.src)) return null; seen.add(i.src); return i; }; };
+// A file photo appears once on a page, not beside itself; another one of the same topic takes its place, or the same one again further below.
+const once = () => {
+  const at = new Map(); let n = 0;
+  return (p) => {
+    const mine = picture(p); n++;
+    if (!mine || p.image) return mine;
+    const i = at.has(mine.src) ? stockFor(p, stock, at) || (n - at.get(mine.src) > 3 ? mine : null) : mine;
+    if (i) at.set(i.src, n);
+    return i;
+  };
+};
 const onPage = once(), onPaper = once();
 // A story printed on the page. Long ones continue on their own page.
 const piece = (p, { h = 3, photo = true, room = 330, cls = '', first = false, pic = onPage } = {}) => {
   const all = words(p), i = photo && pic(p), more = all.length > room + 60 || (p.brief && p.body.length > 1);
-  return `<article class="piece ${cls}"><p class="meta">${ours(p)}<a href="${labelPath(p)}">${label(p)}</a> ${time(p.date)}</p><h${h}><a href="${p.path}">${esc(p.title)}</a></h${h}>${i ? `<figure><a href="${p.path}" tabindex="-1" aria-hidden="true">${img(p, !first)}</a>${i.own ? (p.release && i.by ? `<figcaption>ഫോട്ടോ: ${esc(i.by)}</figcaption>` : '') : `<figcaption>ഫയൽ ചിത്രം: ${credit(i)}</figcaption>`}</figure>` : ''}<p class="body">${esc(clip(all, all.length > room + 60 ? room : all.length))}${more ? ` <a class="more" href="${p.path}">തുടർന്ന് വായിക്കാം</a>` : ''}</p></article>`;
+  return `<article class="piece ${cls}"><p class="meta">${ours(p)}<a href="${labelPath(p)}">${label(p)}</a> ${time(p.date)}</p><h${h}><a href="${p.path}">${esc(p.title)}</a></h${h}>${i ? `<figure><a href="${p.path}" tabindex="-1" aria-hidden="true">${img(p, !first, i)}</a>${i.own ? (p.release && i.by ? `<figcaption>ഫോട്ടോ: ${esc(i.by)}</figcaption>` : '') : `<figcaption>ഫയൽ ചിത്രം: ${credit(i)}</figcaption>`}</figure>` : ''}<p class="body">${esc(clip(all, all.length > room + 60 ? room : all.length))}${more ? ` <a class="more" href="${p.path}">തുടർന്ന് വായിക്കാം</a>` : ''}</p></article>`;
 };
 const print = (p, n) => ({ t: p.title, s: clip(words(p), n), l: label(p), i: ((x) => light(x) || x)(onPaper(p)?.src) });
 const [a1, a2, a3, a4, a5, ...inner] = lead;
@@ -221,7 +230,7 @@ ${worldTick()}${weather ? `<p class="now" hidden ${PLACES.slice(0, 14).map(([id,
 <main id="main" class="broad"><header class="plate"><div class="title"><p id="day"><b>${leafDay.num}</b><span>${leafDay.month}</span><span>${leafDay.week}</span><span>${leafDay.era}</span></p><h1><img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347"></h1></div>${facts.length ? `<p class="facts">${facts.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
 <nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${preview ? '' : radioIndex}${arena ? '<a class="toplay" href="/play/">കളികൾ</a>' : ''}${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}${notices ? NOTICE_PAGES.map((x) => `<a href="#${x.page}">${x.title}</a>`).join('') : ''}<a href="#helps">അറിഞ്ഞിരിക്കാം</a>${arena ? '<a href="#photo">ഇന്നത്തെ ഫോട്ടോ</a><a href="#predict">പ്രവചിക്കൂ</a><a href="#problems">നാട്ടിലെ പ്രശ്നം</a>' : ''}${preview ? '' : '<a href="#mypaper">എന്റെ പത്രം</a>'}${papers.length ? '<a href="#papers">പഴയ പത്രങ്ങൾ</a>' : ''}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
 ${poster('top')}<section class="front" aria-label="പ്രധാന വാർത്തകൾ">${lead.map((p, i) => piece(p, { h: 2, cls: i ? 'side' : 'lead', room: i ? (p.release ? 130 : 260) : 700, first: !i })).join('')}${gold}</section>${poster('front')}
-${blocks.map((b) => ({ ...b, items: withBox(b, b.list.map((p, i) => piece(p, { cls: i ? '' : 'big', photo: i < 4, room: i ? 280 : 620 }))) })).map(({ s, list, items }) => `<section class="sec" id="${s.id}" aria-labelledby="s-${s.id}"><h2 id="s-${s.id}">${s.name}<a href="/${s.id}/">എല്ലാ വാർത്തകളും</a></h2><div class="cols n${items.length > list.length && list.length < 3 ? 2 : Math.min(items.length, 4)}">${items.join('')}</div></section>`).join('')}
+${blocks.map((b) => ({ ...b, items: withBox(b, b.list.map((p, i) => piece(p, { cls: i ? '' : 'big', room: i ? 280 : 620 }))) })).map(({ s, list, items }) => `<section class="sec" id="${s.id}" aria-labelledby="s-${s.id}"><h2 id="s-${s.id}">${s.name}<a href="/${s.id}/">എല്ലാ വാർത്തകളും</a></h2><div class="cols n${items.length > list.length && list.length < 3 ? 2 : Math.min(items.length, 4)}">${items.join('')}</div></section>`).join('')}
 ${notices ? noticesBox(c) : ''}
 ${helps}
 ${arena ? photoBox() : ''}
