@@ -67,7 +67,7 @@ Festival tables (`tools/3d/festivals.py`): Onam, Vishu, Eid, Christmas (15 to 31
 ## Live boxes
 `npm run live` saves `market.json`, `cricket.json` and `weather.json` in `content/`; a source that fails keeps its last good values. `scripts/lib/boxes.mjs` prints the boxes into the gaps on the front page and `static/live.js` moves them.
 - Gold, silver, currency: xaus.com (free, commercial use allowed), and the daily CC0 currency-api as fallback and for the month's line. `functions/api/market.js` gives open pages a fresh price every five minutes. These are world prices, before Indian duty and GST.
-- Cricket: India's tour articles on Wikipedia, so results come after the match, not ball by ball. The player of the match appears with the free photo from their own Wikipedia article (`scripts/lib/player.mjs`); without one, only the name is shown.
+- Cricket: India's tour articles on Wikipedia, so results come after the match, not ball by ball. The player of the match appears with the free photo from their own Wikipedia article (`scripts/lib/player.mjs`); without one, the player's Wikidata entry and Commons are tried, then a team shirt with the name is drawn (`scripts/lib/shirt.mjs`).
 - Weather: MET Norway (CC BY 4.0), 14 districts and 8 Gulf cities.
 - Calendar: `static/days.js` holds the holidays. The list for 2027 is official; 2028 to 2031 are worked out beforehand and marked as expected († and *), because Kerala publishes its list only a year ahead. To correct a day, change it in `MOVING`. After 2031 only fixed days and Easter go on by themselves.
 - The gold film is rendered with `tools/3d/gold.py`, `goldmask.py` and `film.py`; the stumps picture with `ball.py`.

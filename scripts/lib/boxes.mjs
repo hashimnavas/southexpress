@@ -4,6 +4,7 @@ import { lineAd } from './ads.mjs';
 import { arrow, change, GULF, LANDS, metals, moved, send, toRupees, yesterday } from '../../static/rates.js';
 import { PLACES } from './weather.mjs';
 import { kollavarsham, hijri } from '../../static/calendar.js';
+import { shirt } from './shirt.mjs';
 import { CITY, kind, team } from '../../static/teams.js';
 import { coming, daysLeft, istDate, left, mark as sign, on } from '../../static/days.js';
 
@@ -50,13 +51,14 @@ const mark = (c) => (team(c)[2] ? flag(team(c)[2]) : `<span class="flag none" ar
 
 // Photos with somebody else at the right edge: show the left part only.
 const LEFT = new Set(['/photos/player-d4d2a1c0f12b.jpg']);
-// The player of the match, with small stumps and a ball standing in the corner of the photo.
+// The player of the match, with small stumps and a ball in the corner. Without a free photo: a team shirt with the name on it.
 function star(m) {
   const p = m.photo, bat = m.teams.map((t) => t.bat).find((b) => m.best && b.startsWith(m.best))?.slice(m.best.length).trim();
   const stumps = '<img class="stumps" src="/live/stumps.webp" alt="" width="256" height="280" loading="lazy" decoding="async">';
+  const side = m.bestTeam || m.teams.find((t) => m.best && t.bat.startsWith(m.best))?.code;
   if (!m.best) return `<div class="star bare">${stumps}</div>`;
   const name = `<figcaption><small>കളിയിലെ താരം</small><b>${esc(m.best)}</b>${bat ? `<span>${esc(bat)}</span>` : ''}</figcaption>`;
-  return `<div class="star${p ? '' : ' bare'}"><figure>${p ? `<div class="print"><div class="shot${LEFT.has(p.src) ? ' left' : ''}"><img src="${esc(p.src)}" alt="${esc(m.best)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></div>${stumps}</div>` : stumps}${name}</figure>${p ? `<p class="by">ഫയൽ ചിത്രം: <a href="${esc(p.page)}" rel="noopener">${esc(p.credit)}</a>, ${p.licenseUrl ? `<a href="${esc(p.licenseUrl)}" rel="noopener license">${esc(p.license)}</a>` : esc(p.license)}</p>` : ''}</div>`;
+  return `<div class="star"><figure>${p ? `<div class="print"><div class="shot${LEFT.has(p.src) ? ' left' : ''}"><img src="${esc(p.src)}" alt="${esc(m.best)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></div>${stumps}</div>` : `<div class="hung">${shirt(m.best, side, m.type)}${stumps}</div>`}${name}</figure>${p ? `<p class="by">ഫയൽ ചിത്രം: <a href="${esc(p.page)}" rel="noopener">${esc(p.credit)}</a>, ${p.licenseUrl ? `<a href="${esc(p.licenseUrl)}" rel="noopener license">${esc(p.license)}</a>` : esc(p.license)}</p>` : ''}</div>`;
 }
 
 export function cricketBox({ last, next }, now) {

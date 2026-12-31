@@ -156,7 +156,10 @@ test('only a free photo of the player is used, with its credit', async () => {
   assert.equal(list[0].bestPage, 'Vaibhav Sooryavanshi');
   const m = { ...list[0], photo: { src: '/photos/player-1.jpg', w: 407, h: 577, page: 'https://commons.wikimedia.org/x', credit: 'PMO', license: 'CC0', licenseUrl: '' } };
   assert.match(cricketBox({ last: m, next: [] }, new Date('2026-12-28')), /player-1\.jpg[\s\S]*66 \(25\)[\s\S]*PMO/);
-  assert.match(cricketBox({ last: list[0], next: [] }, new Date('2026-12-28')), /star bare/);
+  const drawn = cricketBox({ last: list[0], next: [] }, new Date('2026-12-28'));
+  assert.match(drawn, /class="kit"[\s\S]*SOORYAVANSHI[\s\S]*stumps/);
+  assert.doesNotMatch(drawn, /style=/);
+  assert.equal(list[0].bestTeam, 'IND');
 });
 
 test('styles that load together on the front page never share a bare class name', async () => {
@@ -167,4 +170,16 @@ test('styles that load together on the front page never share a bare class name'
     if (owner.has(name)) shared.add(`${name}: ${owner.get(name)}.css and ${f}.css`); else owner.set(name, f);
   }
   assert.deepEqual([...shared], []);
+});
+
+test('a player without a photo gets a shirt of the right side, and a found file shows only that player', async () => {
+  const { playerTeam } = await import('../scripts/lib/cricket.mjs'), { showsOnly } = await import('../scripts/lib/player.mjs'), { shirt } = await import('../scripts/lib/shirt.mjs');
+  assert.equal(playerTeam('Tumi Sekhukhune (SA)', ['IND', 'SA']), 'SA');
+  assert.equal(playerTeam('A Player (Ind)', ['SA', 'IND']), 'IND');
+  assert.equal(playerTeam('A Player', ['SA', 'IND']), '');
+  assert.match(shirt('Tumi Sekhukhune', 'SA', 'T20I'), /#1b7a49[\s\S]*SEKHUKHUNE/);
+  assert.doesNotMatch(shirt('Some <b>', '', 'ODI'), /<b>/i);
+  assert.ok(showsOnly('File:Shubman Gill 2023.jpg', 'Shubman Gill'));
+  assert.ok(!showsOnly('File:Shubman Gill with Rohit Sharma.jpg', 'Shubman Gill'));
+  assert.ok(!showsOnly('File:Indian team 2023.jpg', 'Shubman Gill'));
 });
