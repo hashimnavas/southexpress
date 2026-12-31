@@ -227,7 +227,7 @@ const withBox = (b, items) => {
 // Only tables whose pictures exist for both phones and computers are offered to readers.
 const sceneTables = readdirSync(join(ROOT, 'static/table/tall')).filter((t) => ['tall', 'wide'].every((k) => existsSync(join(ROOT, 'static/table', k, t, 'cam.json')))).join(' ');
 // Festival tables come and go by themselves; static/pick.js looks at the day.
-const feasts = festivals().filter((f) => f.from.slice(0, 4) - istDay().slice(0, 4) < 2 && sceneTables.split(' ').includes(f.table)).map((f) => `${f.table}/${f.from}/${f.to}`).join(' ');
+const feasts = festivals().filter((f) => f.from < '2036' && sceneTables.split(' ').includes(f.table)).map((f) => `${f.table}/${f.from}/${f.to}`).join(' ');
 const sceneVersion = createHash('sha1').update(sceneTables.split(' ').flatMap((t) => ['tall', 'wide'].map((k) => readFileSync(join(ROOT, 'static/table', k, t, 'cam.json')))).join('')).digest('hex').slice(0, 8);
 // Old papers: past days, each with its own top story.
 const papers = papersOf(posts, now).map((x) => { const e = edition(x.posts, c.sections, picture); return { ...x, ...e, first: e.lead[0] }; });

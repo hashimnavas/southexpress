@@ -31,3 +31,9 @@ test('a festival table can be shown on any day, and never without its pictures',
   assert.equal(chosen('2027-02-01T10:00:00Z', '?scene=onam-lemon'), 'onam');
   assert.ok(['pori', 'vada'].includes(chosen('2027-02-01T10:00:00Z', '?scene=onam-lemon', 'pori vada')));
 });
+test('the tables come by themselves until 2031, one at a time', () => {
+  const list = festivals();
+  for (const y of [2028, 2029, 2030, 2031]) assert.deepEqual(list.filter((f) => f.from.startsWith(y)).map((f) => f.table).sort(), ['christmas', 'eid', 'eid', `newyear${y}`, 'onam', 'vishu']);
+  list.forEach((f, i) => { assert.ok(f.from <= f.to); if (i) assert.ok(list[i - 1].to < f.from, `${list[i - 1].table} ${f.table} ${f.from}`); });
+  assert.deepEqual(list.filter((f) => f.from.startsWith('2030-04')), [{ table: 'eid', from: '2030-04-13', to: '2030-04-14' }, { table: 'vishu', from: '2030-04-15', to: '2030-04-16' }]);
+});

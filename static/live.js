@@ -2,7 +2,7 @@
 import { wholeLetters } from './letters.js';
 import { arrow, change, GULF, LANDS, metals, moved, sane, send, toRupees, yesterday } from './rates.js';
 import { icon, paint, read, say } from './sky.js';
-import { coming, daysLeft, istDate, left, on } from './days.js';
+import { coming, daysLeft, istDate, left, mark as sign, on } from './days.js';
 import { board } from './player.js';
 import { guesses } from './guess.js';
 import { problems } from './report.js';
@@ -154,11 +154,11 @@ if (wx) (async () => {
 const leaf = document.querySelector('.leaf');
 if (leaf) {
   const now = new Date(), today = istDate(now), f = (o, d = now) => new Intl.DateTimeFormat('ml-IN-u-nu-latn', { ...o, timeZone: 'Asia/Kolkata' }).format(d), put = (s, t, e = leaf) => { e.querySelector(s).textContent = t; };
-  const fill = (d, e) => { const k = kollavarsham(d); put('.top b', f({ month: 'long' }, d), e); put('.num', +istDate(d).slice(8), e); put('.wd', f({ weekday: 'long' }, d), e); e.querySelector('.ml').firstChild.data = `${k.month} ${k.day} `; put('.ml small', `കൊല്ലവർഷം ${k.year}`, e); put('.hj', `ഹിജ്റ ${hijri(d)}`, e); put('.fest', on(istDate(d)).map((x) => x[1]).join(', '), e); };
+  const fill = (d, e) => { const k = kollavarsham(d); put('.top b', f({ month: 'long' }, d), e); e.querySelector('.top b').nextSibling.data = ` ${f({ year: 'numeric' }, d)}`; put('.num', +istDate(d).slice(8), e); put('.wd', f({ weekday: 'long' }, d), e); e.querySelector('.ml').firstChild.data = `${k.month} ${k.day} `; put('.ml small', `കൊല്ലവർഷം ${k.year}`, e); put('.hj', `ഹിജ്റ ${hijri(d)}`, e); put('.fest', on(istDate(d)).map((x) => x[1]).join(', '), e); };
   if (leaf.dataset.day !== today) {
     fill(now, leaf);
     const list = coming(today);
-    all('.cal li').forEach((li, i) => { const x = list[i]; if (!x) return li.remove(); li.className = x[2] ? 'off' : ''; put('span', f({ day: 'numeric', month: 'short' }, new Date(x[0])), li); put('b', x[1] + (x[3] ? '*' : ''), li); });
+    all('.cal li').forEach((li, i) => { const x = list[i]; if (!x) return li.remove(); li.className = x[2] ? 'off' : ''; put('span', f({ day: 'numeric', month: 'short' }, new Date(x[0])), li); put('b', x[1] + sign(x), li); });
   }
   all('.cal li').forEach((li, i) => { const x = coming(today)[i]; if (x) put('em', daysLeft(left(x[0], today)), li); });
   if (!calm) { const old = leaf.cloneNode(true); old.setAttribute('aria-hidden', 'true'); old.classList.add('old'); fill(new Date(now - 864e5), old); old.addEventListener('animationend', () => old.remove()); leaf.after(old); }

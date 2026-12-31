@@ -51,7 +51,7 @@ The front page is a 3D scene: scrolling moves a hand that takes the tea away and
 
 `tools/3d` holds the scene: 7 tables and 6 drinks, one random pair on each visit (`static/pick.js`; `/?scene=rock-lemon` shows a chosen pair), and an empty glass after 15 minutes. To render it again, run the workflow "Render the table scene", fetch its `scene/*` branches into one folder, run `python tools/3d/pack.py <folder>` and delete the branches. `tools/3d/swatch.py` makes the table around the page.
 
-Festival tables (`tools/3d/festivals.py`): Onam, Vishu, Eid, Christmas (15 to 31 December) and New Year (1 to 3 January). `scripts/lib/festivals.mjs` says how many days before and after the feast each one is shown; the moving feast days come from `static/days.js`. The New Year table shows the year, so every year needs its own pictures: run the workflow with `["newyear2031"]` and pack them. A year without pictures simply has the ordinary tables. They come and go by themselves, India time. `/?scene=vishu-chai` shows one on any day.
+Festival tables (`tools/3d/festivals.py`): Onam, Vishu, Eid, Christmas (15 to 31 December) and New Year (1 to 3 January). `scripts/lib/festivals.mjs` says how many days before and after the feast each one is shown; the moving feast days come from `static/days.js`. The New Year table shows the year, so every year needs its own pictures: run the workflow with `["newyear2032"]` and pack them. A year without pictures simply has the ordinary tables. They come and go by themselves, India time. `/?scene=vishu-chai` shows one on any day.
 
 ## Light and rain on the table
 `static/mood.js` makes the table follow Kerala: sunrise and sunset are worked out from the date, the weather comes from `weather.json` (the reader's own district if it is in Kerala, otherwise Ernakulam). It is drawn over the finished pictures, so nothing is rendered or downloaded for it. `/?sky=dawn`, `day`, `evening`, `night`, `cloud`, `rain`, `evening-rain` and `night-rain` show one of them; add `&scene=vada-black` for a chosen table. The drops vanish by themselves on a phone that draws fewer than about 22 pictures a second.
@@ -61,7 +61,7 @@ Festival tables (`tools/3d/festivals.py`): Onam, Vishu, Eid, Christmas (15 to 31
 - Gold, silver, currency: xaus.com (free, commercial use allowed), and the daily CC0 currency-api as fallback and for the month's line. `functions/api/market.js` gives open pages a fresh price every five minutes. These are world prices, before Indian duty and GST.
 - Cricket: India's tour articles on Wikipedia, so results come after the match, not ball by ball. The player of the match appears with the free photo from their own Wikipedia article (`scripts/lib/player.mjs`); without one, only the name is shown.
 - Weather: MET Norway (CC BY 4.0), 14 districts and 8 Gulf cities.
-- Calendar: `static/days.js` holds the holidays. **Add the 2028 list at the end of 2027**; without it the box disappears by itself.
+- Calendar: `static/days.js` holds the holidays. The list for 2027 is official; 2028 to 2031 are worked out beforehand and marked as expected († and *), because Kerala publishes its list only a year ahead. To correct a day, change it in `MOVING`. After 2031 only fixed days and Easter go on by themselves.
 - The gold film is rendered with `tools/3d/gold.py`, `goldmask.py` and `film.py`; the stumps picture with `ball.py`.
 
 ## My district and daily streak

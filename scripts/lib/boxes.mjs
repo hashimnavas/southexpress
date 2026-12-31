@@ -5,7 +5,7 @@ import { arrow, change, GULF, LANDS, metals, moved, send, toRupees, yesterday } 
 import { PLACES } from './weather.mjs';
 import { kollavarsham, hijri } from '../../static/calendar.js';
 import { CITY, kind, team } from '../../static/teams.js';
-import { coming, daysLeft, istDate, left, on } from '../../static/days.js';
+import { coming, daysLeft, istDate, left, mark as sign, on } from '../../static/days.js';
 
 export const flag = (code, name = '') => `<span class="flag f-${code}"${name ? ` role="img" aria-label="${name}"` : ' aria-hidden="true"'}>${'<i></i>'.repeat(10)}</span>`;
 const when = (d, stamp) => `<time datetime="${d}">${stamp(d)}</time>`;
@@ -79,7 +79,7 @@ export function weatherBox(w) {
 export function calendarBox(now) {
   const today = istDate(now), f = (o) => new Intl.DateTimeFormat('ml-IN', { ...o, timeZone: 'Asia/Kolkata', numberingSystem: 'latn' }).format(now), k = kollavarsham(now), next = coming(today);
   if (!next.length) return '';
-  return `<aside class="cal" aria-labelledby="cal"><h3 id="cal">ഇന്നത്തെ കലണ്ടർ</h3><div class="leafs"><div class="leaf" data-day="${today}"><p class="top"><b>${f({ month: 'long' })}</b> ${f({ year: 'numeric' })}</p><p class="num">${+today.slice(8)}</p><p class="wd">${f({ weekday: 'long' })}</p><p class="ml">${k.month} ${k.day} <small>കൊല്ലവർഷം ${k.year}</small></p><p class="hj">ഹിജ്റ ${hijri(now)}</p><p class="fest">${on(today).map((x) => x[1]).join(', ')}</p></div></div><h4>വരുന്ന വിശേഷദിനങ്ങൾ</h4><ul>${next.map((x) => `<li${x[2] ? ' class="off"' : ''}><span>${day(x[0], { day: 'numeric', month: 'short' })}</span><b>${x[1]}${x[3] ? '*' : ''}</b><em>${daysLeft(left(x[0], today))}</em></li>`).join('')}</ul><p class="note">ചുവപ്പ്: പൊതു അവധി.${next.some((x) => x[3]) ? ' * മാസപ്പിറവി അനുസരിച്ച് മാറാം.' : ''}</p></aside>`;
+  return `<aside class="cal" aria-labelledby="cal"><h3 id="cal">ഇന്നത്തെ കലണ്ടർ</h3><div class="leafs"><div class="leaf" data-day="${today}"><p class="top"><b>${f({ month: 'long' })}</b> ${f({ year: 'numeric' })}</p><p class="num">${+today.slice(8)}</p><p class="wd">${f({ weekday: 'long' })}</p><p class="ml">${k.month} ${k.day} <small>കൊല്ലവർഷം ${k.year}</small></p><p class="hj">ഹിജ്റ ${hijri(now)}</p><p class="fest">${on(today).map((x) => x[1]).join(', ')}</p></div></div><h4>വരുന്ന വിശേഷദിനങ്ങൾ</h4><ul>${next.map((x) => `<li${x[2] ? ' class="off"' : ''}><span>${day(x[0], { day: 'numeric', month: 'short' })}</span><b>${x[1]}${sign(x)}</b><em>${daysLeft(left(x[0], today))}</em></li>`).join('')}</ul><p class="note">ചുവപ്പ്: പൊതു അവധി.${next.some((x) => x[3] === 1) ? ' * മാസപ്പിറവി അനുസരിച്ച് മാറാം.' : ''}${next.some((x) => x[3] === 2) ? ' † പ്രതീക്ഷിക്കുന്ന തീയതി.' : ''}</p></aside>`;
 }
 
 // The reader's district (static/mine.js) and days in a row (static/streak.js), above the front stories.

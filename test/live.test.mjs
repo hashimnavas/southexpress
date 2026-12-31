@@ -134,7 +134,10 @@ test('the calendar knows the day in India and the days to come', () => {
   assert.equal(left('2027-01-01', '2026-12-28'), 4);
   assert.deepEqual([...DAYS].sort((a, b) => a[0].localeCompare(b[0])), DAYS);
   assert.match(calendarBox(new Date('2026-12-28T08:00:00Z')), /ധനു 13/);
-  assert.equal(calendarBox(new Date('2028-02-01T08:00:00Z')), '');
+  assert.match(calendarBox(new Date('2028-02-20T08:00:00Z')), /മഹാശിവരാത്രി†[\s\S]*ഈദുൽ ഫിത്ർ\*[\s\S]*പ്രതീക്ഷിക്കുന്ന/);
+  for (const [day, name] of [['2028-09-01', 'തിരുവോണം'], ['2029-08-22', 'തിരുവോണം'], ['2030-09-09', 'തിരുവോണം'], ['2031-08-30', 'തിരുവോണം'], ['2028-04-14', 'വിഷു'], ['2031-04-15', 'വിഷു'], ['2029-04-01', 'ഈസ്റ്റർ'], ['2031-04-13', 'ഈസ്റ്റർ']]) assert.ok(on(day).some((x) => x[1] === name), `${day} ${name}`);
+  for (const y of [2028, 2029, 2030, 2031]) assert.equal(DAYS.filter((x) => x[0].startsWith(y)).length, DAYS.filter((x) => x[0].startsWith('2027')).length);
+  assert.equal(coming('2031-12-30').length, 4);
 });
 
 test('the live boxes do not restyle the stories', async () => {
