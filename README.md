@@ -64,6 +64,11 @@ Festival tables (`tools/3d/festivals.py`): Onam, Vishu, Eid, Christmas (15 to 31
 - Calendar: `static/days.js` holds the holidays. **Add the 2028 list at the end of 2027**; without it the box disappears by itself.
 - The gold film is rendered with `tools/3d/gold.py`, `goldmask.py` and `film.py`; the stumps picture with `ball.py`.
 
+## My district and daily streak
+Both stand above the front stories (`mineBox` in `scripts/lib/boxes.mjs`) and need no sign-in. The choice and the count stay in the reader's browser; clearing it, or another phone, starts again.
+- My district: `static/mine.js` reads `/districts/<id>/news.json`: our stories of the last two weeks, then links to other sites whose headline names the district. `scripts/lib/local.mjs` finds the names; `local` in `content/headlines.json` keeps those headlines for a week. The weather box and the light on the table follow the choice, unless the reader picked a Gulf city.
+- Streak: `static/streak.js`. A story, `/daily/`, an old paper or the opened front page in view for 5 seconds counts the day, and so does a finished game. Days follow the reader's own clock. Gold badge from 7 days; a missed day breaks it.
+
 ## Helpful boxes
 Six boxes on `/daily/`, three of them on the front page in turn (`scripts/lib/daily.mjs`, `static/daily.css`).
 - Health, money, scams and Pravasi help: `content/tips.json`, one tip a day from each list, then again from the start. Each tip names its source in `sources`. Keep the number of tips in each list odd, or half of them never reach the front page. **Rules and amounts change: check them against the sources every few months.**

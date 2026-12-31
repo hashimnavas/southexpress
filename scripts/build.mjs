@@ -11,7 +11,7 @@ import fixedPages from './lib/pages.mjs';
 import { istDay } from '../play/day.mjs';
 import { gregorian, hijri, kollavarsham, printed } from '../static/calendar.js';
 import { PLACES } from './lib/weather.mjs';
-import { calendarBox, cricketBox, goldBox, gamesBox, moneyBoard, playPage, approvePage, photoBox, photoPage, writePage, visitorsPage, guessBox, reportBox, weatherBox, helpBox, helpSection } from './lib/boxes.mjs';
+import { calendarBox, cricketBox, mineBox, goldBox, gamesBox, moneyBoard, playPage, approvePage, photoBox, photoPage, writePage, visitorsPage, guessBox, reportBox, weatherBox, helpBox, helpSection } from './lib/boxes.mjs';
 import { myPaperBox, myPaperPage } from './lib/mypaper.mjs';
 import { banner, bannersOn } from './lib/banners.mjs';
 import { sellPage } from './lib/sell.mjs';
@@ -25,6 +25,7 @@ import { onAir, radioIndex, radioKey, radioTool } from './lib/radio.mjs';
 import { redirects } from './lib/redirects.mjs';
 import { releasesFirst } from './lib/releases.mjs';
 import { topFirst } from './lib/top.mjs';
+import { keepLocal, ofDistrict } from './lib/local.mjs';
 
 const preview = process.argv.includes('--preview');
 const c = loadConfig();
@@ -229,7 +230,7 @@ ${worldTick()}${weather ? `<p class="now" hidden ${PLACES.slice(0, 14).map(([id,
 <a class="cue" href="#main"><span>പത്രം തുറക്കാൻ താഴേക്ക് നീക്കുക</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
 <main id="main" class="broad"><header class="plate"><div class="title"><p id="day"><b>${leafDay.num}</b><span>${leafDay.month}</span><span>${leafDay.week}</span><span>${leafDay.era}</span></p><h1><img src="/logo-ink.png" alt="${esc(c.name)}" width="1434" height="347"></h1></div>${facts.length ? `<p class="facts">${facts.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
 <nav class="index" aria-label="ഈ പേജിലെ വിഭാഗങ്ങൾ">${preview ? '' : radioIndex}${arena ? '<a class="toplay" href="/play/">കളികൾ</a>' : ''}${blocks.map(({ s }) => `<a href="#${s.id}">${s.name}</a>`).join('')}${notices ? NOTICE_PAGES.map((x) => `<a href="#${x.page}">${x.title}</a>`).join('') : ''}<a href="#helps">അറിഞ്ഞിരിക്കാം</a>${arena ? '<a href="#photo">ഇന്നത്തെ ഫോട്ടോ</a><a href="#predict">പ്രവചിക്കൂ</a><a href="#problems">നാട്ടിലെ പ്രശ്നം</a>' : ''}${preview ? '' : '<a href="#mypaper">എന്റെ പത്രം</a>'}${papers.length ? '<a href="#papers">പഴയ പത്രങ്ങൾ</a>' : ''}${headlines.length ? '<a href="#others">മറ്റു മാധ്യമങ്ങളിൽ</a>' : ''}<a href="/search/">തിരയുക</a></nav></header>
-${poster('top')}<section class="front" aria-label="പ്രധാന വാർത്തകൾ">${lead.map((p, i) => piece(p, { h: 2, cls: i ? 'side' : 'lead', room: i ? (p.release ? 130 : 260) : 700, first: !i })).join('')}${gold}</section>${poster('front')}
+${mineBox(c.districts)}${poster('top')}<section class="front" aria-label="പ്രധാന വാർത്തകൾ">${lead.map((p, i) => piece(p, { h: 2, cls: i ? 'side' : 'lead', room: i ? (p.release ? 130 : 260) : 700, first: !i })).join('')}${gold}</section>${poster('front')}
 ${blocks.map((b) => ({ ...b, items: withBox(b, b.list.map((p, i) => piece(p, { cls: i ? '' : 'big', room: i ? 280 : 620 }))) })).map(({ s, list, items }) => `<section class="sec" id="${s.id}" aria-labelledby="s-${s.id}"><h2 id="s-${s.id}">${s.name}<a href="/${s.id}/">എല്ലാ വാർത്തകളും</a></h2><div class="cols n${items.length > list.length && list.length < 3 ? 2 : Math.min(items.length, 4)}">${items.join('')}</div></section>`).join('')}
 ${notices ? noticesBox(c) : ''}
 ${helps}
@@ -239,7 +240,7 @@ ${arena ? gamesBox() : ''}
 ${preview ? '' : myPaperBox()}
 ${papersBox(papers, img)}
 ${headlines.length ? `<section class="sec" id="others" aria-labelledby="el"><h2 id="el">മറ്റു മാധ്യമങ്ങളിൽ<a href="/headlines/">എല്ലാം കാണാം</a></h2><div class="else"><ul>${headlines.slice(0, 24).map(headline).join('')}</ul>${gdelt}</div></section>` : ''}
-<section class="sec mydist" aria-labelledby="md"><h2 id="md">നിങ്ങളുടെ ജില്ല</h2><div class="dl">${c.districts.map((d) => `<a href="/districts/${d.id}/" data-d="${d.id}">${d.name}</a>`).join('')}</div></section>
+<section class="sec mydist" aria-labelledby="md"><h2 id="md">ജില്ലകളിലെ വാർത്തകൾ</h2><div class="dl">${c.districts.map((d) => `<a href="/districts/${d.id}/" data-d="${d.id}">${d.name}</a>`).join('')}</div></section>
 ${poster('foot')}<div class="imprint"><p><b>${esc(c.name)}</b> ചുരുക്കത്തിൽ, ഉറവിടം സഹിതം.</p><p><a href="${c.whatsapp}" rel="noopener">WhatsApp ചാനൽ</a> <a href="${c.instagram}" rel="noopener">Instagram</a> <a href="/feed.xml">RSS</a> ${pages.map((p) => `<a href="/${p.slug}/">${p.title}</a>`).join(' ')}</p><p class="ai">${[posts.some((p) => p.own) && '“സ്വന്തം വാർത്ത” എന്നു കാണുന്നവ ഞങ്ങൾ എഴുതിയത്.', posts.some((p) => p.release) && '“സർക്കാർ അറിയിപ്പ്” എന്നു കാണുന്നവ സർക്കാരിന്റെ പത്രക്കുറിപ്പുകൾ.'].filter(Boolean).join(' ')} ${posts.some((p) => p.own || p.release) ? 'മറ്റുള്ളവ' : 'ഇവിടത്തെ വാർത്തകൾ'} AI സഹായത്തോടെ ചുരുക്കിയതാണ്; ഉറവിടം അവയിലുണ്ട്. <a href="/about/">കൂടുതൽ അറിയാം</a></p></div></main>
 <p class="tools">${arena ? '<a class="playbtn" href="/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10a5 5 0 015 5l.8 5.2a2.6 2.6 0 01-4.6 1.9L16 15H8l-2.200 3.100a2.600 2.600 0 01-4.600-1.900L2 11a5 5 0 015-5zm0 3v1.500H5.500v1.500H7v1.500h1.500V12H10v-1.500H8.500V9zm8.500 0a1.200 1.200 0 100 2.400 1.200 1.200 0 000-2.400zm2.500 2.200a1.200 1.200 0 100 2.400 1.200 1.200 0 000-2.400z" fill-rule="evenodd"/></svg>കളിക്കാം</a>' : ''}<button type="button" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9z"/><path class="on" d="M16 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>കിളിനാദം കേൾക്കാം</span></button>${preview ? '' : radioTool}</p>${preview ? '' : onAir}
 ${market ? `<script type="application/json" id="market">${JSON.stringify({ ...market, days: market.days.slice(-3) })}</script>` : ''}
@@ -276,6 +277,12 @@ function listing(base, title, list, active, extra = '') {
 }
 const chips = (on) => `<div class="dl">${c.districts.map((d) => `<a href="/districts/${d.id}/"${d.id === on ? ' aria-current="page"' : ''}>${d.name}</a>`).join('')}</div>`;
 for (const s of c.sections) listing(`/${s.id}/`, s.name, posts.filter((p) => p.section === s.id || (s.id === 'districts' && p.district)), s.id, s.id === 'districts' ? chips() : '');
+// "My district" on the front page reads these small files (static/mine.js).
+const local = (heads ? heads.local || keepLocal(heads.items, [], now) : []).filter((h) => safeUrl(h.url));
+for (const d of c.districts) {
+  const { news, more } = ofDistrict(d.id, posts, local, now);
+  save(`/districts/${d.id}/news.json`, JSON.stringify({ news: news.map((p) => ({ t: p.title, u: preview ? `${p.path.slice(1)}index.html` : p.path, d: p.date })), more: more.map((h) => ({ t: h.title, u: h.url, s: h.site, d: h.at })) }));
+}
 for (const d of c.districts) listing(`/districts/${d.id}/`, d.name, posts.filter((p) => p.district === d.id), 'districts', chips(d.id));
 
 // Articles

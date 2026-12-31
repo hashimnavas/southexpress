@@ -7,6 +7,7 @@ import { board } from './player.js';
 import { guesses } from './guess.js';
 import { problems } from './report.js';
 import { photoOfDay } from './snap.js';
+import { mine } from './mine.js';
 import { frontNotices } from './notices.js';
 import { hijri, kollavarsham } from './calendar.js';
 const all = (s, e = document) => [...e.querySelectorAll(s)];
@@ -115,6 +116,9 @@ const make = (tag, cls, text) => { const e = document.createElement(tag); if (cl
 const saved = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* not saved */ } } };
 const clock = (t) => new Intl.DateTimeFormat('ml-IN-u-nu-latn', { hour: 'numeric' }).format(new Date(t));
 
+const yours = document.querySelector('.mine-box');
+if (yours) mine(yours);
+
 // Weather for the place the reader picked; the choice stays in this browser.
 const wx = document.querySelector('.weather');
 if (wx) (async () => {
@@ -136,6 +140,7 @@ if (wx) (async () => {
   };
   show();
   pick.addEventListener('change', () => { saved.set('weather', pick.value); show(); });
+  document.addEventListener('district', () => { const d = saved.get('district'); if (!saved.get('weather') && places[d]) { pick.value = d; show(); } });
   new IntersectionObserver(([e]) => sky.run(e.isIntersecting)).observe(wx);
   new ResizeObserver(show).observe(wx);
   setInterval(show, 6e5);

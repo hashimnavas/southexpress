@@ -82,6 +82,9 @@ export function calendarBox(now) {
   return `<aside class="cal" aria-labelledby="cal"><h3 id="cal">ഇന്നത്തെ കലണ്ടർ</h3><div class="leafs"><div class="leaf" data-day="${today}"><p class="top"><b>${f({ month: 'long' })}</b> ${f({ year: 'numeric' })}</p><p class="num">${+today.slice(8)}</p><p class="wd">${f({ weekday: 'long' })}</p><p class="ml">${k.month} ${k.day} <small>കൊല്ലവർഷം ${k.year}</small></p><p class="hj">ഹിജ്റ ${hijri(now)}</p><p class="fest">${on(today).map((x) => x[1]).join(', ')}</p></div></div><h4>വരുന്ന വിശേഷദിനങ്ങൾ</h4><ul>${next.map((x) => `<li${x[2] ? ' class="off"' : ''}><span>${day(x[0], { day: 'numeric', month: 'short' })}</span><b>${x[1]}${x[3] ? '*' : ''}</b><em>${daysLeft(left(x[0], today))}</em></li>`).join('')}</ul><p class="note">ചുവപ്പ്: പൊതു അവധി.${next.some((x) => x[3]) ? ' * മാസപ്പിറവി അനുസരിച്ച് മാറാം.' : ''}</p></aside>`;
 }
 
+// The reader's district (static/mine.js) and days in a row (static/streak.js), above the front stories.
+export const mineBox = (districts) => `<div class="yours"><section class="mine-box" aria-label="എന്റെ ജില്ല" hidden><p class="mine-head"><label for="mine">എന്റെ ജില്ല</label><select id="mine"><option value="">തിരഞ്ഞെടുക്കൂ</option>${districts.map((d) => `<option value="${d.id}">${d.name}</option>`).join('')}</select><span class="mine-sky" role="status"></span></p><p class="mine-ask">ഒരിക്കൽ തിരഞ്ഞെടുത്താൽ നിങ്ങളുടെ ജില്ലയിലെ വാർത്തയും കാലാവസ്ഥയും എന്നും ആദ്യം കാണാം.</p><div class="mine-out"></div></section><section class="streak" aria-label="മുടങ്ങാതെ വായന" hidden></section></div>`;
+
 // The guesses, filled in by static/guess.js.
 export const guessBox = () => `<section class="sec guess" id="predict" aria-labelledby="gs"><h2 id="gs">പ്രവചിക്കൂ</h2><p class="soft">ശരിയായാൽ പോയിന്റ് ലീഡർബോർഡിൽ ചേരും. സമയം തീരുംവരെ ഉത്തരം മാറ്റാം.</p><div class="asks"><p>ചോദ്യങ്ങൾ തുറക്കുന്നു…</p></div><div class="signup"></div><ul class="past" hidden></ul></section>`;
 // Local problems, filled in by static/report.js.
@@ -117,7 +120,7 @@ export const gamesBox = () => `<section class="sec arena" id="games" aria-labell
 export const playPage = (districts, sponsor) => `<h1 class="ptitle">കളിക്കളം</h1><p class="rules">എത്ര തവണയും കളിക്കാം; ദിവസത്തെ മികച്ച കളിയാണ് കണക്കാക്കുക. ക്രിക്കറ്റിൽ 2 റൺസിന് 1 പോയിന്റ്, ഓട്ടോയിൽ 40-ന് 1. ഓരോ കളിക്കും ദിവസം 50 പോയിന്റ് വരെ.</p>
 <div class="you" role="status"><p>കളികൾ തുറക്കുന്നു…</p></div><noscript><p>കളിക്കാൻ JavaScript വേണം.</p></noscript>
 <section class="dare" hidden aria-live="polite"></section>
-<p class="hushed"><button type="button" class="mute" hidden></button></p><div class="yard"><section class="game" id="cricket"${sponsor ? ` data-ad="${esc(sponsor.name)}"` : ''} aria-labelledby="g1"><h2 id="g1">ക്രിക്കറ്റ്<span class="pts"></span></h2><div class="ground"></div>${lineAd(sponsor)}</section>
+<section class="streak" aria-label="മുടങ്ങാതെ വായന" hidden></section><p class="hushed"><button type="button" class="mute" hidden></button></p><div class="yard"><section class="game" id="cricket"${sponsor ? ` data-ad="${esc(sponsor.name)}"` : ''} aria-labelledby="g1"><h2 id="g1">ക്രിക്കറ്റ്<span class="pts"></span></h2><div class="ground"></div>${lineAd(sponsor)}</section>
 <section class="game" id="auto" aria-labelledby="g2"><h2 id="g2">ഓട്ടോ ഓട്ടം<span class="pts"></span></h2><div class="ground"></div></section></div>
 <section class="game" id="guess" aria-labelledby="g3"><h2 id="g3">പ്രവചിക്കൂ<span class="pts"></span></h2><p>ഇന്ത്യയുടെ അടുത്ത കളിയിലെ വിജയി: 25 പോയിന്റ്. അടുത്ത ദിവസത്തെ സ്വർണവില: 50 പോയിന്റ് വരെ. <a href="/#predict">പ്രവചിക്കാം</a></p></section>
 <section class="game" id="ranks" aria-labelledby="g4"><h2 id="g4">ലീഡർബോർഡ്</h2>${boardBox()}</section>

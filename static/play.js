@@ -1,5 +1,6 @@
 // The games page: sign-in, nickname, cricket and the auto rickshaw. Points come from the server.
 import { api, board, make, signInLink } from './player.js';
+import { mark } from './streak.js';
 const $ = (s, e = document) => e.querySelector(s);
 const you = $('.you'), account = $('.account');
 let me = { member: false, games: {} };
@@ -78,7 +79,10 @@ async function war() {
 async function know() {
   const r = await api('me');
   if (r.error) { you.replaceChildren(make('p', '', sorry(r.error))); return false; }
-  me = r; show(); dress(); pts('cricket', me.games.cricket); pts('auto', me.games.auto); const g = Object.entries(me.games).filter(([k]) => k.startsWith('guess:')); pts('guess', g.length ? g.reduce((n, [, v]) => n + v, 0) : undefined);
+  me = r; show();
+  // The team also becomes "My district" on the front page, if none was chosen there.
+  try { if (me.district && !localStorage.getItem('district')) localStorage.setItem('district', me.district); } catch { /* not saved */ }
+  dress(); pts('cricket', me.games.cricket); pts('auto', me.games.auto); const g = Object.entries(me.games).filter(([k]) => k.startsWith('guess:')); pts('guess', g.length ? g.reduce((n, [, v]) => n + v, 0) : undefined);
   return true;
 }
 // The batter wears the reader's nickname.
@@ -132,6 +136,7 @@ for (const { default: game } of games) {
     },
     goal: c ? `ലക്ഷ്യം ${dare.score + 1}` : '',
     onEnd: (s, note) => {
+      mark();
       if (!real) { note.textContent = 'ഈ കളിയുടെ പോയിന്റ് ചേർക്കാനായില്ല.'; return; }
       next = ask({ seed: s.seed, moves: s.moves });
       next.then((r) => {

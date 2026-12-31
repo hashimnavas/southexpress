@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { get, parsePage, readSource } from './lib/feeds.mjs';
 import { similarity } from './lib/text.mjs';
 import { BRIEF_RULES, briefPrompt, briefSchema, checkBrief, checkMore, dedupe, readHeadlines, toBrief } from './lib/headlines.mjs';
+import { keepLocal } from './lib/local.mjs';
 import { createWriter, QuotaError, withNewModels } from './lib/writer.mjs';
 import { verify } from './lib/guard.mjs';
 import { photoOf, toRelease } from './lib/releases.mjs';
@@ -101,14 +102,14 @@ const used = new Set();
 const headlinesPath = join(ROOT, 'content/headlines.json');
 try {
   const h = settings.headlines;
-  const before = readJson(headlinesPath, { items: [] }).items;
+  const old = readJson(headlinesPath, { items: [] }), before = old.items;
   const { files, items } = await readHeadlines({ ...h, hours: before.length ? h.hours : h.firstRunHours }, now);
   if (!files) throw new Error('no files');
   working++;
   const malayalam = items.filter((i) => i.ml);
   const keep = dedupe([...malayalam, ...before].filter((i, n, all) => now - Date.parse(i.at) < 2 * 864e5 && all.findIndex((x) => x.url === i.url) === n), h.keep).map(({ title, url, site, at }) => ({ title, url, site, at }));
   console.log(`headlines: ${items.length} from ${files} files, ${malayalam.length} in Malayalam, ${keep.length} kept`);
-  if (!dry) writeJson(headlinesPath, { at: new Date(now).toISOString(), items: keep });
+  if (!dry) writeJson(headlinesPath, { at: new Date(now).toISOString(), items: keep, local: keepLocal([...malayalam, ...before], old.local || [], now) });
 
   // Kerala first, then the Gulf, sport, India and the world, within what one request holds well.
   const gulf = new Set(h.sites.gulf), sport = new Set(h.sites.sport), world = new Set(h.sites.world);

@@ -1,5 +1,6 @@
 import { wholeLetters } from './letters.js';
 import { gregorian, hijri, kollavarsham, printed } from './calendar.js';
+import { watch } from './streak.js';
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement.dataset.root || '/';
 const now = new Date();
@@ -17,11 +18,12 @@ const ago = (d) => {
 };
 for (const t of document.querySelectorAll('time')) { const a = ago(t.dateTime); if (a) { t.title = t.textContent; t.textContent = a; } }
 
-// The reader's district is remembered in this browser only.
-const store = { get: () => { try { return localStorage.getItem('district'); } catch { return null; } }, set: (v) => { try { localStorage.setItem('district', v); } catch { /* not saved */ } } };
-const mine = document.querySelector(`.mydist [data-d="${CSS.escape(store.get() || '-')}"]`);
+watch();
+
+// The reader's district (static/mine.js) stands first in the list.
+let home = null; try { home = localStorage.getItem('district'); } catch { /* not known */ }
+const mine = document.querySelector(`.mydist [data-d="${CSS.escape(home || '-')}"]`);
 if (mine) { mine.classList.add('mine'); mine.parentElement.prepend(mine); }
-$('.mydist')?.addEventListener('click', (e) => { const a = e.target.closest('[data-d]'); if (a) store.set(a.dataset.d); });
 
 for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'ലിങ്ക് പകർത്തി'; } catch { b.textContent = b.dataset.copy; }
