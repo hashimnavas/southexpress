@@ -3,15 +3,25 @@
  "slug": "20261231-b81fad37",
  "ai": true,
  "brief": true,
- "title": "സുഡാനിൽ ഹോട്ടലിന് നേരെ ഡ്രോൺ ആക്രമണം; മാധ്യമപ്രവർത്തകൻ കൊല്ലപ്പെട്ടു",
- "summary": "കിഴക്കൻ സുഡാനിൽ ഹോട്ടലിന് നേരെയുണ്ടായ ഡ്രോൺ ആക്രമണത്തിൽ അൽ ജസീറ ക്യാമറാമാൻ കൊല്ലപ്പെട്ടു. എത്യോപ്യൻ അതിർത്തിക്ക് സമീപമുള്ള ഹോട്ടലിന് നേരെയാണ് ആക്രമണം നടന്നത്.",
+ "title": "സുഡാനിൽ മാധ്യമപ്രവർത്തകൻ ഡ്രോൺ ആക്രമണത്തിൽ കൊല്ലപ്പെട്ടു",
+ "summary": "സുഡാനിൽ ഹോട്ടലിന് നേരെയുണ്ടായ ഡ്രോൺ ആക്രമണത്തിൽ അൽ ജസീറ മാധ്യമപ്രവർത്തകനടക്കം മൂന്ന് പേർ കൊല്ലപ്പെട്ടു.",
  "body": [
-  "കിഴക്കൻ സുഡാനിൽ ഹോട്ടലിന് നേരെയുണ്ടായ ഡ്രോൺ ആക്രമണത്തിൽ അൽ ജസീറ ക്യാമറാമാൻ കൊല്ലപ്പെട്ടു. എത്യോപ്യൻ അതിർത്തിക്ക് സമീപമുള്ള ഹോട്ടലിന് നേരെയാണ് ആക്രമണം നടന്നത്."
+  "സുഡാനിൽ ഹോട്ടലിന് നേരെയുണ്ടായ ഡ്രോൺ ആക്രമണത്തിൽ അൽ ജസീറ മാധ്യമപ്രവർത്തകനടക്കം മൂന്ന് പേർ കൊല്ലപ്പെട്ടു."
  ],
  "section": "world",
  "importance": 4,
- "date": "2026-12-31T04:38:26.233Z",
+ "date": "2026-12-31T16:55:43.254Z",
  "links": [
+  {
+   "name": "thehindu.com",
+   "url": "https://www.thehindu.com/news/national/kerala/wild-birds-not-solely-to-blame-for-recurring-avian-influenza-outbreaks-in-keralam/article71876626.ece",
+   "title": "Wild birds not solely to blame for recurring avian influenza outbreaks in Keralam"
+  },
+  {
+   "name": "arabnews.com",
+   "url": "https://www.arabnews.com/media/sudan-drone-attack-kills-al-jazeera-journalist-two-others-ngo-3018362",
+   "title": "Sudan drone attack kills Al Jazeera journalist, two others: NGO"
+  },
   {
    "name": "arabnews.com",
    "url": "https://www.arabnews.com/world/drones-hit-hotel-in-eastern-sudan-near-ethiopian-border-security-source-3018361",
@@ -26,6 +36,15 @@
    "name": "dw.com",
    "url": "https://www.dw.com/sw/droni-zashambulia-hoteli-mpakani-mwa-ethiopia/a-80323560",
    "title": "Ndege isiyo na rubani yaua mwandishi wa Al Jazeera Sudan"
+  }
+ ],
+ "first": "2026-12-31T04:38:26.233Z",
+ "earlier": [
+  {
+   "at": "2026-12-31T04:38:26.233Z",
+   "text": [
+    "കിഴക്കൻ സുഡാനിൽ ഹോട്ടലിന് നേരെയുണ്ടായ ഡ്രോൺ ആക്രമണത്തിൽ അൽ ജസീറ ക്യാമറാമാൻ കൊല്ലപ്പെട്ടു. എത്യോപ്യൻ അതിർത്തിക്ക് സമീപമുള്ള ഹോട്ടലിന് നേരെയാണ് ആക്രമണം നടന്നത്."
+   ]
   }
  ]
 }
