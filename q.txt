@@ -1,0 +1,84 @@
+newyear|New Year fireworks
+earthquake|seismograph
+coal|coal mine India
+cars|car dealership new cars
+port|container port ship
+drone|military drone aircraft
+storm|storm clouds sea
+flood|flooded street
+cpim|CPI(M) flags Kerala
+congress|Indian National Congress flags
+heat|thermometer heat sun
+candle|oil lamp flame
+traffic|traffic jam Kerala road
+satdish|satellite dish antenna
+indtraffic|traffic India road cars
+textile|garment factory sewing
+southblock|South Block New Delhi
+f16|F-16 fighter flying
+diplomacy|flags international conference
+solar|solar power plant
+wind|wind turbines
+laptop|laptop keyboard desk
+insurance|signing document pen
+missile|Pinaka rocket launcher
+temple|Kerala temple
+passport|Indian passport
+vatican|St Peter's Basilica Vatican
+isro|ISRO launch vehicle PSLV launch
+scooter|electric scooter India
+mics|press conference microphones
+drought|cracked earth drought
+highway|national highway Kerala
+smog|Delhi smog air pollution
+policetape|police car lights night
+policeline|police line tape
+river|Mahanadi river
+factory|factory industry India
+chip|semiconductor wafer chip
+nuclear|nuclear power plant cooling towers
+wedding|Indian wedding ceremony
+radio|radio studio microphone
+music|traditional musical instruments India
+meeting|conference room table
+books|stack of textbooks
+library|library bookshelves
+university|university campus India
+rice|rice sacks market
+petrol|petrol pump India
+airplane|airliner landing airport
+airindia|Air India Express aircraft
+bus|KSRTC bus Kerala
+football|football on pitch stadium
+uscapitol|United States Capitol building
+ukparl|Palace of Westminster London
+china|Great Hall of the People Beijing
+iran|Azadi Tower Tehran
+pakistan|Parliament House Islamabad
+eu|European Union flags Brussels
+oman|Muscat Oman mosque
+saudi|Riyadh skyline
+kuwait|Kuwait City towers
+bahrain|Manama Bahrain skyline
+abudhabi|Abu Dhabi skyline
+paddy|paddy field Kerala farmer
+construction|construction site cranes
+powerline|electricity transmission towers
+water|water tap drinking water
+stockex|Bombay Stock Exchange building
+usflag|United States flag flying
+indflag|Flag of India flying
+trophy|trophy sports medal
+badminton|badminton shuttlecock racket
+tennis|tennis ball court
+athletics|running track stadium
+crime|handcuffs
+newspapers|stack of newspapers
+wildfire|wildfire smoke forest
+protest|protest march placards India
+job|office workers desks computers
+kathakali|Kathakali performance
+onlinepay|coins money growth
+wmo|court building india
+assembly|Vidhana Soudha legislature building
+telangana|Telangana Secretariat
