@@ -13,8 +13,12 @@ os.makedirs('out',exist_ok=True); meta={}; cells=[]
 for l in open('q.txt'):
     if '|' not in l: continue
     k,q=l.strip().split('|')
-    try: d=json.loads(get('https://commons.wikimedia.org/w/api.php?'+p.urlencode(dict(action='query',format='json',formatversion=2,generator='search',gsrnamespace=6,gsrlimit=30,gsrsearch=q+' filetype:bitmap filew:>1280',prop='imageinfo',iiprop='url|size|mime|extmetadata',iiextmetadatafilter='LicenseShortName|LicenseUrl|Artist'))))
-    except Exception as e: print(k,e); continue
+    d={}
+    for n in range(6):
+        try: d=json.loads(get('https://commons.wikimedia.org/w/api.php?'+p.urlencode(dict(action='query',format='json',formatversion=2,generator='search',gsrnamespace=6,gsrlimit=30,gsrsearch=q+' filetype:bitmap filew:>1280',prop='imageinfo',iiprop='url|size|mime|extmetadata',iiextmetadatafilter='LicenseShortName|LicenseUrl|Artist'))))
+        except Exception as e: print(k,e); break
+        if d.get('query'): break
+        print(k,str(d)[:200],flush=True); time.sleep(4*(n+1))
     out=[]
     for x in sorted(d.get('query',{}).get('pages',[]),key=lambda x:x['index']):
         i=x['imageinfo'][0]; m=i.get('extmetadata',{}); lic=m.get('LicenseShortName',{}).get('value','')
@@ -27,9 +31,9 @@ for l in open('q.txt'):
         time.sleep(.15)
         if len(out)==5: break
     meta[k]=out; print(k,len(out),int(time.time()-T0),flush=True); time.sleep(.5)
-json.dump(meta,open('out/meta.json','w'),ensure_ascii=False,indent=1)
+json.dump(meta,open('out/metab.json','w'),ensure_ascii=False,indent=1)
 for s in range(0,len(cells),60):
     sh=Image.new('RGB',(5*2*165+0,6*170),'white') if 0 else Image.new('RGB',(10*200,6*170),'white'); dr=ImageDraw.Draw(sh)
     for n,(t,im) in enumerate(cells[s:s+60]):
         im=im.copy(); im.thumbnail((194,146)); x,y=n%10*200,n//10*170; sh.paste(im,(x,y+18)); dr.text((x+3,y+3),t,fill='black',font_size=13)
-    sh.save(f'out/sheet{s//60}.jpg',quality=85)
+    sh.save(f'out/b{s//60}.jpg',quality=85)
