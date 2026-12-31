@@ -9,6 +9,7 @@
   "adsUpi": "hashnavas@okaxis",
   "adPrices": { "tea": 1000, "cricket": 500, "gold": 500, "auto": 500, "radio": 1000, "table": 1500 },
   "noticePrices": { "birthday": 200, "wedding": 500, "obituary": 300, "memory": 300, "small": 100 },
+  "housePoster": { "image": "marketing-manager", "title": "മാർക്കറ്റിങ് മാനേജരെ വേണം", "words": "പത്രത്തിലെയും വെബ്സൈറ്റിലെയും പരസ്യങ്ങൾക്കായി. ഡിഗ്രി വേണ്ട, മുൻപരിചയവും വേണ്ട. മലയാളവും ഇംഗ്ലീഷും നന്നായി പറയാനും എഴുതാനും അറിയണം.", "subject": "Marketing Manager CV" },
   "chaiPrice": 20,
   "adsEditor": { "name": "S NAVAS", "role": "Chief Editor", "phone": "+91 98472 47298", "address": ["Minsh Castle, Ward No. 16, Building No. 337 C,", "Thundil Lane, Mangalapuram, Thonnakkal P.O,", "Trivandrum-695317", "Post Box No. 5504, Manacaud, Thiruvananthapuram-695009"] },
   "since": "1992",

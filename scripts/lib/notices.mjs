@@ -28,12 +28,15 @@ const RULES = {
   family: '<ul><li>പണവും വിവരവും ഉറപ്പാക്കിയ ശേഷമേ പ്രസിദ്ധീകരിക്കൂ. ചരമ അറിയിപ്പാണെങ്കിൽ ഞങ്ങൾ നിങ്ങളെ വിളിക്കും.</li><li>വീട്ടുവിലാസം, ഫോൺ നമ്പർ, കുട്ടിയുടെ സ്കൂൾ എന്നിവ എഴുതരുത്.</li><li>തെറ്റുണ്ടെങ്കിൽ അറിയിക്കുക; ഉടൻ നീക്കാം.</li></ul>',
   small: '<ul><li>പണവും പരസ്യവും പരിശോധിച്ച ശേഷമേ പ്രസിദ്ധീകരിക്കൂ.</li><li>ജോലിക്ക് അപേക്ഷകരോട് പണം വാങ്ങുന്ന പരസ്യം സ്വീകരിക്കില്ല.</li><li>കേരളത്തിലെ ജോലികൾ മാത്രം. വിദേശജോലി പരസ്യം സ്വീകരിക്കില്ല.</li><li>ഫ്ലാറ്റ്, പ്ലോട്ട് പദ്ധതികൾ ഇവിടെ സ്വീകരിക്കില്ല.</li><li>വാതുവയ്പ്, മദ്യം, പുകയില, വായ്പ, വ്യാജ ചികിത്സ എന്നിവ പാടില്ല.</li></ul>',
 };
+// The paper's own job poster (housePoster in config.json). Not a paid notice; it stays until the line is taken out.
+const housePoster = (c, h = c.housePoster) => (h ? `<section class="nt-house" id="job" aria-labelledby="hp"><a class="nt-poster" href="/house/${h.image}-big.jpg"><img src="/house/${h.image}.jpg" srcset="/house/${h.image}.jpg 720w, /house/${h.image}-big.jpg 1440w" sizes="(max-width:700px) 92vw, 420px" width="720" height="960" alt="${esc(h.title)}. ${esc(h.words)} ${c.email}"></a><div><p class="nt-paid"><small>ജോലി · സൗത്ത് എക്സ്പ്രസ്സിൽ</small></p><h2 id="hp">${esc(h.title)}</h2><p>${esc(h.words)}</p><p class="nt-cv">CV അയയ്ക്കൂ: <b>${c.email}</b></p><p class="nt-share"><a class="nt-b" href="mailto:${c.email}?subject=${encodeURIComponent(h.subject)}">ഇമെയിൽ അയയ്ക്കാം</a><a class="nt-b" href="https://wa.me/?text=${encodeURIComponent(`${h.title}\n${c.url}/classifieds/#job`)}" target="_blank" rel="noopener">WhatsApp-ൽ പങ്കിടാം</a></p></div></section>` : '');
 export function noticesPage(c, page) {
   const kinds = of(page), t = TEXT[page], number = String(c.adsWhatsapp || '').replace(/\D/g, ''), sums = kinds.flatMap(([id]) => (page === 'small' ? WEEKS : [1]).map((w) => priceOf(id, c.noticePrices) * w));
   const options = c.districts.map((d) => `<option value="${d.id}">${d.name}</option>`).join('');
   return `<div class="nt nt-page nt-${page}" data-page="${page}" data-prices="${esc(JSON.stringify(c.noticePrices))}" data-whatsapp="${number}" data-email="${c.email}" data-districts="${esc(JSON.stringify(Object.fromEntries(c.districts.map((d) => [d.id, d.name]))))}">
 <div class="nt-one" hidden></div>
 <header class="nt-top"><h1 class="ptitle">${t.title}</h1><p class="nt-paid"><small>${PAID[page]}</small></p><p class="nt-lead">${t.lead}</p>${tiles(page, c.noticePrices)}</header>
+${page === 'small' ? housePoster(c) : ''}
 ${page === 'small' ? `<div class="nt-find" hidden><div class="nt-chips" role="group" aria-label="തരം"></div><label>ജില്ല<select><option value="">എല്ലാം</option>${options}</select></label></div><p class="nt-warn"><b>സൂക്ഷിക്കുക:</b> നേരിൽ കാണാതെ മുൻകൂർ പണമോ OTP-യോ നൽകരുത്. ജോലി തരാൻ പണം ചോദിക്കുന്നത് തട്ടിപ്പാണ്.</p>` : ''}
 <div class="nt-show" aria-live="polite"></div>
 <section class="book nt-new" id="new" aria-labelledby="nw"><h2 id="nw">${t.send}</h2><form hidden novalidate><div class="nt-in">

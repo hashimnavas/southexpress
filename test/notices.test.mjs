@@ -66,3 +66,7 @@ test('the pages show every price and have a QR code for every sum', () => {
   for (const page of ['family', 'small']) { const html = noticesPage(c, page); for (const [id, k] of Object.entries(KINDS)) if (k.page === page) for (const w of page === 'small' ? [1, 2, 4] : [1]) assert.ok(html.includes(`data-code="${(page === 'small' ? c.noticePrices.small : c.noticePrices[id]) * w}"`)); }
   assert.deepEqual([years('2026-01-12', '2027-01-12'), years('2026-01-12', '2027-01-11')], [1, 0]);
 });
+test('the paper\'s own job poster is on the classifieds page only, and goes away with its line', () => {
+  const c = loadConfig(), h = { image: 'x', title: 'T', words: 'W', subject: 'S' }, html = noticesPage({ ...c, housePoster: h }, 'small');
+  assert.match(html, /\/house\/x-big\.jpg/); assert.ok(html.includes(`mailto:${c.email}`)); assert.doesNotMatch(noticesPage({ ...c, housePoster: h }, 'family'), /nt-house/); assert.doesNotMatch(noticesPage({ ...c, housePoster: undefined }, 'small'), /nt-house/);
+});
