@@ -12,7 +12,7 @@ jobs:
       SITE_UA: SouthExpressBot/1.0 (+https://southexpressnews.com)
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pillow && python3 search.py
+      - run: pip install pillow && python3 fetch.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
