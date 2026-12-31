@@ -32,10 +32,7 @@ export function checkNotice(b, prices, districts, today, free = false) {
     info[id] = s;
   }
   if (small) {
-    const abroad = b.kind === 'job' && b.district === 'abroad';
-    if (!abroad && !districts.includes(b.district)) return { error: 'district' };
-    if (abroad && size(info.licence || '') < 5) return { error: 'licence' };
-    if (!abroad) delete info.licence;
+    if (!districts.includes(b.district)) return { error: 'district' };
     info.district = b.district;
     if (!WEEKS.includes(b.weeks)) return { error: 'weeks' };
   }

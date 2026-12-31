@@ -65,7 +65,7 @@ function notes(list) {
       }
       li.append(make('p', 'tag', `${NOTICES[n.kind].name}. ${s ? `${n.from} – ${n.to}` : NOTICES[n.kind].when ? `തുടങ്ങേണ്ടത് ${n.from}` : 'അനുവദിച്ചാലുടൻ തുടങ്ങും'}`), NOTICES[n.kind].page === 'small' ? smallCard(n, districts, { calls: false }) : familyCard(n), who, make('p', 'money', `₹${n.amount.toLocaleString('en-IN')} · ${hand ? 'എഡിറ്റർ ചേർത്തത്' : `UTR ${n.utr}`}`), acts, say); return li;
     }));
-    return [make('h2', '', `${s ? 'പ്രസിദ്ധീകരിച്ച അറിയിപ്പുകൾ' : 'പുതിയ അറിയിപ്പുകൾ, ചെറുപരസ്യങ്ങൾ'} (${mine.length})`), ...(s ? [] : [make('p', '', 'തുകയും UTR-ഉം Google Pay-യിൽ ഒത്തുനോക്കുക. ചരമ അറിയിപ്പിൽ നിർബന്ധമായും വിളിച്ച് ഉറപ്പാക്കുക. വിദേശജോലിയെങ്കിൽ ലൈസൻസ് നമ്പർ emigrate.gov.in-ൽ നോക്കുക. വേണ്ടെന്നു വച്ചാൽ പണം Google Pay വഴി തിരികെ അയക്കണം.')]), ol];
+    return [make('h2', '', `${s ? 'പ്രസിദ്ധീകരിച്ച അറിയിപ്പുകൾ' : 'പുതിയ അറിയിപ്പുകൾ, ചെറുപരസ്യങ്ങൾ'} (${mine.length})`), ...(s ? [] : [make('p', '', 'തുകയും UTR-ഉം Google Pay-യിൽ ഒത്തുനോക്കുക. ചരമ അറിയിപ്പിൽ നിർബന്ധമായും വിളിച്ച് ഉറപ്പാക്കുക. വിദേശജോലി അനുവദിക്കരുത്. വേണ്ടെന്നു വച്ചാൽ പണം Google Pay വഴി തിരികെ അയക്കണം.')]), ol];
   });
 }
 const districts = JSON.parse(box.dataset.districts);

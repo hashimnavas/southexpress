@@ -44,9 +44,8 @@ export function smallCard(n, districts, { src, calls = true, link, h = 'h3' } = 
   box.append(make('p', 'nt-tag', KINDS[n.kind].name), title);
   if (n.price) box.append(make('p', 'nt-price', n.price));
   if (n.firm) box.append(make('p', 'nt-firm', n.firm));
-  box.append(make('p', 'nt-at', [n.place, n.district === 'abroad' ? 'വിദേശം' : districts[n.district]].filter(Boolean).join(', ')));
+  box.append(make('p', 'nt-at', [n.place, districts[n.district]].filter(Boolean).join(', ')));
   if (n.words) box.append(make('p', 'nt-words', n.words));
-  if (n.licence) box.append(make('p', 'nt-lic', `eMigrate നമ്പർ: ${n.licence}`));
   if (src || n.w) a.append(photo(n, src));
   a.append(box);
   if (calls && n.phone) {

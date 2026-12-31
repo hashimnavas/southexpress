@@ -33,9 +33,8 @@ test('a notice is checked, and its price comes from the server', () => {
   assert.equal(checkNotice(born, null, D, T).error, 'kind'); assert.equal(check({ ...born, utr: '' }, true).utr, '');
   assert.ok(!reach('1500-2000 sqft, 04-01-2027, ₹45,00,000')); assert.ok(reach('0471-2345678'));
 });
-test('a job abroad needs a licence number', () => {
-  assert.equal(check({ ...job, district: 'abroad' }).error, 'licence'); assert.equal(check({ ...job, district: 'abroad', licence: 'B-0123/KER/PER' }).info.licence, 'B-0123/KER/PER');
-  assert.equal(check({ ...job, kind: 'room', district: 'abroad' }).error, 'district');
+test('jobs abroad are not taken', () => {
+  assert.equal(check({ ...job, district: 'abroad' }).error, 'district');
 });
 test('nothing shows before the editor allows it, and private details stay private', async () => {
   const s = await site(), { id } = await s.go('notice', death), pic = async (o) => (await s.raw(`noticepic?id=${id}`, null, o)).status, link = async () => (await noticeLink(s.DB, new URL(`${SITE}/n/${id}`), at(T))).text();

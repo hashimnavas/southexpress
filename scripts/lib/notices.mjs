@@ -26,7 +26,7 @@ const PAID = { family: 'പണമടച്ചുള്ളത്', small: 'പര
 export const noticesBox = (c) => ['family', 'small'].map((page) => `<section class="sec nt nt-${page}" id="${page}" data-page="${page}" aria-labelledby="nt-${page}"><h2 id="nt-${page}"><span>${TEXT[page].title} <small>${PAID[page]}</small></span><a href="${path[page]}">${TEXT[page].send}</a></h2><div class="nt-show"><p class="nt-lead">${TEXT[page].lead}</p>${tiles(page, c.noticePrices)}</div></section>`).join('\n');
 const RULES = {
   family: '<ul><li>പണവും വിവരവും ഉറപ്പാക്കിയ ശേഷമേ പ്രസിദ്ധീകരിക്കൂ. ചരമ അറിയിപ്പാണെങ്കിൽ ഞങ്ങൾ നിങ്ങളെ വിളിക്കും.</li><li>വീട്ടുവിലാസം, ഫോൺ നമ്പർ, കുട്ടിയുടെ സ്കൂൾ എന്നിവ എഴുതരുത്.</li><li>തെറ്റുണ്ടെങ്കിൽ അറിയിക്കുക; ഉടൻ നീക്കാം.</li></ul>',
-  small: '<ul><li>പണവും പരസ്യവും പരിശോധിച്ച ശേഷമേ പ്രസിദ്ധീകരിക്കൂ.</li><li>ജോലിക്ക് അപേക്ഷകരോട് പണം വാങ്ങുന്ന പരസ്യം സ്വീകരിക്കില്ല.</li><li>വിദേശജോലിക്ക് സർക്കാരിന്റെ <a href="https://emigrate.gov.in/" rel="noopener">eMigrate</a> ലൈസൻസോ പെർമിറ്റോ വേണം.</li><li>ഫ്ലാറ്റ്, പ്ലോട്ട് പദ്ധതികൾ ഇവിടെ സ്വീകരിക്കില്ല.</li><li>വാതുവയ്പ്, മദ്യം, പുകയില, വായ്പ, വ്യാജ ചികിത്സ എന്നിവ പാടില്ല.</li></ul>',
+  small: '<ul><li>പണവും പരസ്യവും പരിശോധിച്ച ശേഷമേ പ്രസിദ്ധീകരിക്കൂ.</li><li>ജോലിക്ക് അപേക്ഷകരോട് പണം വാങ്ങുന്ന പരസ്യം സ്വീകരിക്കില്ല.</li><li>കേരളത്തിലെ ജോലികൾ മാത്രം. വിദേശജോലി പരസ്യം സ്വീകരിക്കില്ല.</li><li>ഫ്ലാറ്റ്, പ്ലോട്ട് പദ്ധതികൾ ഇവിടെ സ്വീകരിക്കില്ല.</li><li>വാതുവയ്പ്, മദ്യം, പുകയില, വായ്പ, വ്യാജ ചികിത്സ എന്നിവ പാടില്ല.</li></ul>',
 };
 export function noticesPage(c, page) {
   const kinds = of(page), t = TEXT[page], number = String(c.adsWhatsapp || '').replace(/\D/g, ''), sums = kinds.flatMap(([id]) => (page === 'small' ? WEEKS : [1]).map((w) => priceOf(id, c.noticePrices) * w));
@@ -34,12 +34,12 @@ export function noticesPage(c, page) {
   return `<div class="nt nt-page nt-${page}" data-page="${page}" data-prices="${esc(JSON.stringify(c.noticePrices))}" data-whatsapp="${number}" data-email="${c.email}" data-districts="${esc(JSON.stringify(Object.fromEntries(c.districts.map((d) => [d.id, d.name]))))}">
 <div class="nt-one" hidden></div>
 <header class="nt-top"><h1 class="ptitle">${t.title}</h1><p class="nt-paid"><small>${PAID[page]}</small></p><p class="nt-lead">${t.lead}</p>${tiles(page, c.noticePrices)}</header>
-${page === 'small' ? `<div class="nt-find" hidden><div class="nt-chips" role="group" aria-label="തരം"></div><label>ജില്ല<select><option value="">എല്ലാം</option>${options}<option value="abroad">വിദേശം</option></select></label></div><p class="nt-warn"><b>സൂക്ഷിക്കുക:</b> നേരിൽ കാണാതെ മുൻകൂർ പണമോ OTP-യോ നൽകരുത്. ജോലി തരാൻ പണം ചോദിക്കുന്നത് തട്ടിപ്പാണ്.</p>` : ''}
+${page === 'small' ? `<div class="nt-find" hidden><div class="nt-chips" role="group" aria-label="തരം"></div><label>ജില്ല<select><option value="">എല്ലാം</option>${options}</select></label></div><p class="nt-warn"><b>സൂക്ഷിക്കുക:</b> നേരിൽ കാണാതെ മുൻകൂർ പണമോ OTP-യോ നൽകരുത്. ജോലി തരാൻ പണം ചോദിക്കുന്നത് തട്ടിപ്പാണ്.</p>` : ''}
 <div class="nt-show" aria-live="polite"></div>
 <section class="book nt-new" id="new" aria-labelledby="nw"><h2 id="nw">${t.send}</h2><form hidden novalidate><div class="nt-in">
 <fieldset class="nt-kinds"><legend>എന്ത് അറിയിപ്പ്?</legend>${kinds.map(([id, k], i) => `<label class="opt"><input type="radio" name="kind" value="${id}"${i ? '' : ' checked'}><span>${k.name}<b>${rupees(priceOf(id, c.noticePrices))}</b></span></label>`).join('')}</fieldset>
 <div class="nt-fields"></div>
-${page === 'small' ? `<label>ജില്ല<select name="district"><option value="">തിരഞ്ഞെടുക്കൂ</option>${options}<option value="abroad">വിദേശം</option></select></label>
+${page === 'small' ? `<label>ജില്ല<select name="district"><option value="">തിരഞ്ഞെടുക്കൂ</option>${options}</select></label>
 <fieldset><legend>എത്ര നാൾ</legend>${WEEKS.map((w, i) => `<label class="opt"><input type="radio" name="weeks" value="${w}"${i ? '' : ' checked'}><span>${w} ആഴ്ച</span></label>`).join('')}</fieldset>` : '<label class="nt-when"><span></span><input type="date" name="from"></label>'}
 <label class="nt-photo">ഫോട്ടോ<small>വേണമെങ്കിൽ മതി.</small><input type="file" name="photo" accept="image/*"></label><p class="nt-note" role="status" hidden></p><button type="button" class="copy nt-drop" hidden>ഫോട്ടോ ഒഴിവാക്കാം</button></div>
 <div class="nt-view"><p>പത്രത്തിൽ ഇങ്ങനെ കാണും</p><div></div></div>

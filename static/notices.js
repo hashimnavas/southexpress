@@ -70,12 +70,10 @@ if (root) {
   const paint = () => {
     const n = NOTE(), k = KINDS[kind()];
     for (const [i, , o] of k.fields) if (o.need && !n[i] && ['name', 'name2', 'title', 'firm', 'place'].includes(i)) n[i] = { name: 'പേര്', name2: 'പേര്', title: 'തലക്കെട്ട്', firm: 'സ്ഥാപനം', place: 'സ്ഥലം' }[i];
-    if (n.district !== 'abroad') delete n.licence;
     view.replaceChildren(card(n, { src: !k.nophoto && photo ? `data:image/jpeg;base64,${photo}` : undefined }));
     form.querySelector('[data-sum]').textContent = money(sum());
     for (const c of form.querySelectorAll('[data-code]')) c.hidden = Number(c.dataset.code) !== sum();
     drop.hidden = !photo || !!k.nophoto;
-    if (f.licence) f.licence.closest('label').hidden = f.district.value !== 'abroad';
   };
   const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ kind: kind(), old, photo })); } catch { /* full or private: only the draft is lost */ } };
   const build = () => {
@@ -104,7 +102,7 @@ if (root) {
   drop.addEventListener('click', () => { photo = null; f.photo.value = ''; paint(); keep(); f.photo.focus(); });
   const copy = form.querySelector('.copy[data-copy]');
   copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(copy.dataset.copy); copy.textContent = 'പകർത്തി'; } catch { /* the number is there to read */ } });
-  const SORRY = { date: 'ദിവസം ശരിയായി തിരഞ്ഞെടുക്കൂ.', age: 'വയസ്സ് എഴുതൂ.', licence: 'വിദേശജോലിക്ക് eMigrate ലൈസൻസ് നമ്പർ വേണം.', district: 'ജില്ല തിരഞ്ഞെടുക്കൂ.', from: 'ദിവസം ഇന്നു മുതൽ 60 ദിവസത്തിനുള്ളിലാകണം.', sender: 'നിങ്ങളുടെ പേര് എഴുതൂ.', phone: 'ഫോൺ നമ്പർ ശരിയായി എഴുതൂ.', agree: 'സമ്മതം ടിക്ക് ചെയ്യണം.', photo: 'ഈ ഫോട്ടോ എടുക്കാനായില്ല. മറ്റൊന്നു നോക്കൂ.', utr: 'UTR 12 അക്കമാണ്. പണമയച്ച ശേഷം UPI ആപ്പിൽ നോക്കൂ.', used: 'ഈ UTR ഉപയോഗിച്ചു കഴിഞ്ഞു.', long: 'ഇത് അല്പം ചുരുക്കൂ.', letters: 'മലയാളത്തിലോ ഇംഗ്ലീഷിലോ എഴുതൂ. ഇവിടെ ഫോൺ നമ്പറും ലിങ്കും പാടില്ല.', no: 'മോശം വാക്കുകൾ ഒഴിവാക്കി എഴുതൂ.', rest: 'ഇന്ന് കൂടുതൽ എടുക്കാനാവില്ല. WhatsApp-ൽ അറിയിക്കൂ.' };
+  const SORRY = { date: 'ദിവസം ശരിയായി തിരഞ്ഞെടുക്കൂ.', age: 'വയസ്സ് എഴുതൂ.', district: 'ജില്ല തിരഞ്ഞെടുക്കൂ.', from: 'ദിവസം ഇന്നു മുതൽ 60 ദിവസത്തിനുള്ളിലാകണം.', sender: 'നിങ്ങളുടെ പേര് എഴുതൂ.', phone: 'ഫോൺ നമ്പർ ശരിയായി എഴുതൂ.', agree: 'സമ്മതം ടിക്ക് ചെയ്യണം.', photo: 'ഈ ഫോട്ടോ എടുക്കാനായില്ല. മറ്റൊന്നു നോക്കൂ.', utr: 'UTR 12 അക്കമാണ്. പണമയച്ച ശേഷം UPI ആപ്പിൽ നോക്കൂ.', used: 'ഈ UTR ഉപയോഗിച്ചു കഴിഞ്ഞു.', long: 'ഇത് അല്പം ചുരുക്കൂ.', letters: 'മലയാളത്തിലോ ഇംഗ്ലീഷിലോ എഴുതൂ. ഇവിടെ ഫോൺ നമ്പറും ലിങ്കും പാടില്ല.', no: 'മോശം വാക്കുകൾ ഒഴിവാക്കി എഴുതൂ.', rest: 'ഇന്ന് കൂടുതൽ എടുക്കാനാവില്ല. WhatsApp-ൽ അറിയിക്കൂ.' };
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); clear();
     const k = KINDS[kind()], go = form.querySelector('.go'), body = { kind: kind(), phone: f.phone.value, utr: f.utr.value, agreed: f.agreed.checked, ...(photo && !k.nophoto ? { photo } : {}) };
