@@ -50,6 +50,9 @@ jobs:
             # A story from /write/ that is new or changed does not wait.
             new=$(curl -fsS -m 20 -A "$SITE_UA" https://southexpressnews.com/api/play/stories | jq -r '.changed | numbers') || new=
             [ -z "$new" ] || [ "$new" = "$(jq -r '.changed // 0' content/own.json 2>/dev/null || echo 0)" ] || go=yes
+            # Nor does a main banner from /sell/ that begins, ends or is changed.
+            ads=$(curl -fsS -m 20 -A "$SITE_UA" https://southexpressnews.com/api/play/posters | jq -er '.stamp | strings | "is " + .') || ads=
+            [ -z "$ads" ] || [ "$ads" = "is $(jq -r '.stamp // ""' content/posters.json 2>/dev/null)" ] || go=yes
           fi
           echo "go=$go" >> "$GITHUB_OUTPUT"
   publish:

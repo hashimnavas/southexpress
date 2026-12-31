@@ -7,6 +7,8 @@ import { answerOf, fits, pointsSql, questions } from './predict.mjs';
 import { HOLD, checkBooking, overlap } from './bookings.mjs';
 import { checkReport } from './report.mjs';
 import { checkStory } from './stories.mjs';
+import { BANNERS, KEEP_ENDED, checkPoster, stampOf } from './posters.mjs';
+import { clashes, takenTill } from '../static/free.js';
 import { KEEP_PHOTOS, checkSnap } from './snaps.mjs';
 import { copy } from './backup.mjs';
 
@@ -55,6 +57,9 @@ export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS reader_photos (id TEXT PRIMARY KEY, day TEXT NOT NULL, player TEXT NOT NULL, by TEXT NOT NULL, place TEXT NOT NULL, text TEXT NOT NULL, w INTEGER NOT NULL, h INTEGER NOT NULL, status INTEGER NOT NULL DEFAULT 0, shown TEXT, at INTEGER NOT NULL, data TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS reader_photos_shown ON reader_photos (status, shown)`,
   `CREATE INDEX IF NOT EXISTS reader_photos_by ON reader_photos (player)`,
+  // The main banners, put up by the editor on /sell/ (play/posters.mjs). v: a number that changes with every change.
+  `CREATE TABLE IF NOT EXISTS posters (id TEXT PRIMARY KEY, spot TEXT NOT NULL, name TEXT NOT NULL, url TEXT NOT NULL, start TEXT NOT NULL, stop TEXT NOT NULL, v INTEGER NOT NULL, data TEXT NOT NULL DEFAULT '')`,
+  `CREATE INDEX IF NOT EXISTS posters_by ON posters (stop)`,
   `CREATE TABLE IF NOT EXISTS salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL) WITHOUT ROWID`,
 ];
 // Daily limits, so that a robot can't use up the free database (100,000 written rows a day) for everybody.
@@ -90,8 +95,8 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     // Only our own pages may write.
     if (request.headers.get('origin') !== url.origin || !/^application\/json/.test(request.headers.get('content-type') || '')) return reply({ error: 'origin' }, 403);
     const text = await request.text();
-    // Only a story or a reader's photo may be longer.
-    if (text.length > (['write', 'snap'].includes(what) ? 1000000 : 30000)) return reply({ error: 'size' }, 413);
+    // Only what comes with a picture may be longer.
+    if (text.length > (['write', 'snap', 'sell'].includes(what) ? 1000000 : 30000)) return reply({ error: 'size' }, 413);
     try { body = JSON.parse(text); } catch { return reply({ error: 'json' }, 400); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply({ error: 'json' }, 400);
   }
@@ -99,7 +104,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   // The tables are made once, on the very first request.
   const setup = async () => {
     if (ready.has(db)) return;
-    try { await db.prepare('SELECT 1 FROM reader_photos LIMIT 1').first(); } catch (e) {
+    try { await db.prepare('SELECT 1 FROM posters LIMIT 1').first(); } catch (e) {
       if (!/no such table/i.test(e.message)) throw e;
       for (const s of LATER) try { await db.prepare(s).run(); } catch (x) { if (!/no such table|duplicate column/i.test(x.message)) throw x; }
       await db.batch(SCHEMA.map((s) => db.prepare(s)));
@@ -146,6 +151,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       db.prepare('DELETE FROM answers WHERE day < ?').bind(addDays(today, -60)),
       db.prepare('DELETE FROM reports WHERE day < ? OR (status = 2 AND day < ?)').bind(addDays(today, -60), addDays(today, -14)),
       db.prepare('DELETE FROM reader_photos WHERE COALESCE(shown, day) < ?').bind(addDays(today, -KEEP_PHOTOS)),
+      db.prepare('DELETE FROM posters WHERE stop < ?').bind(addDays(today, -KEEP_ENDED)),
       db.prepare('DELETE FROM bookings WHERE stop < ?').bind(addDays(today, -180)),
       db.prepare('DELETE FROM challenges WHERE day < ?').bind(addDays(today, -KEEP)),
       db.prepare('DELETE FROM tries WHERE challenge NOT IN (SELECT id FROM challenges)'),
@@ -253,6 +259,18 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const list = await db.prepare('SELECT spot, name, url, start AS "from", stop AS "to" FROM bookings WHERE status = 1 AND stop >= ? ORDER BY start').bind(today).all();
     const n = await db.prepare('SELECT COUNT(*) AS n FROM bookings WHERE status = 0').first();
     return reply({ today, list: list.results, taken: (await taken()).map(({ spot, from, to }) => ({ spot, from, to })), waiting: n.n }); // never kept: a shop must see today's free days before it pays
+  }
+  // The main banners of today for the next build. Those still to come stay private.
+  if (what === 'posters' && !post) {
+    await setup();
+    const list = (await db.prepare('SELECT id, spot, name, url, start AS "from", stop AS "to", v FROM posters WHERE start <= ?1 AND stop >= ?1 ORDER BY id').bind(today).all()).results;
+    return reply({ stamp: stampOf(list), list });
+  }
+  if (what === 'poster' && !post) {
+    await setup();
+    const s = await db.prepare('SELECT start, stop, data FROM posters WHERE id = ?').bind(url.searchParams.get('id') || '').first();
+    if (!s || (!(s.start <= today && today <= s.stop) && !(await who())?.editor)) return reply({ error: 'gone' }, 404);
+    return new Response(Uint8Array.from(atob(s.data), (c) => c.charCodeAt(0)), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' } });
   }
   // The editor's published stories for the next build, and those taken off again. Drafts never show here.
   if (what === 'stories' && !post) {
@@ -400,6 +418,34 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
       ...(s.photo ? [db.prepare('INSERT INTO story_photos (story, data) VALUES (?1, ?2) ON CONFLICT (story) DO UPDATE SET data = ?2').bind(id, s.photo.data)] : s.photo === null ? [db.prepare('DELETE FROM story_photos WHERE story = ?').bind(id)] : []),
     ]);
     return reply({ ok: true, id });
+  }
+  // Selling the main banner places, for editors only.
+  if (what === 'sell') {
+    if (!(await who())?.editor) return reply({ error: 'unknown' }, 404);
+    // `hand`: put in by hand in content/banners.json, so they can't be changed here.
+    const hand = Object.keys(BANNERS).flatMap((spot) => [facts.banners?.[spot]].flat().filter((a) => a?.from && a?.to).map((a) => ({ spot, name: a.name, from: a.from, to: a.to, hand: true })));
+    if (!post) return reply({ today, list: [...hand.filter((a) => a.to >= today), ...(await db.prepare('SELECT id, spot, name, url, start AS "from", stop AS "to", v FROM posters WHERE stop >= ? ORDER BY start').bind(addDays(today, -KEEP_ENDED)).all()).results] });
+    const old = body.id === undefined ? null : typeof body.id === 'string' && await db.prepare('SELECT id, spot, start AS "from" FROM posters WHERE id = ?').bind(body.id).first();
+    if (body.id !== undefined && !old) return reply({ error: 'gone' }, 404);
+    if (body.act === 'remove') {
+      if (!old) return reply({ error: 'gone' }, 404);
+      await db.prepare('DELETE FROM posters WHERE id = ?').bind(old.id).run();
+      return reply({ ok: true });
+    }
+    if (body.act !== 'save') return reply({ error: 'unknown' }, 400);
+    const a = checkPoster(body, today, old);
+    if (a.error) return reply({ error: a.error }, 400);
+    const id = old?.id || random().slice(0, 12);
+    const others = async () => [...hand.filter((x) => x.spot === a.spot), ...(await db.prepare('SELECT start AS "from", stop AS "to" FROM posters WHERE spot = ? AND id <> ? AND stop >= ?').bind(a.spot, id, today).all()).results];
+    const full = async () => { const list = await others(), hit = clashes(list, a.from, a.to).sort((x, y) => (x.from < y.from ? -1 : 1))[0]; return hit && reply({ error: 'taken', from: hit.from, till: takenTill(list, hit.from) }, 409); };
+    const no = await full();
+    if (no) return no;
+    // Looks once more while saving, in case the same days were filled from another phone just now.
+    const free = 'NOT EXISTS (SELECT 1 FROM posters WHERE spot = ?2 AND id <> ?1 AND start <= ?6 AND stop >= ?5)';
+    const r = old
+      ? await db.prepare(`UPDATE posters SET name = ?3, url = ?4, start = ?5, stop = ?6, v = ?7, data = COALESCE(?8, data) WHERE id = ?1 AND spot = ?2 AND ${free}`).bind(id, a.spot, a.name, a.url, a.from, a.to, now, a.photo ?? null).run()
+      : await db.prepare(`INSERT INTO posters (id, spot, name, url, start, stop, v, data) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8 WHERE ${free}`).bind(id, a.spot, a.name, a.url, a.from, a.to, now, a.photo).run();
+    return r.meta.changes ? reply({ ok: true, id }) : (await full()) || reply({ error: 'gone' }, 409);
   }
   // The editor's desk. To everybody else it does not exist.
   if (what === 'desk') {

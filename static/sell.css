@@ -1,0 +1,7 @@
+/* putting up the main banners, for the editor only */
+.sell h2{font-size:26px}.sell form,.sell .spots{scroll-margin-top:90px}.sell .spots>ol>li>button{margin-top:8px}.sell .spots>ol{list-style:none;border-top:2px solid var(--ink);margin-top:10px}.sell .spots>ol>li{padding:16px 0;border-bottom:1px solid var(--hair)}
+.sell .spots h3{font-size:21px;line-height:1.4}.sell .spots h3 span{font-size:16px;font-weight:400;color:var(--soft)}
+.sell .is{font-size:19px;font-weight:700;color:#0b6237}.sell .is.full{color:var(--red)}
+.sell .ads{list-style:none;display:grid;gap:12px;margin:10px 0}.sell .ads li{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:14px;align-items:start}.sell .ads img{display:block;width:100%;height:auto;border:1px solid var(--hair);background:#fff}.sell .ads b{display:block;line-height:1.4;overflow-wrap:anywhere}.sell .ads .acts{margin-top:6px}
+.sell .acts{align-items:center}.sell .hint,.sell .fit{font-size:16px;color:var(--soft)}.sell .clash{font-weight:700;color:var(--red)}.sell .clash:empty,.sell .done:empty,.sell .fit:empty{display:none}.sell .clash button{display:block;margin-top:8px;color:var(--ink)}.sell .done{font-weight:700;color:#0b6237}
+.sell .shot img{width:100%;max-height:none;height:auto;border:1px solid var(--hair);background:#fff}.sell .old{margin-top:30px}

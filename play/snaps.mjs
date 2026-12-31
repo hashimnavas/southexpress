@@ -5,7 +5,7 @@ export const KEEP_PHOTOS = 60; // days
 
 // Takes everything out of a JPEG that is not the picture itself: place, time, phone, comments. Null when it is no JPEG.
 // The browser has already drawn the photo again; this is for a file that did not come from our page.
-export function cleanJpeg(data) {
+export function cleanJpeg(data, least = 300) {
   if (typeof data !== 'string' || data.length > MOST || !/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length % 4) return null;
   const b = atob(data), at = (i) => b.charCodeAt(i), two = (i) => at(i) * 256 + at(i + 1);
   let i = 2, out = b.slice(0, 2), w = 0, h = 0;
@@ -16,7 +16,7 @@ export function cleanJpeg(data) {
     if (long < 2 || i + 2 + long > b.length) return null;
     if (mark >= 0xc0 && mark <= 0xc2) { h = two(i + 5); w = two(i + 7); }
     // From here on it is only the picture.
-    if (mark === 0xda) return w >= 300 && h >= 300 && w <= 2000 && h <= 2000 ? { data: btoa(out + b.slice(i)), w, h } : null;
+    if (mark === 0xda) return w >= least && h >= least && w <= 2000 && h <= 2000 ? { data: btoa(out + b.slice(i)), w, h } : null;
     if (!((mark >= 0xe1 && mark <= 0xef) || mark === 0xfe)) out += b.slice(i, i + 2 + long);
     i += 2 + long;
   }

@@ -1,5 +1,6 @@
 // The games' address. The work is in play/server.mjs.
 import config from '../../../config.json';
+import banners from '../../../content/banners.json';
 import cricket from '../../../content/cricket.json';
 import market from '../../../content/market.json';
 import sponsors from '../../../content/sponsors.json';
@@ -13,7 +14,7 @@ export async function onRequest({ request, env, waitUntil }) {
   try {
     const kept = board && await caches.default.match(key);
     if (kept) return kept;
-    const r = await play(request, env, { clientId: config.googleClientId, facts: { cricket, market, sponsors }, prices: config.adPrices, districts: config.districts.map((d) => d.id), sections: config.sections.map((s) => s.id), later: (p) => waitUntil(p.catch(() => {})) });
+    const r = await play(request, env, { clientId: config.googleClientId, facts: { cricket, market, sponsors, banners }, prices: config.adPrices, districts: config.districts.map((d) => d.id), sections: config.sections.map((s) => s.id), later: (p) => waitUntil(p.catch(() => {})) });
     // A photo that is not public yet is never kept.
     if (board && r.ok && /public/.test(r.headers.get('cache-control'))) waitUntil(caches.default.put(key, r.clone()));
     return r;

@@ -43,7 +43,8 @@ function show() {
   const desk = make('a', 'go', `പരിശോധിക്കാനുള്ളവ (${me.waiting})`); desk.href = '/approve/';
   const seen = make('a', 'go', 'സന്ദർശകരുടെ എണ്ണം'); seen.href = '/visitors/';
   const pen = make('a', 'go', 'വാർത്ത എഴുതാം'); pen.href = '/write/';
-  if (me.waiting !== undefined) you.append(pen, desk, seen);
+  const sell = make('a', 'go', 'ബാനർ പരസ്യങ്ങൾ'); sell.href = '/sell/';
+  if (me.waiting !== undefined) you.append(pen, sell, desk, seen);
   if (me.challenges?.length) you.append(mine());
   account.replaceChildren(...(me.nick ? [rename] : []), out, wipe);
 }
