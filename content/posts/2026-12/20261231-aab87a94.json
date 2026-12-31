@@ -3,15 +3,36 @@
  "slug": "20261231-aab87a94",
  "ai": true,
  "brief": true,
- "title": "ചൈനീസ് കാറുകൾക്ക് നിരോധനമേർപ്പെടുത്തി യുഎസ്",
- "summary": "യുഎസിൽ ചൈനീസ് കാറുകളുടെ വിൽപന നിരോധിക്കുന്ന നിയമത്തിൽ യുഎസ് പ്രസിഡന്റ് ഒപ്പുവെച്ചു. 2042 വരെയെങ്കിലും വിപണിയിൽ ചൈനീസ് കാറുകൾക്ക് നിയന്ത്രണമുണ്ടാകും.",
+ "title": "ചൈനീസ് കാറുകൾക്ക് നിരോധനമേർപ്പെടുത്തി അമേരിക്ക: ബില്ലിൽ ട്രംപ് ഒപ്പുവെച്ചു",
+ "summary": "ചൈനീസ് നിർമിത കാറുകൾ അമേരിക്കൻ വിപണിയിൽ വിൽക്കുന്നത് തടയുന്ന ബില്ലിൽ പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് ഒപ്പുവെച്ചു. 2042 വരെയാണ് വിലക്ക് പ്രാബല്യത്തിലുണ്ടാകുക.",
  "body": [
-  "യുഎസിൽ ചൈനീസ് കാറുകളുടെ വിൽപന നിരോധിക്കുന്ന നിയമത്തിൽ യുഎസ് പ്രസിഡന്റ് ഒപ്പുവെച്ചു. 2042 വരെയെങ്കിലും വിപണിയിൽ ചൈനീസ് കാറുകൾക്ക് നിയന്ത്രണമുണ്ടാകും."
+  "ചൈനീസ് നിർമിത കാറുകൾ അമേരിക്കൻ വിപണിയിൽ വിൽക്കുന്നത് തടയുന്ന ബില്ലിൽ പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് ഒപ്പുവെച്ചു. 2042 വരെയാണ് വിലക്ക് പ്രാബല്യത്തിലുണ്ടാകുക.",
+  "അമേരിക്കൻ വാഹന വിപണിയെയും സാങ്കേതികവിദ്യയെയും സംരക്ഷിക്കുന്നതിന്റെ ഭാഗമായാണ് നടപടി. ഇതോടൊപ്പം ചെമ്പിന് 15 ശതമാനം താരിഫും ഏർപ്പെടുത്തിയിട്ടുണ്ട്."
  ],
  "section": "world",
- "importance": 3,
- "date": "2026-12-31T06:00:50.700Z",
+ "importance": 4,
+ "date": "2026-12-31T10:14:37.576Z",
  "links": [
+  {
+   "name": "mathrubhumi.com",
+   "url": "https://www.mathrubhumi.com/auto/news/us-bans-chinese-vehicles-until-2042-ppzac76l",
+   "title": "ചൈനീസ് കാറുകൾ ഇനി അമേരിക്കയിൽ വിൽക്കാനാകില്ല; വിലക്ക് 2042 വരെ, ബില്ലിൽ ഒപ്പുവെച്ച് ട്രംപ്"
+  },
+  {
+   "name": "thenationalnews.com",
+   "url": "https://www.thenationalnews.com/business/markets/2026/12/31/copper-surges-as-trump-imposes-15-tariff-and-signs-chinese-car-ban-into-law/",
+   "title": "Copper surges as Trump imposes 15% tariff and signs Chinese car ban into law"
+  },
+  {
+   "name": "bbc.co.uk",
+   "url": "https://www.bbc.co.uk/sounds/play/curation/m001bm45/p0pwrlhj",
+   "title": "Trump bans Chinese cars from US market"
+  },
+  {
+   "name": "dw.com",
+   "url": "https://www.dw.com/en/us-trump-signs-bill-banning-chinese-cars-until-2042/a-80324155",
+   "title": "Trump signs bill banning Chinese cars until 2042"
+  },
   {
    "name": "theguardian.com",
    "url": "https://www.theguardian.com/world/2026/dec/31/us-bans-chinese-car-sales-until-at-least-2042-trump-signs-bill",
@@ -26,6 +47,15 @@
    "name": "dw.com",
    "url": "https://www.dw.com/es/ley-que-restringe-veh%C3%ADculos-chinos-en-eeuu-es-firmada-por-trump/a-80323570",
    "title": "Trump firma ley que restringe vehículos chinos en EE.UU."
+  }
+ ],
+ "first": "2026-12-31T06:00:50.700Z",
+ "earlier": [
+  {
+   "at": "2026-12-31T06:00:50.700Z",
+   "text": [
+    "യുഎസിൽ ചൈനീസ് കാറുകളുടെ വിൽപന നിരോധിക്കുന്ന നിയമത്തിൽ യുഎസ് പ്രസിഡന്റ് ഒപ്പുവെച്ചു. 2042 വരെയെങ്കിലും വിപണിയിൽ ചൈനീസ് കാറുകൾക്ക് നിയന്ത്രണമുണ്ടാകും."
+   ]
   }
  ]
 }

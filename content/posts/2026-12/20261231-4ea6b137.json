@@ -3,15 +3,41 @@
  "slug": "20261231-4ea6b137",
  "ai": true,
  "brief": true,
- "title": "തുർക്കിയിൽ ടൂറിസ്റ്റ് ബസ് മറിഞ്ഞ് 23 മരണം",
- "summary": "കിഴക്കൻ തുർക്കിയിൽ സഞ്ചാരികൾ സഞ്ചരിച്ച ബസ് റോഡിൽ നിന്ന് താഴ്ചയിലേക്ക് മറിഞ്ഞ് 23 പേർ കൊല്ലപ്പെട്ടു. അപകടത്തിൽ 25 പേർക്ക് പരിക്കേറ്റിട്ടുണ്ട്.",
+ "title": "തുർക്കിയിൽ ടൂറിസ്റ്റ് ബസ് കൊക്കയിലേക്ക് മറിഞ്ഞു: 23 മരണം",
+ "summary": "കിഴക്കൻ തുർക്കിയിൽ ടൂറിസ്റ്റ് ബസ് കൊക്കയിലേക്ക് മറിഞ്ഞ് 23 പേർ മരിച്ചു. അപകടത്തിൽ 25 ലധികം ആളുകൾക്ക് പരിക്കേറ്റിട്ടുണ്ട്.",
  "body": [
-  "കിഴക്കൻ തുർക്കിയിൽ സഞ്ചാരികൾ സഞ്ചരിച്ച ബസ് റോഡിൽ നിന്ന് താഴ്ചയിലേക്ക് മറിഞ്ഞ് 23 പേർ കൊല്ലപ്പെട്ടു. അപകടത്തിൽ 25 പേർക്ക് പരിക്കേറ്റിട്ടുണ്ട്."
+  "കിഴക്കൻ തുർക്കിയിൽ ടൂറിസ്റ്റ് ബസ് കൊക്കയിലേക്ക് മറിഞ്ഞ് 23 പേർ മരിച്ചു. അപകടത്തിൽ 25 ലധികം ആളുകൾക്ക് പരിക്കേറ്റിട്ടുണ്ട്.",
+  "നിയന്ത്രണം വിട്ട ബസ് കുന്നിൻചെരുവിലേക്ക് മറിയുകയായിരുന്നു. പരിക്കേറ്റവരെ സമീപത്തെ ആശുപത്രികളിൽ പ്രവേശിപ്പിച്ചു. രക്ഷാപ്രവർത്തനം തുടരുകയാണ്."
  ],
  "section": "world",
  "importance": 3,
- "date": "2026-12-31T07:28:23.166Z",
+ "date": "2026-12-31T10:14:37.576Z",
  "links": [
+  {
+   "name": "mathrubhumi.com",
+   "url": "https://www.mathrubhumi.com/news/world/turkiye-bus-crash-kills-23-erzurum-ptimlhb9pewjl",
+   "title": "തുർക്കിയിൽ ബസ് കൊക്കയിലേക്ക് മറിഞ്ഞ് 23 മരണം; 26 പേർക്ക് പരിക്ക്"
+  },
+  {
+   "name": "thenationalnews.com",
+   "url": "https://www.thenationalnews.com/news/mena/2026/12/31/turkey-crash-23-killed-and-dozens-injured-as-tour-bus-plunges-off-a-cliff/",
+   "title": "Tour bus accident kills 23 and injures dozens in Turkey"
+  },
+  {
+   "name": "aljazeera.com",
+   "url": "https://www.aljazeera.com/news/2026/12/31/bus-crash-in-eastern-turkiye-kills-at-least-23-people-injures-25",
+   "title": "Bus crash in eastern Turkiye kills at least 23 people, injures 25"
+  },
+  {
+   "name": "theguardian.com",
+   "url": "https://www.theguardian.com/food/2026/dec/31/turkey-bus-crash-tourists-killed",
+   "title": "Tour bus cliff crash kills 23 tourists in eastern Turkey"
+  },
+  {
+   "name": "bbc.co.uk",
+   "url": "https://www.bbc.co.uk/news/articles/cxg55q0zp831o",
+   "title": "Tour bus crashes in Turkey, killing 23 and injuring 25"
+  },
   {
    "name": "arabnews.com",
    "url": "https://www.arabnews.com/middle-east/23-dead-as-tour-bus-plunges-off-road-in-eastern-turkiye-3018369",
@@ -23,5 +49,14 @@
    "title": "Tour bus crashes in Turkey, killing 23 and injuring 25"
   }
  ],
- "topic": "Crime abroad"
+ "topic": "Crime abroad",
+ "first": "2026-12-31T07:28:23.166Z",
+ "earlier": [
+  {
+   "at": "2026-12-31T07:28:23.166Z",
+   "text": [
+    "കിഴക്കൻ തുർക്കിയിൽ സഞ്ചാരികൾ സഞ്ചരിച്ച ബസ് റോഡിൽ നിന്ന് താഴ്ചയിലേക്ക് മറിഞ്ഞ് 23 പേർ കൊല്ലപ്പെട്ടു. അപകടത്തിൽ 25 പേർക്ക് പരിക്കേറ്റിട്ടുണ്ട്."
+   ]
+  }
+ ]
 }
