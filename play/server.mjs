@@ -68,7 +68,7 @@ export const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS notices_shown ON notices (status, page, stop)`,
   `CREATE INDEX IF NOT EXISTS notices_paid ON notices (utr)`,
   `CREATE TABLE IF NOT EXISTS wishes (notice TEXT NOT NULL, voter TEXT NOT NULL, PRIMARY KEY (notice, voter)) WITHOUT ROWID`,
-  // Readers who bought us a chai and want to be thanked by name (play/chai.mjs). utr and status: as in `notices`; a refused one loses its name.
+  // Readers who bought us a chai and want to be thanked by name (play/chai.mjs). utr: 'none' or 'hand' and the id when a reader or an editor left it empty. status: as in `notices`; a refused one loses its name.
   `CREATE TABLE IF NOT EXISTS chais (id TEXT PRIMARY KEY, day TEXT NOT NULL, name TEXT NOT NULL, utr TEXT NOT NULL, cups INTEGER NOT NULL, amount INTEGER NOT NULL, status INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS chais_shown ON chais (status, at)`,
   `CREATE INDEX IF NOT EXISTS chais_paid ON chais (utr)`,
@@ -373,13 +373,13 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     return r.meta.changes ? reply({ ok: true, id, amount: b.amount }) : reply({ error: 'used' }, 409);
   }
   if (what === 'chai') {
-    const editor = !!(await who())?.editor, b = checkChai(body, chaiPrice, editor);
+    const editor = !!(await who())?.editor, b = checkChai(body, chaiPrice);
     if (b.error) return reply({ error: b.error }, 400);
     if (b.utr && await paidWith(b.utr)) return reply({ error: 'used' }, 409);
     if (!editor && (!await take(`ch:${await address()}`, LIMITS.chaisEach) || !await take('chais', LIMITS.chais))) return rest();
     const id = random().slice(0, 12);
     // Looks once more while saving, in case the button was pressed twice.
-    const r = await db.prepare('INSERT INTO chais (id, day, name, utr, cups, amount, at) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE NOT EXISTS (SELECT 1 FROM chais WHERE utr = ?4 AND status <> 2)').bind(id, today, b.name, b.utr || `hand${id}`, b.cups, b.amount, now).run();
+    const r = await db.prepare('INSERT INTO chais (id, day, name, utr, cups, amount, at) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE NOT EXISTS (SELECT 1 FROM chais WHERE utr = ?4 AND status <> 2)').bind(id, today, b.name, b.utr || `${editor ? 'hand' : 'none'}${id}`, b.cups, b.amount, now).run();
     return r.meta.changes ? reply({ ok: true }) : reply({ error: 'used' }, 409);
   }
   if (what === 'book') {
@@ -562,7 +562,7 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     const ads = await db.prepare('SELECT id, day, spot, name, url, phone, utr, amount, start AS "from", stop AS "to", status FROM bookings WHERE status <> 2 AND (status = 0 OR stop >= ?) ORDER BY status, start LIMIT 100').bind(today).all();
     const photos = await db.prepare('SELECT id, day, by, place, text, w, h, status, shown FROM reader_photos WHERE status = 0 OR (status = 1 AND shown > ?) ORDER BY status, shown DESC, at LIMIT 100').bind(addDays(today, -7)).all();
     const notices = await db.prepare('SELECT id, day, kind, info, phone, sender, utr, amount, weeks, start, stop, status, votes, w, h FROM notices WHERE status = 0 OR (status = 1 AND stop >= ?) ORDER BY status, at LIMIT 200').bind(today).all();
-    const chais = await db.prepare('SELECT id, day, name, utr, cups, amount, status FROM chais WHERE status = 0 OR (status = 1 AND day >= ?) ORDER BY status, at DESC LIMIT 200').bind(addDays(today, -KEEP_CHAI)).all();
+    const chais = await db.prepare('SELECT id, day, name, utr, cups, amount, status, at FROM chais WHERE status = 0 OR (status = 1 AND day >= ?) ORDER BY status, at DESC LIMIT 200').bind(addDays(today, -KEEP_CHAI)).all();
     return reply({ list: list.results, chais: chais.results, ads: ads.results, photos: photos.results, notices: notices.results.map((n) => ({ ...openNotice(n), day: n.day, phone: n.phone, sender: n.sender, utr: n.utr, amount: n.amount, weeks: n.weeks, status: n.status })) });
   }
   // A reader's own photos, so that they can follow them and take them back.

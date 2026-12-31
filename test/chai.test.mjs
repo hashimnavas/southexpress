@@ -17,8 +17,8 @@ async function site() {
 }
 test('a name is checked, and the sum comes from the server', () => {
   assert.deepEqual(checkChai({ ...tea, amount: 1 }, 20), { cups: 2, name: 'അനു, കൊല്ലം', utr: '123456789012', amount: 40 });
-  for (const [b, e] of [[{ cups: 3 }, 'cups'], [{ cups: '1' }, 'cups'], [{ name: '' }, 'name'], [{ name: 7 }, 'name'], [{ name: 'അ'.repeat(25) }, 'long'], [{ name: '<b>x</b>' }, 'letters'], [{ name: 'shop.com' }, 'letters'], [{ name: 'Anu 98470 00000' }, 'letters'], [{ name: '....' }, 'letters'], [{ name: 'fuck' }, 'no'], [{ utr: '' }, 'utr'], [{ utr: '123' }, 'utr']]) assert.equal(checkChai({ ...tea, ...b }, 20).error, e, JSON.stringify(b));
-  assert.equal(checkChai(tea, 0).error, 'cups'); assert.equal(checkChai({ ...tea, utr: '' }, 20, true).utr, '');
+  for (const [b, e] of [[{ cups: 3 }, 'cups'], [{ cups: '1' }, 'cups'], [{ name: '' }, 'name'], [{ name: 7 }, 'name'], [{ name: 'അ'.repeat(25) }, 'long'], [{ name: '<b>x</b>' }, 'letters'], [{ name: 'shop.com' }, 'letters'], [{ name: 'Anu 98470 00000' }, 'letters'], [{ name: '....' }, 'letters'], [{ name: 'fuck' }, 'no'], [{ utr: '123' }, 'utr']]) assert.equal(checkChai({ ...tea, ...b }, 20).error, e, JSON.stringify(b));
+  assert.equal(checkChai(tea, 0).error, 'cups'); assert.equal(checkChai({ ...tea, utr: '' }, 20).utr, '');
 });
 test('a name shows only after the yes, without the payment number, and leaves when removed or after a year', async () => {
   const s = await site(); assert.ok((await s.go('chai', tea)).ok);
@@ -35,7 +35,8 @@ test('one payment works once, and one address cannot fill the list', async () =>
   const ad = { spot: 'tea', weeks: 1, from: '2027-01-15', name: 'Achu', url: 'achu.example', phone: '9847000000', utr: tea.utr };
   assert.equal((await s.go('book', ad)).error, 'used'); assert.ok((await s.go('book', { ...ad, utr: '555555555555' })).ok); assert.equal((await s.go('chai', { ...tea, utr: '555555555555' })).error, 'used');
   let n = 1; for (let i = 0; i < LIMITS.chaisEach + 1; i++) if ((await s.go('chai', { ...tea, utr: `90000000000${i}` })).ok) n++;
-  assert.equal(n, LIMITS.chaisEach); for (let i = 0; i < 2; i++) assert.ok((await s.go('chai', { ...tea, utr: '' }, { ed: 1 })).ok);
+  assert.equal(n, LIMITS.chaisEach); for (const o of [{ ip: '2.2.2.2' }, { ip: '2.2.2.2' }, { ed: 1 }]) assert.ok((await s.go('chai', { ...tea, utr: '' }, o)).ok);
+  assert.deepEqual((await s.go('desk', null, { ed: 1 })).chais.map((x) => x.utr.slice(0, 4)).filter((x) => /[a-z]/.test(x)).sort(), ['hand', 'none', 'none']);
 });
 test('the page has a QR code for every sum and disappears without a price', () => {
   const c = loadConfig(), html = chaiPage(c); assert.ok(chaiOn(c)); assert.ok(!chaiOn({ ...c, chaiPrice: 0 }));

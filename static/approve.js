@@ -81,9 +81,9 @@ function chais(list) {
         b.addEventListener('click', async () => { for (const y of acts.children) y.disabled = true; if ((await api('desk', { chai: x.id, act })).ok) load(); else { say.textContent = 'നടന്നില്ല. വീണ്ടും ശ്രമിക്കൂ.'; for (const y of acts.children) y.disabled = false; } });
         acts.append(b);
       }
-      li.append(make('p', 'tag', `${x.cups} ചായ. ${x.day}`), make('blockquote', '', x.name), make('p', 'money', `₹${x.amount} · ${x.utr.startsWith('hand') ? 'എഡിറ്റർ ചേർത്തത്' : `UTR ${x.utr}`}`), acts, say); return li;
+      li.append(make('p', 'tag', `${x.cups} ചായ. ${x.day}`), make('blockquote', '', x.name), make('p', 'money', `₹${x.amount} · ${x.utr.startsWith('hand') ? 'എഡിറ്റർ ചേർത്തത്' : x.utr.startsWith('none') ? `UTR ഇല്ല. അയച്ചത് ${new Date(x.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })} (ഇന്ത്യൻ സമയം)` : `UTR ${x.utr}`}`), acts, say); return li;
     }));
-    return [make('h2', '', `${s ? 'ചായ: നന്ദിപ്പട്ടിക' : 'ചായ: പുതിയ പേരുകൾ'} (${mine.length})`), ...(s ? [] : [make('p', '', 'തുകയും UTR-ഉം Google Pay-യിൽ ഒത്തുനോക്കിയ ശേഷം മാത്രം ചേർക്കുക. കടയുടെ പേരോ പ്രശസ്തരുടെ പേരോ ആണെങ്കിൽ വേണ്ടെന്നു വയ്ക്കുക.')]), ol];
+    return [make('h2', '', `${s ? 'ചായ: നന്ദിപ്പട്ടിക' : 'ചായ: പുതിയ പേരുകൾ'} (${mine.length})`), ...(s ? [] : [make('p', '', 'തുകയും UTR-ഉം Google Pay-യിൽ ഒത്തുനോക്കിയ ശേഷം മാത്രം ചേർക്കുക. UTR ഇല്ലെങ്കിൽ തുകയും സമയവും നോക്കുക. കടയുടെ പേരോ പ്രശസ്തരുടെ പേരോ ആണെങ്കിൽ വേണ്ടെന്നു വയ്ക്കുക.')]), ol];
   });
 }
 const districts = JSON.parse(box.dataset.districts);

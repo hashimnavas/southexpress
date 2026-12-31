@@ -17,8 +17,7 @@ export function chaiPage(c) {
 <div class="pay"><p>Google Pay, PhonePe, അല്ലെങ്കിൽ മറ്റേതെങ്കിലും UPI ആപ്പിൽ പണം അയക്കുക:</p>${codes(c, CUPS.map((n) => c.chaiPrice * n), 'Chai')}<p class="sum"><b data-sum></b><span>${number.slice(0, 5)} ${number.slice(5)}</span><button type="button" class="copy" data-copy="${number}">നമ്പർ പകർത്താം</button></p><p><b>ഇത്രയും മതി. നന്ദി!</b></p></div>
 <section class="ch-want" aria-labelledby="cw"><h2 id="cw">പേര് നന്ദിപ്പട്ടികയിൽ വേണോ?</h2><p>വേണമെങ്കിൽ മാത്രം പണമയച്ച ശേഷം ഇതു കൂടി അയക്കൂ. പേരും ചായയുടെ എണ്ണവും എല്ലാവർക്കും കാണാം.</p>
 <label>പട്ടികയിൽ വരേണ്ട പേര്<input name="name" maxlength="60" autocomplete="name"></label>
-<label>UPI പേയ്മെന്റ് നമ്പർ (UTR)<small>പണമയച്ച ശേഷം ആപ്പിൽ കാണുന്ന 12 അക്കം. പണം ഒത്തുനോക്കാൻ മാത്രം; പ്രസിദ്ധീകരിക്കില്ല.</small><input name="utr" inputmode="numeric" maxlength="16" autocomplete="off"></label>
-<p class="ch-cash" hidden>എഡിറ്റർ: പണം മറ്റു വഴിക്ക് കിട്ടിയെങ്കിൽ UTR ഒഴിച്ചിടാം.</p>
+<label>UPI പേയ്മെന്റ് നമ്പർ (UTR)<small>വേണമെങ്കിൽ മതി. എഴുതിയാൽ പണം വേഗം ഒത്തുനോക്കാം. പണമയച്ച ശേഷം ആപ്പിൽ കാണുന്ന 12 അക്കം. പ്രസിദ്ധീകരിക്കില്ല.</small><input name="utr" inputmode="numeric" maxlength="16" autocomplete="off"></label>
 <p class="say" role="alert"></p><button class="go">പേര് അയക്കാം</button></section></form><noscript><p>UPI നമ്പർ: ${number.slice(0, 5)} ${number.slice(5)}. പേര് അയക്കാൻ JavaScript വേണം.</p></noscript></div>
 <section class="ch-names" hidden><h2>ചായ വാങ്ങിത്തന്നവർ</h2><p>നന്ദി!</p><ul></ul></section>
 <ul class="ch-rules"><li>ഇത് പത്രത്തിനുള്ള പിന്തുണ മാത്രമാണ്. ജീവകാരുണ്യ സംഭാവനയല്ല; നികുതിയിളവ് കിട്ടില്ല.</li><li>പണം തരുന്നവർക്ക് വാർത്തകളിൽ സ്വാധീനമില്ല.</li><li>പണം കിട്ടിയെന്ന് ഉറപ്പാക്കിയ ശേഷമേ പേര് ചേർക്കൂ. പരസ്യമോ മറ്റൊരാളുടെ പേരോ ചേർക്കില്ല.</li><li>പേര് ഒരു വർഷം വരെ പട്ടികയിൽ കാണും. നേരത്തേ മാറ്റാനോ പണം തെറ്റി അയച്ചെങ്കിലോ എഴുതുക: <a href="mailto:${c.email}?subject=${encodeURIComponent('ചായ')}">${c.email}</a></li></ul></div>`;
