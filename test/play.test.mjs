@@ -266,6 +266,12 @@ test('a challenge: the same balls for a friend, and the best try is kept', async
   await a.say('delete', {}); assert.equal((await b.go(`challenge?id=${c}`)).status, 404);
   assert.equal((await DB.prepare('SELECT COUNT(*) AS n FROM tries').first()).n, 0);
 });
+test('a database that lacks one table gets it', async () => {
+  for (const [, t] of SCHEMA.map((x) => x.match(/^CREATE TABLE IF NOT EXISTS (\w+)/)).filter(Boolean)) {
+    const DB = memoryDb(); for (const x of SCHEMA) if (!new RegExp(`(EXISTS|ON) ${t} `).test(x)) await DB.prepare(x).run();
+    await browser(DB, { now: T }).go('board'); await DB.prepare(`SELECT 1 FROM ${t}`).first();
+  }
+});
 test('district against district, also on a database from before', async () => {
   const DB = memoryDb(), clock = { now: T }, a = browser(DB, clock);
   for (const s of SCHEMA.filter((x) => !/district, week|challenges|tries|visits|salts|bookings|stories|story_photos|reader_photos|posters|notices|wishes|chais/.test(x))) await DB.prepare(s.replace(', district TEXT)', ')')).run();

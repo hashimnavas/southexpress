@@ -78,6 +78,7 @@ export const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS chais_paid ON chais (utr)`,
   `CREATE TABLE IF NOT EXISTS salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL) WITHOUT ROWID`,
 ];
+const PROBE = `SELECT ${SCHEMA.map((s) => s.match(/^CREATE TABLE IF NOT EXISTS (\w+)/)?.[1]).filter(Boolean).map((t) => `EXISTS (SELECT 1 FROM ${t})`).join(' + ')} AS n`;
 // Daily limits, so that a robot can't use up the free database (100,000 written rows a day) for everybody.
 // Guests share theirs; when it is used up, readers who have signed in can still play.
 export const LIMITS = { newGuests: 2500, guests: 8000, member: 400, logins: 40, visitors: 20000, address: 20, bookings: 40, bookingsEach: 4, photosEach: 3, photosWaiting: 60, notices: 60, noticesEach: 5, chais: 60, chaisEach: 5 };
@@ -120,7 +121,8 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
   // The tables are made once, on the very first request.
   const setup = async () => {
     if (ready.has(db)) return;
-    try { await db.prepare('SELECT 1 FROM chais LIMIT 1').first(); } catch (e) {
+    // Asks for every table, so that a new one in SCHEMA is also made in a database that has all the others.
+    try { await db.prepare(PROBE).first(); } catch (e) {
       if (!/no such table/i.test(e.message)) throw e;
       for (const s of LATER) try { await db.prepare(s).run(); } catch (x) { if (!/no such table|duplicate column/i.test(x.message)) throw x; }
       await db.batch(SCHEMA.map((s) => db.prepare(s)));
