@@ -292,5 +292,61 @@
   "credit": "Dhinakar01",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "id": "idukkidam",
+  "name": "ഇടുക്കി അണക്കെട്ട്",
+  "district": "idukki",
+  "kind": "nature",
+  "file": "66cd13206f",
+  "w": 1280,
+  "h": 960,
+  "title": "Idukki Dam, ഇടുക്കി അണക്കെട്ട്",
+  "page": "https://commons.wikimedia.org/wiki/File:Idukki_Dam,_%E0%B4%87%E0%B4%9F%E0%B5%81%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B4%BF_%E0%B4%85%E0%B4%A3%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B5%86%E0%B4%9F%E0%B5%8D%E0%B4%9F%E0%B5%8D.JPG",
+  "credit": "കാക്കര",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ {
+  "id": "punalur",
+  "name": "പുനലൂർ തൂക്കുപാലം",
+  "district": "kollam",
+  "kind": "sight",
+  "file": "e09f677cc4",
+  "w": 1280,
+  "h": 960,
+  "title": "Punalur Suspension Bridge Full View",
+  "page": "https://commons.wikimedia.org/wiki/File:Punalur_Suspension_Bridge_Full_View.jpg",
+  "credit": "Sprouter13",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ {
+  "id": "munnar",
+  "name": "മൂന്നാർ തേയിലത്തോട്ടം",
+  "district": "idukki",
+  "kind": "nature",
+  "file": "324010807c",
+  "w": 1280,
+  "h": 853,
+  "title": "Farm Fields of Munnar (Unsplash)",
+  "page": "https://commons.wikimedia.org/wiki/File:Farm_Fields_of_Munnar_(Unsplash).jpg",
+  "credit": "Ravi Pinisetti ravipinisetti",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ {
+  "id": "thangassery",
+  "name": "തങ്കശ്ശേരി, കൊല്ലം",
+  "district": "kollam",
+  "kind": "nature",
+  "file": "e4321b6aa3",
+  "w": 1280,
+  "h": 720,
+  "title": "Thangassery Light House, June 2022 03",
+  "page": "https://commons.wikimedia.org/wiki/File:Thangassery_Light_House,_June_2022_03.jpg",
+  "credit": "Noon Plastic",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
  }
 ]
