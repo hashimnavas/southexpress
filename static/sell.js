@@ -1,5 +1,6 @@
 // The editor's page for the main banners. The server answers only to editors and checks the days again.
 import { api, make, signInLink } from './player.js';
+import { openPhoto } from './shrink.js';
 import { clashes, dayAfter, monthFrom, takenTill } from './free.js';
 const box = document.querySelector('.sell'), $ = (s) => box.querySelector(s), form = $('form'), f = form.elements, spots = JSON.parse(box.dataset.spots), say = $('.say'), shot = $('.shot'), done = $('.done');
 const MOST = 400000; // letters of the picture, about 300 KB
@@ -16,7 +17,7 @@ async function send(body) {
 }
 // The whole picture as readers will see it: in its own shape where the place takes any, else on white in the exact size of the place.
 async function draw(file) {
-  const full = await createImageBitmap(file), t = spot.tall, k = Math.min((t || spot).w / full.width, (t || spot).h / full.height), w = full.width * k, h = full.height * k, c = document.createElement('canvas');
+  const full = await openPhoto(file, () => { say.textContent = 'ഐഫോൺ ഫോട്ടോ തുറക്കുന്നു. കുറച്ചു സെക്കൻഡ് കാത്തിരിക്കൂ…'; }), t = spot.tall, k = Math.min((t || spot).w / full.width, (t || spot).h / full.height), w = full.width * k, h = full.height * k, c = document.createElement('canvas');
   const high = full.height > full.width; c.width = t ? Math.round(w) : spot.w; c.height = t ? Math.round(h) : spot.h;
   if (t && (c.width < t.least || c.height < 100)) { full.close(); return { error: 'ചിത്രം ഒരു ദിശയിലേക്ക് വളരെ നീണ്ടതാണ്. 1200 x 1000 അല്ലെങ്കിൽ 1200 x 1700 വലിപ്പത്തിൽ ചിത്രം ചോദിക്കൂ.' }; }
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high';
@@ -57,7 +58,7 @@ f.photo.addEventListener('change', async () => {
   const [file] = f.photo.files;
   if (!file) return;
   say.textContent = '';
-  try { const { url, note, error } = await draw(file); if (error) { f.photo.value = ''; say.textContent = error; return; } photo = url.slice(url.indexOf(',') + 1); show(url, note); } catch { f.photo.value = ''; photo = undefined; show(ad ? pic(ad) : ''); say.textContent = ERRORS.photo; }
+  try { const { url, note, error } = await draw(file); say.textContent = ''; if (error) { f.photo.value = ''; say.textContent = error; return; } photo = url.slice(url.indexOf(',') + 1); show(url, note); } catch { f.photo.value = ''; photo = undefined; show(ad ? pic(ad) : ''); say.textContent = ERRORS.photo; }
 });
 f.from.addEventListener('change', () => { if (f.from.value && !ownEnd) f.to.value = monthFrom(f.from.value); days(); });
 f.to.addEventListener('change', () => { ownEnd = true; days(); });

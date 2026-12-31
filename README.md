@@ -125,6 +125,7 @@ Signed-in readers send a photo on `/photo/` (`static/photo.js`, `play/snaps.mjs`
 Once a week the first visitor's request copies the tables into a second D1 database, `southexpress-backup` (`play/backup.mjs`); five weeks stay. Sign-in sessions are left out. Cloudflare itself can also turn the main database back to any minute of the last 7 days (Time Travel). To see the copies, in the backup database's Console: `SELECT week, name, part, length(rows) FROM copies;` To put a table back, run in the main database, for each piece, with the columns in the order given in `TABLES`: `INSERT OR REPLACE INTO voices (report, voter) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each('the text in rows');`
 
 ## Credits
+- iPhone photos (HEIC) in browsers that can't open them: libheif 1.23.7 with libde265 (LGPL 3, `static/heic/`, unchanged file from npm `heic-to` 1.6.7). All photo forms use `openPhoto` in `static/shrink.js`; new ones should too.
 - Flags: flag-icons (MIT).
 - Hands: MakeHuman data (CC0), from `ara3d-data`. Sky light: `@pmndrs/assets` (CC0).
 - Birdsong: kvgarlic, freesound.org/s/156826 (CC0), from the Blanket app.

@@ -1,4 +1,5 @@
 // The fun front page: the form, the photo and sharing. Names and photos never leave this browser.
+import { openPhoto } from './shrink.js';
 import { countOf, ERRORS, FUN, nameOf, OCCASIONS } from './mypaper-words.js';
 import { draw, H, loadFonts, W } from './mypaper-draw.js';
 
@@ -55,7 +56,8 @@ f.photo.addEventListener('change', async () => {
   note.textContent = '';
   if (!pic) return;
   try {
-    const full = await createImageBitmap(pic), k = Math.min(1, 2000 / Math.max(full.width, full.height));
+    const full = await openPhoto(pic, () => { note.textContent = 'ഐഫോൺ ഫോട്ടോ തുറക്കുന്നു. കുറച്ചു സെക്കൻഡ് കാത്തിരിക്കൂ…'; }), k = Math.min(1, 2000 / Math.max(full.width, full.height));
+    note.textContent = '';
     // A smaller copy keeps the sliders smooth on phones.
     const img = document.createElement('canvas'); img.width = Math.round(full.width * k); img.height = Math.round(full.height * k);
     img.getContext('2d').drawImage(full, 0, 0, img.width, img.height); full.close();

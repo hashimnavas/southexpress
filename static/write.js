@@ -22,7 +22,8 @@ f.photo.addEventListener('change', async () => {
   if (!file) return;
   tell('');
   try {
-    const { url, w, h } = await shrink(file, 800000);
+    const { url, w, h } = await shrink(file, 800000, () => tell('ഐഫോൺ ഫോട്ടോ തുറക്കുന്നു. കുറച്ചു സെക്കൻഡ് കാത്തിരിക്കൂ…', true));
+    tell('');
     photo = { data: url.slice(url.indexOf(',') + 1), w, h }; picture(url);
   } catch { f.photo.value = ''; tell(ERRORS.photo); }
 });
