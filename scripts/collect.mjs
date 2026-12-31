@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { get, parsePage, readSource } from './lib/feeds.mjs';
 import { similarity } from './lib/text.mjs';
-import { askNow, balance, BRIEF_RULES, briefPrompt, briefSchema, checkBrief, checkMore, dedupe, readHeadlines, toBrief } from './lib/headlines.mjs';
+import { askNow, balance, BRIEF_RULES, briefPrompt, briefSchema, checkBrief, dedupe, moreParts, readHeadlines, toBrief } from './lib/headlines.mjs';
 import { continues, join as joinStory, matcher, SAME, shared } from './lib/events.mjs';
 import { keepLocal } from './lib/local.mjs';
 import { createWriter, QuotaError, withNewModels } from './lib/writer.mjs';
@@ -130,21 +130,21 @@ try {
     if (rejected) console.log(`  briefs rejected: ${rejected}`);
     const olds = new Map(), checkedDrafts = (answer || []).slice(0, h.maxBriefs).filter((b) => {
       const problem = checkBrief(b, pick, config);
-      const extra = !problem && checkMore(b, pick, config);
-      if (extra) { if (b.more) console.log(`  longer part left out: ${extra}`); b.more = ''; }
       if (problem) console.log(`  brief dropped: ${problem}`);
+      else b.more = moreParts(b, pick, config);
       if (!problem) olds.set(b, continues({ ...toBrief(b, pick) }, published[b.update - 1], recent, alike, now));
       return !problem;
     });
     const drafts = balance(checkedDrafts, (b) => olds.get(b));
     for (const b of checkedDrafts) if (!drafts.includes(b)) console.log(`  brief left out, enough from ${b.section}: ${b.title}`);
     // A second look by the model, with only the headlines each brief is made from.
-    // The longer part of a big story is checked by itself, so a mistake there does not cost the whole story.
-    const long = drafts.filter((b) => b.more), of = (b) => [...new Set(b.ids)].map((i) => pick[i - 1]?.title).filter(Boolean).join('\n');
-    const answers = await verify([...drafts.map((b) => ({ text: `${b.title}\n${b.text}`, source: of(b) })), ...long.map((b) => ({ text: `${b.title}\n${b.more}`, source: of(b) }))], writer.request);
+    // Each sentence of the longer part is a draft of its own, so a mistake there costs only that sentence.
+    const long = drafts.flatMap((b) => b.more), of = (b) => [...new Set(b.ids)].map((i) => pick[i - 1]?.title).filter(Boolean).join('\n');
+    const answers = await verify([...drafts.map((b) => ({ text: `${b.title}\n${b.text}`, source: of(b) })), ...long], writer.request);
     if (answer) state.briefsAt = new Date(now).toISOString(); // only now: when the check fails for lack of a free model, the next run tries again
     const doubts = answers.slice(0, drafts.length), fresh = [];
-    long.forEach((b, n) => { const doubt = answers[drafts.length + n]; if (doubt) { console.log(`  longer part left out: ${b.title} (${doubt})`); b.more = ''; } });
+    long.forEach((m, n) => { m.doubt = answers[drafts.length + n]; if (m.doubt) console.log(`  sentence left out: ${m.text} (${m.doubt})`); });
+    for (const b of drafts) b.more = b.more.filter((m) => !m.doubt);
     for (const [n, b] of drafts.entries()) {
       if (doubts[n]) { console.log(`  brief dropped by the second check: ${b.title} (${doubts[n]})`); continue; }
       const { title, summary, more, links, urls } = toBrief(b, pick);

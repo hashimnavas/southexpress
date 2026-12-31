@@ -44,7 +44,7 @@ A release that PRD changes within 7 days is changed here too, unless it has a `c
 ## How AI stories are kept in check
 Each one links to its sources and says AI helped. Before it goes online a second request (`scripts/lib/guard.mjs`) looks for every name, place and "who did what" in the sources and must quote them; what is not found, or could not be checked, is not published. Fixed rules also stop crimes involving children and named private people in crime stories. A story is thrown away if it has a number the source does not have, is not in Malayalam, or, for headline briefs, is not reported by two different sites. Mistakes can still get through.
 
-When three or more sites report an event, the brief may have a longer part (`more`), checked by itself and shown only on the story page.
+When three or more sites report an event, the brief may have a longer part (`more`): each sentence names its headlines, is checked against those alone, and falls out by itself. It is shown only on the story page.
 
 ## Kerala first, no repeats, few AI requests
 - Repeats (`scripts/lib/events.mjs`): the AI sees the last 60 stories with numbers and says which one an event continues; `matcher` compares the words of both as well, without AI. An update goes into the first story (`joinStory`): same address, new title and text on top, the older text below under "നേരത്തെ വന്നത്" (`earlier`), `first` keeps the first date. Only for 36 hours, and never into a corrected story, an own one or a release. The front page also never shows two stories about one event.

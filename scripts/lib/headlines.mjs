@@ -87,7 +87,7 @@ Rules:
 - Never translate or copy a headline. Write in your own words.
 - Copy numbers exactly as the headlines write them, in digits 0-9. Do not convert units, currencies, or millions into lakhs.
 - title: at most 75 characters, no clickbait, no full stop. text: 2 or 3 sentences when the headlines give enough facts, otherwise 1; at most 320 characters.
-- more: when at least three different sites report the event, look through all their headlines for facts that text does not have, such as who, where, how many, what was said and what comes next, and write them in 1 to 4 more sentences, at most 600 characters. Readers see it after text on the story's own page, so do not repeat text. If the headlines give nothing further, leave it empty; never fill it with general words.
+- more: when at least three different sites report the event, look through all their headlines for facts that text does not have, such as who, where, how many and what was said, and give 1 to 4 more sentences. For each: sentence, one short sentence; from, the numbers of the headlines that state it. Write only what those headlines say in so many words. Never add what usually happens, such as that the injured are in hospital, that rescue work goes on, that a driver lost control, or why a government did something. Do not repeat text, and do not give another death toll than text does. If the headlines give nothing further, leave the list empty; that is often right.
 - ids: the numbers of every headline about that same event, from at least two different sites.
 - section: the best fit. Use "districts" only for local Kerala news, and then set district; otherwise district is "none".
 - importance: 5 for news most Malayalis must know today, 1 for minor news.
@@ -99,7 +99,7 @@ Rules:
 
 export function briefSchema(config) {
   return { type: 'ARRAY', items: { type: 'OBJECT', properties: {
-    title: { type: 'STRING' }, text: { type: 'STRING' }, more: { type: 'STRING' }, ids: { type: 'ARRAY', items: { type: 'INTEGER' } },
+    title: { type: 'STRING' }, text: { type: 'STRING' }, more: { type: 'ARRAY', items: { type: 'OBJECT', properties: { sentence: { type: 'STRING' }, from: { type: 'ARRAY', items: { type: 'INTEGER' } } }, required: ['sentence', 'from'] } }, ids: { type: 'ARRAY', items: { type: 'INTEGER' } },
     section: { type: 'STRING', enum: config.sections.map((s) => s.id) }, district: { type: 'STRING', enum: ['none', ...config.districts.map((d) => d.id)] }, importance: { type: 'INTEGER' }, topic: { type: 'STRING' }, update: { type: 'INTEGER' },
   }, required: ['title', 'text', 'more', 'ids', 'section', 'district', 'importance', 'topic', 'update'] } };
 }
@@ -127,14 +127,23 @@ export function checkBrief(b, list, config) {
   return null;
 }
 
-// The longer part of a big story. Returns the reason to leave it out, or null.
+// The longer part of a big story, sentence by sentence. Each sentence names the headlines it is from and is judged by those alone,
+// because the first version filled up with likely things no headline said ("the rescue goes on"). Returns the sentences that may go on to the second check.
 export const MORE_SITES = 3;
-export function checkMore(b, list, config) {
-  if (typeof b.more !== 'string' || !b.more.trim()) return 'none';
-  if (new Set(b.ids.map((i) => list[i - 1]?.site).filter(Boolean)).size < MORE_SITES) return `fewer than ${MORE_SITES} sites`;
-  if (b.more.length > 900 || similarity(b.more, b.text) > 0.5) return 'length or repeats the text';
-  return checkBrief({ ...b, text: b.more.slice(0, 600) }, list, config) || checkBrief({ ...b, text: b.more.slice(-600) }, list, config);
+export function moreParts(b, list, config) {
+  if (!Array.isArray(b.more) || new Set(b.ids.map((i) => list[i - 1]?.site).filter(Boolean)).size < MORE_SITES) return [];
+  const kept = [];
+  for (const m of b.more.slice(0, 4)) {
+    const text = typeof m?.sentence === 'string' ? m.sentence.trim() : '', source = (Array.isArray(m?.from) ? m.from : []).filter((i) => b.ids.includes(i)).map((i) => list[i - 1]?.title).filter(Boolean).join('\n');
+    if (!source || text.length > 300 || checkBrief({ ...b, text }, list, config) || unsupportedNumbers(text, source).length || unnamedLeaders(text, source).length) continue;
+    if (otherToll(`${b.title}. ${b.text}`, text) || [b.text, ...kept.map((k) => k.text)].some((t) => similarity(t, text) > 0.5)) continue;
+    kept.push({ text, source });
+  }
+  return kept;
 }
+// "30 dead" above and "28 dead" below is a mistake to the reader, also when both stood in headlines.
+const tolls = (s) => [...s.matchAll(/(\d+)\s*(?:പേർ|പേരുടെ|പേരെ)?\s*(?:മരി|മരണ|കൊല്ല)|(?:മരണസംഖ്യ|മരണം|മരിച്ചവരുടെ എണ്ണം)\s*(\d+)/gu)].map((m) => m[1] || m[2]);
+export const otherToll = (above, below) => { const a = tolls(above); return a.length > 0 && tolls(below).some((n) => !a.includes(n)); };
 
 export const briefPrompt = (list, published, max) => `Write at most ${max} briefs.\n\nAlready published:\n${published.slice(0, 60).map((t, i) => `P${i + 1}. ${t}`).join('\n') || '- nothing yet'}\n\n<headlines>\n${list.map((h, i) => `${i + 1}. [${h.site}] ${h.title}`).join('\n')}\n</headlines>`;
 
@@ -161,5 +170,5 @@ export const toBrief = (b, list) => {
   const from = [...new Set(b.ids)].map((i) => list[i - 1]).filter(Boolean);
   const links = []; const seen = new Set();
   for (const h of from) if (!seen.has(h.site)) { seen.add(h.site); links.push({ name: h.site, url: h.url, title: h.title }); }
-  return { title: tidy(b.title).replace(/\.$/, ''), summary: tidy(b.text), more: b.more?.trim() ? [tidy(b.more)] : [], links: links.slice(0, 6), urls: from.map((h) => h.url) };
+  return { title: tidy(b.title).replace(/\.$/, ''), summary: tidy(b.text), more: b.more?.length ? [tidy(b.more.map((m) => m.text).join(' '))] : [], links: links.slice(0, 6), urls: from.map((h) => h.url) };
 };
