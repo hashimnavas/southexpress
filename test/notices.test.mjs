@@ -29,7 +29,7 @@ test('a notice is checked, and its price comes from the server', () => {
   const n = check({ ...death, amount: 1 }); assert.deepEqual([n.amount, n.from, n.to, n.info.age, n.photo.w], [300, T, '2027-01-16', 81, 400]); assert.doesNotMatch(atob(n.photo.data), /GPS/);
   assert.deepEqual([check(job).amount, check(job).to, check(born).from], [200, '2027-01-23', '2027-01-12']);
   for (const [b, e] of [[{ kind: 'toString' }, 'kind'], [{ name: '' }, 'name'], [{ age: '' }, 'age'], [{ age: 200 }, 'age'], [{ date: '2027-01-11' }, 'date'], [{ date: '2026-01-09' }, 'date'], [{ sender: '' }, 'sender'], [{ phone: '123' }, 'phone'], [{ agreed: 1 }, 'agree'], [{ utr: '' }, 'utr'], [{ photo: 'x' }, 'photo'], [{ words: 'വിളിക്കൂ 98470 00000' }, 'letters'], [{ words: 'x.com' }, 'letters'], [{ words: '<b>' }, 'letters'], [{ words: 'fuck' }, 'no'], [{ words: 'അ'.repeat(241) }, 'long']]) assert.equal(check({ ...death, ...b }).error, e, JSON.stringify(b).slice(0, 60));
-  assert.equal(check({ ...born, from: '2027-01-09' }).error, 'from'); assert.equal(check({ ...job, weeks: 3 }).error, 'weeks'); assert.equal(check({ ...job, photo: PHOTO }).error, 'photo');
+  assert.equal(check({ ...born, from: '2027-01-09' }).error, 'from'); assert.equal(check({ ...job, weeks: 3 }).error, 'weeks'); assert.equal(check({ ...job, photo: PHOTO }).photo.w, 400); // a job can bring its poster
   assert.equal(checkNotice(born, null, D, T).error, 'kind'); assert.equal(check({ ...born, utr: '' }, true).utr, '');
   assert.ok(!reach('1500-2000 sqft, 04-01-2027, ₹45,00,000')); assert.ok(reach('0471-2345678'));
 });

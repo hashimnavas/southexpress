@@ -43,7 +43,7 @@ export function checkNotice(b, prices, districts, today, free = false) {
   if (!/^\d{10,15}$/.test(phone)) return { error: 'phone' };
   if (b.agreed !== true) return { error: 'agree' };
   let photo = null;
-  if (b.photo !== undefined && b.photo !== null) { photo = !k.nophoto && typeof b.photo === 'string' && b.photo.length <= PHOTO ? cleanJpeg(b.photo, 200) : null; if (!photo) return { error: 'photo' }; }
+  if (b.photo !== undefined && b.photo !== null) { photo = typeof b.photo === 'string' && b.photo.length <= PHOTO ? cleanJpeg(b.photo, 200) : null; if (!photo) return { error: 'photo' }; }
   const utr = digits(b.utr);
   if (!/^\d{12}$/.test(utr) && !(free && !utr)) return { error: 'utr' };
   const weeks = small ? b.weeks : 1;

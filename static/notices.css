@@ -47,3 +47,6 @@
 /* the paper's own job poster */
 .nt-house{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px 34px;align-items:center;margin:28px 0;scroll-margin-top:90px}.nt-single .nt-house{display:none}.nt-poster img{display:block;width:100%;height:auto;box-shadow:0 1px 2px #0003,0 5px 14px #0002}.nt-house h2{margin:0 0 10px;font-size:clamp(26px,2.6vw,36px);line-height:1.35}.nt-house p{max-width:560px}.nt-cv{overflow-wrap:anywhere}
 @media(max-width:700px){.nt-house{grid-template-columns:minmax(0,1fr)}}
+/* a job can bring a poster: shown whole, not cut */
+.nt-ad.nt-k-job .nt-pic{float:none;display:block;width:100%;height:auto;max-height:none;object-fit:contain;margin:0 0 10px}
+.nt-one .nt-ad.nt-k-job .nt-pic{width:auto;max-width:min(100%,640px)}

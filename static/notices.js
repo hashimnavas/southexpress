@@ -70,10 +70,10 @@ if (root) {
   const paint = () => {
     const n = NOTE(), k = KINDS[kind()];
     for (const [i, , o] of k.fields) if (o.need && !n[i] && ['name', 'name2', 'title', 'firm', 'place'].includes(i)) n[i] = { name: 'പേര്', name2: 'പേര്', title: 'തലക്കെട്ട്', firm: 'സ്ഥാപനം', place: 'സ്ഥലം' }[i];
-    view.replaceChildren(card(n, { src: !k.nophoto && photo ? `data:image/jpeg;base64,${photo}` : undefined }));
+    view.replaceChildren(card(n, { src: photo ? `data:image/jpeg;base64,${photo}` : undefined }));
     form.querySelector('[data-sum]').textContent = money(sum());
     for (const c of form.querySelectorAll('[data-code]')) c.hidden = Number(c.dataset.code) !== sum();
-    drop.hidden = !photo || !!k.nophoto;
+    drop.hidden = !photo;
   };
   const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ kind: kind(), old, photo })); } catch { /* full or private: only the draft is lost */ } };
   const build = () => {
@@ -86,7 +86,7 @@ if (root) {
     }));
     const when = form.querySelector('.nt-when');
     if (when) { when.hidden = !k.when; when.firstChild.textContent = k.when || ''; }
-    form.querySelector('.nt-photo').hidden = !!k.nophoto; form.querySelector('.nt-tick span').textContent = k.agree;
+    form.querySelector('.nt-photo').firstChild.data = k.poster ? 'പോസ്റ്റർ അല്ലെങ്കിൽ ഫോട്ടോ' : 'ഫോട്ടോ'; form.querySelector('.nt-tick span').textContent = k.agree;
     paint();
   };
   if (f.from) { f.from.min = today; f.from.max = add(today, AHEAD); f.from.value = old.from || today; old.from = f.from.value; }
@@ -96,7 +96,7 @@ if (root) {
     if (e.target.name === 'kind') { build(); keep(); }
     if (e.target.name !== 'photo' || !f.photo.files[0]) return;
     clear(); note.classList.remove('nt-bad'); note.hidden = true;
-    try { const { url, w, h } = await shrink(f.photo.files[0], 290000, () => { note.textContent = 'ഐഫോൺ ഫോട്ടോ തുറക്കുന്നു. കുറച്ചു സെക്കൻഡ് കാത്തിരിക്കൂ…'; note.hidden = false; }, 900); note.hidden = true; if (Math.min(w, h) < 200 || url.length > 299000) throw new Error('size'); photo = url.slice(url.indexOf(',') + 1); } catch { f.photo.value = ''; photo = null; note.textContent = SORRY.photo; note.classList.add('nt-bad'); note.hidden = false; }
+    try { const { url, w, h } = await shrink(f.photo.files[0], 290000, () => { note.textContent = 'ഐഫോൺ ഫോട്ടോ തുറക്കുന്നു. കുറച്ചു സെക്കൻഡ് കാത്തിരിക്കൂ…'; note.hidden = false; }, KINDS[kind()].poster ? 1200 : 900); note.hidden = true; if (Math.min(w, h) < 200 || url.length > 299000) throw new Error('size'); photo = url.slice(url.indexOf(',') + 1); } catch { f.photo.value = ''; photo = null; note.textContent = SORRY.photo; note.classList.add('nt-bad'); note.hidden = false; }
     paint(); keep();
   });
   drop.addEventListener('click', () => { photo = null; f.photo.value = ''; paint(); keep(); f.photo.focus(); });
@@ -105,7 +105,7 @@ if (root) {
   const SORRY = { date: 'ദിവസം ശരിയായി തിരഞ്ഞെടുക്കൂ.', age: 'വയസ്സ് എഴുതൂ.', district: 'ജില്ല തിരഞ്ഞെടുക്കൂ.', from: 'ദിവസം ഇന്നു മുതൽ 60 ദിവസത്തിനുള്ളിലാകണം.', sender: 'നിങ്ങളുടെ പേര് എഴുതൂ.', phone: 'ഫോൺ നമ്പർ ശരിയായി എഴുതൂ.', agree: 'സമ്മതം ടിക്ക് ചെയ്യണം.', photo: 'ഈ ഫോട്ടോ എടുക്കാനായില്ല. മറ്റൊന്നു നോക്കൂ.', utr: 'UTR 12 അക്കമാണ്. പണമയച്ച ശേഷം UPI ആപ്പിൽ നോക്കൂ.', used: 'ഈ UTR ഉപയോഗിച്ചു കഴിഞ്ഞു.', long: 'ഇത് അല്പം ചുരുക്കൂ.', letters: 'മലയാളത്തിലോ ഇംഗ്ലീഷിലോ എഴുതൂ. ഇവിടെ ഫോൺ നമ്പറും ലിങ്കും പാടില്ല.', no: 'മോശം വാക്കുകൾ ഒഴിവാക്കി എഴുതൂ.', rest: 'ഇന്ന് കൂടുതൽ എടുക്കാനാവില്ല. WhatsApp-ൽ അറിയിക്കൂ.' };
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); clear();
-    const k = KINDS[kind()], go = form.querySelector('.go'), body = { kind: kind(), phone: f.phone.value, utr: f.utr.value, agreed: f.agreed.checked, ...(photo && !k.nophoto ? { photo } : {}) };
+    const k = KINDS[kind()], go = form.querySelector('.go'), body = { kind: kind(), phone: f.phone.value, utr: f.utr.value, agreed: f.agreed.checked, ...(photo ? { photo } : {}) };
     for (const [i] of k.fields) body[i] = f[i].value;
     if (small) { body.district = f.district.value; body.weeks = Number(f.weeks.value); } else { body.sender = f.sender.value; if (k.when) body.from = f.from.value; }
     go.disabled = true; let r;
