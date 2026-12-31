@@ -1,73 +1,67 @@
-newyear|New Year fireworks
-earthquake|seismograph
-coal|coal mine India
-port|container port ship
-drone|military drone aircraft
-storm|storm clouds sea
-flood|flooded street
-cpim|CPI(M) flags Kerala
-heat|thermometer heat sun
-candle|oil lamp flame
-traffic|traffic jam Kerala road
-satdish|satellite dish antenna
-textile|garment factory sewing
-diplomacy|flags international conference
-solar|solar power plant
-wind|wind turbines
-insurance|signing document pen
-missile|Pinaka rocket launcher
-temple|Kerala temple
-passport|Indian passport
-vatican|St Peter's Basilica Vatican
-isro|ISRO launch vehicle PSLV launch
-scooter|electric scooter India
-drought|cracked earth drought
-highway|national highway Kerala
-policeline|police line tape
-river|Mahanadi river
-chip|semiconductor wafer chip
-wedding|Indian wedding ceremony
-radio|radio studio microphone
-music|traditional musical instruments India
-books|stack of textbooks
-rice|rice sacks market
-airplane|airliner landing airport
-airindia|Air India Express aircraft
-uscapitol|United States Capitol building
-ukparl|Palace of Westminster London
-iran|Azadi Tower Tehran
-pakistan|Parliament House Islamabad
-eu|European Union flags Brussels
-oman|Muscat Oman mosque
-saudi|Riyadh skyline
-kuwait|Kuwait City towers
-bahrain|Manama Bahrain skyline
-abudhabi|Abu Dhabi skyline
-paddy|paddy field Kerala farmer
-construction|construction site cranes
-powerline|electricity transmission towers
-water|water tap drinking water
-stockex|Bombay Stock Exchange building
-usflag|United States flag flying
-indflag|Flag of India flying
-trophy|trophy sports medal
-badminton|badminton shuttlecock racket
-tennis|tennis ball court
-athletics|running track stadium
-crime|handcuffs
-newspapers|stack of newspapers
-protest|protest march placards India
-job|office workers desks computers
-onlinepay|coins money growth
-wmo|court building india
-assembly|Vidhana Soudha legislature building
-telangana|Telangana Secretariat
-cars|car assembly line factory
-congress|Congress party rally India
-congress2|Indira Bhavan Congress headquarters Delhi
-bus|KSRTC bus Kerala road
-football|soccer ball grass
-petrol|fuel nozzle petrol pump
-factory|factory chimneys industrial plant
-univindia|Jawaharlal Nehru University campus
-medal|gold medal trophy cup
+newyear|New Year fireworks;New Year's Eve fireworks;Fireworks at night
+earthquake|Seismographs;Seismometers;Seismograms
+port|Container ships in port;Container terminals;Container cranes
+drone|General Atomics MQ-9 Reaper in flight;General Atomics MQ-9 Reaper;Unmanned aerial vehicles in flight
+storm|Storm clouds;Cumulonimbus clouds;Storms at sea
+flood|Flooded streets;Floods in Kerala;2018 Kerala floods;Floods in India
+cpim|Flags of the Communist Party of India (Marxist);Communist Party of India (Marxist);Communist Party of India (Marxist) in Kerala
+congress|Indian National Congress;Indian National Congress flags;Flags of the Indian National Congress
+heat|Outdoor thermometers;Thermometers;Heat waves
+candle|Oil lamps in India;Diyas;Nilavilakku;Oil lamps of Kerala
+traffic|Road transport in Kerala;Traffic in Kerala;Roads in Kozhikode;Streets in Kochi
+satdish|Satellite dishes;Parabolic antennas;Satellite ground stations
+textile|Garment factories;Sewing factories;Textile factories in India;Clothing factories
+solar|Solar power plants in India;Photovoltaic power stations;Solar panels
+wind|Wind turbines in India;Wind farms in India;Wind farms
+insurance|Signing documents;Fountain pens;Contracts;Signatures being written
+missile|Pinaka multi barrel rocket launcher;Pinaka MBRL;BrahMos;Missiles of India
+temple|Hindu temples in Kerala;Hindu temples in Thiruvananthapuram district;Padmanabhaswamy Temple
+passport|Passports of India;Indian passports;Passports
+vatican|Exterior of Saint Peter's Basilica;Facade of Saint Peter's Basilica;St. Peter's Square
+isro|PSLV launches;Polar Satellite Launch Vehicle;Geosynchronous Satellite Launch Vehicle;Satish Dhawan Space Centre
+scooter|Electric scooters in India;Ather Energy;Ola Electric;Electric motor scooters
+drought|Mud cracks;Desiccation cracks;Droughts;Dry lakes
+highway|National Highway 66 (India) in Kerala;National Highway 544 (India);National Highway 66 (India);Roads in Kerala
+river|Mahanadi River;Mahanadi;Rivers of Odisha
+chip|Integrated circuits;Silicon wafers;Microprocessors;Close-up photographs of integrated circuits
+wedding|Weddings in Kerala;Weddings in India;Hindu weddings
+radio|Radio studios;Radio microphones;Studio microphones
+music|Musical instruments of India;Chenda;Musical instruments of Kerala
+books|Stacks of books;Piles of books;Textbooks
+rice|Rice in markets;Rice in India;Sacks of rice;Rice shops
+airplane|Aircraft landing;Airbus A320 landing;Boeing 787 landing
+airindia|Air India Express aircraft;Boeing 737-800 of Air India Express;Air India Express
+bus|KSRTC (Kerala);Kerala State Road Transport Corporation buses;Kerala State Road Transport Corporation
+uscapitol|West facade of the United States Capitol;United States Capitol;United States Capitol dome
+ukparl|Palace of Westminster from across the Thames;Palace of Westminster;Exterior of the Palace of Westminster
+iran|Azadi Tower;Milad Tower
+pakistan|Parliament House, Islamabad;Parliament House (Islamabad);Parliament of Pakistan;Constitution Avenue, Islamabad
+eu|Flags of Europe at the Berlaymont building;Berlaymont building;European flags in Brussels
+oman|Muscat;Sultan Qaboos Grand Mosque;Views of Muscat;Mutrah
+saudi|Skyline of Riyadh;King Abdullah Financial District;Kingdom Centre;Riyadh
+kuwait|Kuwait Towers;Skyline of Kuwait City
+bahrain|Skyline of Manama;Bahrain World Trade Center;Manama
+abudhabi|Skyline of Abu Dhabi;Etihad Towers;Buildings in Abu Dhabi;Abu Dhabi
+paddy|Paddy fields in Kerala;Rice fields in Kerala;Rice fields in India
+construction|Construction cranes;Tower cranes;Construction sites in India
+powerline|Electric power transmission lines in India;Overhead power lines;Transmission towers
+water|Water taps;Taps;Water taps in India
+stockex|Bombay Stock Exchange;Phiroze Jeejeebhoy Towers;National Stock Exchange of India
+usflag|Flags of the United States;Flags of the United States in the United States;Flying flags of the United States
+indflag|Flags of India;Flags of India in India;Flying flags of India
+badminton|Shuttlecocks;Badminton rackets;Badminton equipment
+tennis|Tennis balls;Tennis rackets
+athletics|Running tracks;Athletics tracks;All-weather running tracks
+crime|Handcuffs;Handcuffs by country
+protest|Demonstrations and protests in Kerala;Demonstrations and protests in India;Protests in India
+job|Open-plan offices;Offices;Office interiors
+onlinepay|Coins of India;Stacks of coins;Piles of coins;Indian rupee coins
+football|Association football balls;Footballs (association football);Soccer balls
+petrol|Fuel dispensers;Fuel nozzles;Gas pumps;Filling stations in India
+factory|Factories in India;Factory chimneys;Industrial buildings in India;Steel mills in India
+univindia|Jawaharlal Nehru University;University of Kerala;University of Delhi
+cars|New cars;Car factories;Automobile assembly lines;Car carriers (trucks);Automobile factories
+diplomacy|Rows of flags;Flags at the United Nations;Conference tables;Flags of the G20
+sydney|Sydney Harbour Bridge;Sydney Harbour Bridge from Circular Quay
+wildfire2|Wildfires
+smog2|Air pollution in Delhi;Smog in India
