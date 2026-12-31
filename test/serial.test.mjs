@@ -28,20 +28,20 @@ test('one part every evening at seven, and never one too early', () => {
   assert.ok(!JSON.stringify(pages).includes(s.parts[1].title));
   assert.match(funBox(cartoonsNow(at('2027-01-01T18:00')), [six], 'https://a.in', at('2027-01-01T18:00')), /data-from="\d+" hidden><p class="partno">ഭാഗം 2 /);
 });
-test('a finished story leaves the front page after two days but stays readable', () => {
-  const box = (t) => { const now = at(t); return funBox(cartoonsNow(now), serialsNow(list.slice(0, 1), now), 'https://a.in', now); };
-  assert.match(box('2027-01-30T12:00'), /പൂർത്തിയാകുന്നു/);
-  const later = box('2027-02-01T12:00');
-  assert.doesNotMatch(later, /class="tale"/); assert.match(later, /class="toon"/);
-  const now = at('2027-06-01T12:00');
-  assert.ok(funPages(cartoonsNow(now), serialsNow(list, now), 'https://a.in').some((p) => p.path === '/story/1/30/'));
+test('both leave the front page by themselves after the last ones, and stay readable', () => {
+  const box = (t) => { const now = at(t); return funBox(cartoonsNow(now), serialsNow(list, now), 'https://a.in', now); };
+  const last = box('2027-01-30T23:00');
+  assert.match(last, /പൂർത്തിയാകുന്നു/); assert.match(last, /cartoons\/30\.webp/);
+  assert.ok(last.includes(`id="fun" data-until="${at('2027-01-31T00:00').getTime()}"`));
+  assert.equal(box('2027-01-31T00:01'), '');
+  const now = at('2030-06-01T12:00'), paths = funPages(cartoonsNow(now), serialsNow(list, now), 'https://a.in').map((p) => p.path);
+  assert.equal(new Set(paths).size, paths.length);
+  for (const p of ['/story/1/30/', '/cartoon/1/', '/cartoon/30/']) assert.ok(paths.includes(p), p);
 });
-test('a new cartoon each day, then again from the first, and each page once', () => {
+test('a new cartoon each day until the list ends', () => {
   assert.equal(cartoonOf('2026-12-30'), null);
   assert.equal(cartoonOf('2027-01-01').n, 2);
-  assert.equal(cartoonOf('2027-01-30').n, 1);
-  for (const t of ['2026-12-31T22:00', '2027-01-29T22:00', '2027-03-05T22:00']) {
-    const p = funPages(cartoonsNow(at(t)), [], 'https://a.in').map((x) => x.path);
-    assert.equal(new Set(p).size, p.length, t);
-  }
+  assert.equal(cartoonOf('2027-01-29').n, 30);
+  assert.equal(cartoonOf('2027-01-30'), null);
+  assert.equal(cartoonsNow(at('2027-01-01T22:00')).next.n, 3);
 });
