@@ -4,14 +4,30 @@
  "ai": true,
  "brief": true,
  "title": "കാനഡയിൽ നിന്നുള്ള വാഹനങ്ങൾക്ക് ട്രംപ് 35 ശതമാനം താരിഫ് ഏർപ്പെടുത്തി",
- "summary": "കാനഡയിൽ നിന്നുള്ള കാറുകൾക്കും വാഹന ഭാഗങ്ങൾക്കും 35 ശതമാനം താരിഫ് ഏർപ്പെടുത്തി യുഎസ് പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് ഉത്തരവിട്ടു. സ്റ്റീൽ ഉൽപ്പന്നങ്ങൾക്കും വാഹനങ്ങൾക്കും മേൽ 50 ശതമാനം താരിഫ് ജനുവരി ഒന്നു മുതൽ പ്രാബല്യത്തിൽ വരും.",
+ "summary": "കാനഡയിൽ നിന്നുള്ള വാഹനങ്ങൾക്ക് അമേരിക്കൻ പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് 35 ശതമാനം താരിഫ് ഏർപ്പെടുത്തി. നേരത്തെ ഇത് 25 ശതമാനമായിരുന്നു.",
  "body": [
-  "കാനഡയിൽ നിന്നുള്ള കാറുകൾക്കും വാഹന ഭാഗങ്ങൾക്കും 35 ശതമാനം താരിഫ് ഏർപ്പെടുത്തി യുഎസ് പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് ഉത്തരവിട്ടു. സ്റ്റീൽ ഉൽപ്പന്നങ്ങൾക്കും വാഹനങ്ങൾക്കും മേൽ 50 ശതമാനം താരിഫ് ജനുവരി ഒന്നു മുതൽ പ്രാബല്യത്തിൽ വരും."
+  "കാനഡയിൽ നിന്നുള്ള വാഹനങ്ങൾക്ക് അമേരിക്കൻ പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് 35 ശതമാനം താരിഫ് ഏർപ്പെടുത്തി. നേരത്തെ ഇത് 25 ശതമാനമായിരുന്നു.",
+  "വ്യാപാര യുദ്ധം ശക്തമാക്കുന്നതിന്റെ ഭാഗമായാണ് ഈ നടപടി."
  ],
  "section": "world",
- "importance": 4,
- "date": "2026-12-31T23:56:30.241Z",
+ "importance": 5,
+ "date": "2027-01-01T01:41:18.691Z",
  "links": [
+  {
+   "name": "sirajlive.com",
+   "url": "https://www.sirajlive.com/kerala-mvd-plans-centralized-online-system-with-digital-university-to-settle-pending-e-challan-cases.html",
+   "title": "എം വി ഡി കേസുകള്‍ തീര്‍ക്കാന്‍ കേന്ദ്രീകൃത ഓണ്‍ലൈന്‍ സംവിധാനം"
+  },
+  {
+   "name": "bbc.com",
+   "url": "https://www.bbc.com/news/articles/cxr556j571y1o",
+   "title": "Trump raises US auto tariffs on Canada in trade war escalation"
+  },
+  {
+   "name": "aljazeera.com",
+   "url": "https://www.aljazeera.com/news/2027/1/1/us-raises-tariffs-on-canadian-autos-from-25-to-35-percent",
+   "title": "US raises tariffs on Canadian autos from 25 to 35 percent"
+  },
   {
    "name": "theguardian.com",
    "url": "https://www.theguardian.com/world/2026/dec/31/trump-raises-tariffs-canadian-cars-auto-parts",
@@ -28,5 +44,14 @@
    "title": "Trump's 50% tariffs on Canadian auto and steel goods set to take effect Jan. 1"
   }
  ],
- "topic": "Tariffs and trade"
+ "topic": "Tariffs and trade",
+ "first": "2026-12-31T23:56:30.241Z",
+ "earlier": [
+  {
+   "at": "2026-12-31T23:56:30.241Z",
+   "text": [
+    "കാനഡയിൽ നിന്നുള്ള കാറുകൾക്കും വാഹന ഭാഗങ്ങൾക്കും 35 ശതമാനം താരിഫ് ഏർപ്പെടുത്തി യുഎസ് പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് ഉത്തരവിട്ടു. സ്റ്റീൽ ഉൽപ്പന്നങ്ങൾക്കും വാഹനങ്ങൾക്കും മേൽ 50 ശതമാനം താരിഫ് ജനുവരി ഒന്നു മുതൽ പ്രാബല്യത്തിൽ വരും."
+   ]
+  }
+ ]
 }

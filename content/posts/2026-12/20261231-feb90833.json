@@ -3,16 +3,26 @@
  "slug": "20261231-feb90833",
  "ai": true,
  "brief": true,
- "title": "കോഴിക്കോട്ട് 100 കിലോ കഞ്ചാവും അഞ്ച് കിലോ ഹാഷിഷ് ഓയിലും പിടികൂടി",
- "summary": "പുതുവത്സരാഘോഷങ്ങൾക്ക് മുന്നോടിയായി കോഴിക്കോട് 100 കിലോ കഞ്ചാവും 5 കിലോ ഹാഷിഷ് ഓയിലുമായി രണ്ട് പേരെ പിടികൂടി. ലഹരിവസ്തുക്കൾ കടത്താൻ ശ്രമിച്ചവരാണ് പിടിയിലായത്.",
+ "title": "കോഴിക്കോട്ട് 100 കിലോ കഞ്ചാവ് പിടികൂടി",
+ "summary": "കോഴിക്കോട്ട് പിക്കപ്പ് വാനിൽ കടത്തുകയായിരുന്ന 100 കിലോ കഞ്ചാവ് പോലീസ് പിടികൂടി. ഭക്ഷ്യവസ്തുക്കൾക്കൊപ്പം ഒളിപ്പിച്ച നിലയിലായിരുന്നു ഇവ.",
  "body": [
-  "പുതുവത്സരാഘോഷങ്ങൾക്ക് മുന്നോടിയായി കോഴിക്കോട് 100 കിലോ കഞ്ചാവും 5 കിലോ ഹാഷിഷ് ഓയിലുമായി രണ്ട് പേരെ പിടികൂടി. ലഹരിവസ്തുക്കൾ കടത്താൻ ശ്രമിച്ചവരാണ് പിടിയിലായത്."
+  "കോഴിക്കോട്ട് പിക്കപ്പ് വാനിൽ കടത്തുകയായിരുന്ന 100 കിലോ കഞ്ചാവ് പോലീസ് പിടികൂടി. ഭക്ഷ്യവസ്തുക്കൾക്കൊപ്പം ഒളിപ്പിച്ച നിലയിലായിരുന്നു ഇവ."
  ],
  "section": "districts",
  "district": "kozhikode",
  "importance": 4,
- "date": "2026-12-31T06:00:50.700Z",
+ "date": "2027-01-01T01:41:18.691Z",
  "links": [
+  {
+   "name": "manoramanews.com",
+   "url": "https://www.manoramanews.com/crime/kuttapathram/2026/12/31/cannabis-hidden-among-scrap-and-food-items-two-arrested.html",
+   "title": "പിക്കപ്‌ വാനില്‍ ഭക്ഷ്യവസ്തുവിനൊപ്പം 100 കിലോ കഞ്ചാവ്! യുവാക്കള്‍ക്ക് പൊലീസിന്റെ 'ന്യൂ ഇയർ' ഷോക്ക്; തൂക്കി"
+  },
+  {
+   "name": "gdnonline.com",
+   "url": "https://www.gdnonline.com/Details/1417382",
+   "title": "Bahrain News: Accident mourned"
+  },
   {
    "name": "thehindu.com",
    "url": "https://www.thehindu.com/news/national/kerala/ahead-of-new-year-celebrations-two-arrested-with-100-kg-of-ganja-5-kg-of-hash-oil-in-keralams-kozhikode/article71875339.ece",
@@ -22,6 +32,15 @@
    "name": "deccanchronicle.com",
    "url": "https://www.deccanchronicle.com/southern-states/kerala/two-arrested-in-kozhikode-with-100-kg-of-ganja-5-kg-of-hashish-oil-2018830",
    "title": "Two Arrested in Kozhikode with 100 kg of Ganja, 5 kg of Hashish Oil"
+  }
+ ],
+ "first": "2026-12-31T06:00:50.700Z",
+ "earlier": [
+  {
+   "at": "2026-12-31T06:00:50.700Z",
+   "text": [
+    "പുതുവത്സരാഘോഷങ്ങൾക്ക് മുന്നോടിയായി കോഴിക്കോട് 100 കിലോ കഞ്ചാവും 5 കിലോ ഹാഷിഷ് ഓയിലുമായി രണ്ട് പേരെ പിടികൂടി. ലഹരിവസ്തുക്കൾ കടത്താൻ ശ്രമിച്ചവരാണ് പിടിയിലായത്."
+   ]
   }
  ]
 }
