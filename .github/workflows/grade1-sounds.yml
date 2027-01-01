@@ -1,0 +1,41 @@
+name: Grade 1 sounds
+# Records the sounds of the learning game and leaves them on the branch grade1-raw, where they are checked and cut (tools/grade1/).
+on:
+  workflow_dispatch:
+    inputs:
+      most:
+        description: How many recordings at most (the radio shares the daily limit)
+        default: "4"
+      models:
+        description: Voice models, with commas (empty for the usual ones)
+        default: ""
+      again:
+        description: Groups to record again, with spaces
+        default: ""
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Record
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MOST: ${{ inputs.most }}
+          MODELS: ${{ inputs.models }}
+          AGAIN: ${{ inputs.again }}
+        run: |
+          mkdir -p /tmp/raw && cd /tmp/raw && git init -q -b grade1-raw
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          git fetch -q --depth 1 origin grade1-raw && git reset -q --hard FETCH_HEAD || echo "First recordings"
+          for g in $AGAIN; do rm -f "$g.wav" "$g.json"; done
+          cd "$GITHUB_WORKSPACE" && node tools/grade1/record.mjs /tmp/raw "$MOST" "$MODELS"
+          cd /tmp/raw && git config user.name "South Express bot" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Sounds" && git push -q origin grade1-raw
