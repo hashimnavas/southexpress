@@ -1,0 +1,131 @@
+{
+ "model": "gemini-3.1-flash-tts-preview",
+ "sec": 48.88,
+ "list": [
+  [
+   "pa",
+   "പ"
+  ],
+  [
+   "paa",
+   "പാ"
+  ],
+  [
+   "pi",
+   "പി"
+  ],
+  [
+   "pii",
+   "പീ"
+  ],
+  [
+   "l-a",
+   "ല"
+  ],
+  [
+   "laa",
+   "ലാ"
+  ],
+  [
+   "li",
+   "ലി"
+  ],
+  [
+   "lii",
+   "ലീ"
+  ],
+  [
+   "tha",
+   "ത"
+  ],
+  [
+   "thu",
+   "തു"
+  ],
+  [
+   "thuu",
+   "തൂ"
+  ],
+  [
+   "thru",
+   "തൃ"
+  ],
+  [
+   "ka",
+   "ക"
+  ],
+  [
+   "ku",
+   "കു"
+  ],
+  [
+   "kuu",
+   "കൂ"
+  ],
+  [
+   "kru",
+   "കൃ"
+  ]
+ ],
+ "check": {
+  "model": "gemini-3-flash-preview",
+  "heard": [
+   {
+    "start": 0,
+    "heard": "പ"
+   },
+   {
+    "start": 3,
+    "heard": "പാ"
+   },
+   {
+    "start": 7,
+    "heard": "പി"
+   },
+   {
+    "start": 10,
+    "heard": "പീ"
+   },
+   {
+    "start": 14,
+    "heard": "ല"
+   },
+   {
+    "start": 17,
+    "heard": "ലാ"
+   },
+   {
+    "start": 21,
+    "heard": "ലി"
+   },
+   {
+    "start": 24,
+    "heard": "ലീ"
+   },
+   {
+    "start": 28,
+    "heard": "ത"
+   },
+   {
+    "start": 31,
+    "heard": "തു"
+   },
+   {
+    "start": 34,
+    "heard": "തൂ"
+   },
+   {
+    "start": 37,
+    "heard": "തൃ"
+   },
+   {
+    "start": 40,
+    "heard": "ക"
+   },
+   {
+    "start": 43,
+    "heard": "കു"
+   }
+  ]
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "model": "gemini-3.1-flash-tts-preview",
+ "sec": 14.96,
+ "list": [
+  [
+   "ghayn",
+   "غَيْن"
+  ],
+  [
+   "fa",
+   "فاء"
+  ],
+  [
+   "qaf",
+   "قاف"
+  ],
+  [
+   "kaf",
+   "كاف"
+  ],
+  [
+   "lam",
+   "لام"
+  ],
+  [
+   "meem",
+   "ميم"
+  ],
+  [
+   "noon",
+   "نون"
+  ],
+  [
+   "ha2",
+   "هاء"
+  ],
+  [
+   "waw",
+   "واو"
+  ],
+  [
+   "ya",
+   "ياء"
+  ],
+  [
+   "hadha",
+   "هٰذا"
+  ],
+  [
+   "hadhihi",
+   "هٰذِهِ"
+  ]
+ ],
+ "check": {
+  "model": "gemini-flash-latest",
+  "heard": [
+   {
+    "start": 0,
+    "heard": "غين"
+   },
+   {
+    "start": 1.5,
+    "heard": "فاء"
+   },
+   {
+    "start": 2.9,
+    "heard": "قاف"
+   },
+   {
+    "start": 4.3,
+    "heard": "كاف"
+   },
+   {
+    "start": 5.7,
+    "heard": "لام"
+   },
+   {
+    "start": 7,
+    "heard": "ميم"
+   },
+   {
+    "start": 8.2,
+    "heard": "نون"
+   },
+   {
+    "start": 9.6,
+    "heard": "هاء"
+   },
+   {
+    "start": 10.9,
+    "heard": "واو"
+   },
+   {
+    "start": 12.2,
+    "heard": "ياء"
+   },
+   {
+    "start": 13.5,
+    "heard": "هذا"
+   },
+   {
+    "start": 14.9,
+    "heard": "هذه"
+   }
+  ]
+ }
+}

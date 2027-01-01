@@ -1,0 +1,123 @@
+{
+ "model": "gemini-3.1-flash-tts-preview",
+ "sec": 38.92,
+ "list": [
+  [
+   "ada",
+   "അട"
+  ],
+  [
+   "arana",
+   "അരണ"
+  ],
+  [
+   "ara",
+   "അറ"
+  ],
+  [
+   "aada",
+   "ആട"
+  ],
+  [
+   "ima",
+   "ഇമ"
+  ],
+  [
+   "eera",
+   "ഈറ"
+  ],
+  [
+   "uri",
+   "ഉറി"
+  ],
+  [
+   "eruma",
+   "എരുമ"
+  ],
+  [
+   "elam",
+   "ഏലം"
+  ],
+  [
+   "airavatham",
+   "ഐരാവതം"
+  ],
+  [
+   "oli",
+   "ഒലി"
+  ],
+  [
+   "oruma",
+   "ഒരുമ"
+  ],
+  [
+   "onam",
+   "ഓണം"
+  ],
+  [
+   "ola",
+   "ഓല"
+  ]
+ ],
+ "check": {
+  "model": "gemini-3-flash-preview",
+  "heard": [
+   {
+    "start": 0,
+    "heard": "അട"
+   },
+   {
+    "start": 2,
+    "heard": "അരണ"
+   },
+   {
+    "start": 4,
+    "heard": "അറ"
+   },
+   {
+    "start": 6,
+    "heard": "ആട"
+   },
+   {
+    "start": 8,
+    "heard": "ഇമ"
+   },
+   {
+    "start": 10,
+    "heard": "ഈറ"
+   },
+   {
+    "start": 12,
+    "heard": "ഉറി"
+   },
+   {
+    "start": 14,
+    "heard": "എരുമ"
+   },
+   {
+    "start": 16,
+    "heard": "ഏലം"
+   },
+   {
+    "start": 18,
+    "heard": "ഐരാവതം"
+   },
+   {
+    "start": 20,
+    "heard": "ഒലി"
+   },
+   {
+    "start": 22,
+    "heard": "ഒരുമ"
+   },
+   {
+    "start": 24,
+    "heard": "ഓണം"
+   },
+   {
+    "start": 26,
+    "heard": "ഓല"
+   }
+  ]
+ }
+}

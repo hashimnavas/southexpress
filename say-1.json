@@ -1,0 +1,43 @@
+{
+ "model": "gemini-3.8-flash-lite-tts",
+ "sec": 5.86075,
+ "list": [
+  [
+   "say-next",
+   "Which letter comes next?"
+  ],
+  [
+   "say-sum",
+   "Put them together!"
+  ]
+ ],
+ "check": {
+  "model": "gemini-3-flash-preview",
+  "heard": [
+   {
+    "start": 0,
+    "heard": "Which"
+   },
+   {
+    "start": 1,
+    "heard": "letter"
+   },
+   {
+    "start": 2,
+    "heard": "comes"
+   },
+   {
+    "start": 3,
+    "heard": "next"
+   },
+   {
+    "start": 4,
+    "heard": "Put them"
+   },
+   {
+    "start": 5,
+    "heard": "together"
+   }
+  ]
+ }
+}

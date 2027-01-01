@@ -1,0 +1,115 @@
+{
+ "model": "gemini-3.8-flash-lite-tts",
+ "sec": 21.95075,
+ "list": [
+  [
+   "ghayma",
+   "غَيْمَة"
+  ],
+  [
+   "feel",
+   "فيل"
+  ],
+  [
+   "qalam",
+   "قَلَم"
+  ],
+  [
+   "kitab",
+   "كِتاب"
+  ],
+  [
+   "laymoon",
+   "لَيْمون"
+  ],
+  [
+   "mawz",
+   "مَوْز"
+  ],
+  [
+   "namla",
+   "نَمْلَة"
+  ],
+  [
+   "hilal",
+   "هِلال"
+  ],
+  [
+   "warda",
+   "وَرْدَة"
+  ],
+  [
+   "yad",
+   "يَد"
+  ],
+  [
+   "hirra",
+   "هِرَّة"
+  ],
+  [
+   "bintn",
+   "بِنْت"
+  ],
+  [
+   "waladn",
+   "وَلَد"
+  ]
+ ],
+ "check": {
+  "model": "gemini-flash-latest",
+  "heard": [
+   {
+    "start": 0,
+    "heard": "غيمة"
+   },
+   {
+    "start": 1.4,
+    "heard": "فيل"
+   },
+   {
+    "start": 3.1,
+    "heard": "قلم"
+   },
+   {
+    "start": 4.9,
+    "heard": "كتاب"
+   },
+   {
+    "start": 6.6,
+    "heard": "ليمون"
+   },
+   {
+    "start": 8.7,
+    "heard": "موز"
+   },
+   {
+    "start": 10.5,
+    "heard": "نملة"
+   },
+   {
+    "start": 12.3,
+    "heard": "هلال"
+   },
+   {
+    "start": 14,
+    "heard": "وردة"
+   },
+   {
+    "start": 15.8,
+    "heard": "يد"
+   },
+   {
+    "start": 17.4,
+    "heard": "هرة"
+   },
+   {
+    "start": 19,
+    "heard": "بنت"
+   },
+   {
+    "start": 20.7,
+    "heard": "ولد"
+   }
+  ]
+ }
+}
