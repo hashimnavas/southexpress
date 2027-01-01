@@ -3,15 +3,25 @@
  "slug": "20261231-61b16a1e",
  "ai": true,
  "brief": true,
- "title": "ചൈനാകുരി കൽക്കരി ഖനിയിൽ രക്ഷാപ്രവർത്തനം പ്രതിസന്ധിയിൽ",
- "summary": "ചൈനാകുരി കൽക്കരി ഖനിയിലെ രക്ഷാപ്രവർത്തനം വെള്ളക്കെട്ടും വിഷവാതകങ്ങളും കാരണം പ്രതിസന്ധിയിലായി. ദുർഘടമായ സാഹചര്യങ്ങളിലും രക്ഷാദൗത്യം മുന്നോട്ട് കൊണ്ടുപോകാൻ സംഘങ്ങൾ പരിശ്രമിക്കുകയാണ്.",
+ "title": "ബംഗാളിൽ കൽക്കരി ഖനിയിലെ വെള്ളം വറ്റിക്കൽ നിലച്ചു",
+ "summary": "പശ്ചിമ ബംഗാളിൽ സ്ഫോടനമുണ്ടായ കൽക്കരി ഖനിയിൽ മീഥെയ്ൻ വാതകം ഉയർന്നതിനെ തുടർന്ന് വെള്ളം വറ്റിക്കുന്ന നടപടികൾ നിർത്തിവെച്ചു. ഇതോടെ രക്ഷാപ്രവർത്തനം പുതിയ പ്രതിസന്ധിയിലായി.",
  "body": [
-  "ചൈനാകുരി കൽക്കരി ഖനിയിലെ രക്ഷാപ്രവർത്തനം വെള്ളക്കെട്ടും വിഷവാതകങ്ങളും കാരണം പ്രതിസന്ധിയിലായി. ദുർഘടമായ സാഹചര്യങ്ങളിലും രക്ഷാദൗത്യം മുന്നോട്ട് കൊണ്ടുപോകാൻ സംഘങ്ങൾ പരിശ്രമിക്കുകയാണ്."
+  "പശ്ചിമ ബംഗാളിൽ സ്ഫോടനമുണ്ടായ കൽക്കരി ഖനിയിൽ മീഥെയ്ൻ വാതകം ഉയർന്നതിനെ തുടർന്ന് വെള്ളം വറ്റിക്കുന്ന നടപടികൾ നിർത്തിവെച്ചു. ഇതോടെ രക്ഷാപ്രവർത്തനം പുതിയ പ്രതിസന്ധിയിലായി."
  ],
  "section": "india",
  "importance": 3,
- "date": "2026-12-31T06:00:50.700Z",
+ "date": "2027-01-01T06:57:07.308Z",
  "links": [
+  {
+   "name": "newindianexpress.com",
+   "url": "https://www.newindianexpress.com/states/west-bengal/2027/Jan/01/methane-build-up-halts-dewatering-at-bengals-blast-hit-mine-rescue-operation-faces-fresh-setback",
+   "title": "Methane build-up halts dewatering at Bengal's blast-hit mine, rescue operation faces fresh setback"
+  },
+  {
+   "name": "thehindu.com",
+   "url": "https://www.thehindu.com/news/national/west-bengal/wb-mine-blast-rescue-efforts-hit-fresh-hurdle-as-dewatering-exercise-halted/article71879033.ece",
+   "title": "WB mine blast: Rescue efforts hit fresh hurdle as dewatering exercise halted"
+  },
   {
    "name": "thehindu.com",
    "url": "https://www.thehindu.com/news/national/west-bengal/chinakuri-blast-rescuers-struggle-to-progress-on-last-day-of-2026-amid-headwinds/article71875348.ece",
@@ -21,6 +31,15 @@
    "name": "newindianexpress.com",
    "url": "https://www.newindianexpress.com/states/west-bengal/2026/Dec/31/chinakuri-mine-rescue-faces-fresh-headwinds-as-waterlogging-toxic-gases-hamper-efforts",
    "title": "Chinakuri mine rescue faces fresh headwinds as waterlogging, toxic gases hamper efforts"
+  }
+ ],
+ "first": "2026-12-31T06:00:50.700Z",
+ "earlier": [
+  {
+   "at": "2026-12-31T06:00:50.700Z",
+   "text": [
+    "ചൈനാകുരി കൽക്കരി ഖനിയിലെ രക്ഷാപ്രവർത്തനം വെള്ളക്കെട്ടും വിഷവാതകങ്ങളും കാരണം പ്രതിസന്ധിയിലായി. ദുർഘടമായ സാഹചര്യങ്ങളിലും രക്ഷാദൗത്യം മുന്നോട്ട് കൊണ്ടുപോകാൻ സംഘങ്ങൾ പരിശ്രമിക്കുകയാണ്."
+   ]
   }
  ]
 }
