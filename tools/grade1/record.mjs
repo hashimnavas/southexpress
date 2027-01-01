@@ -6,12 +6,13 @@ import { asWav, seconds, VOICES } from '../../scripts/lib/radio.mjs';
 import { ITEMS, SAY } from '../../static/grade1/items.js';
 const [dir, most = '4', models = ''] = process.argv.slice(2), key = process.env.GEMINI_API_KEY, API = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const all = Object.values(ITEMS), cut = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
+const LATE = ['write', 'hearwrite']; // recorded after the others
 const end = (s) => (/[.!?؟]$/.test(s) ? s : `${s}.`);
 export const groups = () => [
   ...cut(all.filter((x) => x.kind === 'letter'), 14).map((g, i) => [`letters-${i + 1}`, g.map((x) => [x.id, x.t])]),
   ...cut(all.filter((x) => x.l === 'ml' && x.kind === 'word'), 18).map((g, i) => [`ml-${i + 1}`, g.map((x) => [x.id, x.t])]),
   ...cut(all.filter((x) => x.l === 'ar'), 18).map((g, i) => [`ar-${i + 1}`, g.map((x) => [x.id, x.t])]),
-  ['say', Object.entries(SAY).map(([id, t]) => [`say-${id}`, t])],
+  ...[['say', (k) => !LATE.includes(k)], ['say-2', (k) => LATE.includes(k)]].map(([g, ok]) => [g, Object.entries(SAY).filter(([k]) => ok(k)).map(([id, t]) => [`say-${id}`, t])]),
 ];
 async function speak(text, model) {
   const old = model.includes('3.1');

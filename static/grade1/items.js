@@ -26,5 +26,5 @@ export const ITEMS = Object.fromEntries(LIST.map((x) => [x.id, x]));
 // What the voice says in English.
 export const SAY = {
   listen: 'Tap each picture and listen!', letters: 'Tap each letter and listen!', balloon: 'Pop the right balloon!', auto: 'Drive through the right gate!', coconut: 'Catch the right coconut!', penalty: 'Shoot at the right one!', croc: 'Feed the crocodile!', boss: 'Beat the monster!',
-  trace: 'Colour the letter with your finger!', test: 'Test time! You need eight out of ten.', bosstest: 'Big boss test! You need twelve out of fifteen.', great: 'Great job!', super: 'Super!', yes: 'Yes!', again: 'Oops! Listen again.', pass: 'You did it! The next level is open!', fail: 'So close! Let us practise and try again.', welcome: 'Welcome back! Tap the yellow circle to play.',
+  write: 'Now write it yourself!', hearwrite: 'Write what you hear!', trace: 'Colour the letter with your finger!', test: 'Test time! You need eight out of ten.', bosstest: 'Big boss test! You need twelve out of fifteen.', great: 'Great job!', super: 'Super!', yes: 'Yes!', again: 'Oops! Listen again.', pass: 'You did it! The next level is open!', fail: 'So close! Let us practise and try again.', welcome: 'Welcome back! Tap the yellow circle to play.',
 };
