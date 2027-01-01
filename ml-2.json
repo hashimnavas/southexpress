@@ -1,0 +1,147 @@
+{
+ "model": "gemini-3.1-flash-tts-preview",
+ "sec": 61.12,
+ "list": [
+  [
+   "vellam",
+   "വെള്ളം"
+  ],
+  [
+   "poocha",
+   "പൂച്ച"
+  ],
+  [
+   "panthu",
+   "പന്ത്"
+  ],
+  [
+   "rishi",
+   "ഋഷി"
+  ],
+  [
+   "rishabham",
+   "ഋഷഭം"
+  ],
+  [
+   "eli",
+   "എലി"
+  ],
+  [
+   "ettu",
+   "എട്ട്"
+  ],
+  [
+   "eni",
+   "ഏണി"
+  ],
+  [
+   "ezhu",
+   "ഏഴ്"
+  ],
+  [
+   "ice",
+   "ഐസ്"
+  ],
+  [
+   "icecream",
+   "ഐസ്ക്രീം"
+  ],
+  [
+   "ottakam",
+   "ഒട്ടകം"
+  ],
+  [
+   "onnu",
+   "ഒന്ന്"
+  ],
+  [
+   "orange",
+   "ഓറഞ്ച്"
+  ],
+  [
+   "auto",
+   "ഓട്ടോ"
+  ],
+  [
+   "aushadham",
+   "ഔഷധം"
+  ],
+  [
+   "ambujam",
+   "അംബുജം"
+  ]
+ ],
+ "check": {
+  "model": "gemini-3.5-flash",
+  "heard": [
+   {
+    "start": 0,
+    "heard": "വെള്ളം"
+   },
+   {
+    "start": 2,
+    "heard": "പൂച്ച"
+   },
+   {
+    "start": 4,
+    "heard": "പന്ത്"
+   },
+   {
+    "start": 8,
+    "heard": "ഋഷി"
+   },
+   {
+    "start": 12,
+    "heard": "ഋഷഭം"
+   },
+   {
+    "start": 16,
+    "heard": "എലി"
+   },
+   {
+    "start": 19,
+    "heard": "എട്ട്"
+   },
+   {
+    "start": 23,
+    "heard": "ഏണി"
+   },
+   {
+    "start": 26,
+    "heard": "ഏഴ്"
+   },
+   {
+    "start": 30,
+    "heard": "ഐസ്"
+   },
+   {
+    "start": 34,
+    "heard": "ഐസ്ക്രീം"
+   },
+   {
+    "start": 38,
+    "heard": "ഒട്ടകം"
+   },
+   {
+    "start": 42,
+    "heard": "ഒന്ന്"
+   },
+   {
+    "start": 46,
+    "heard": "ഓറഞ്ച്"
+   },
+   {
+    "start": 50,
+    "heard": "ഓട്ടോ"
+   },
+   {
+    "start": 54,
+    "heard": "ഔഷധം"
+   },
+   {
+    "start": 58,
+    "heard": "അംബുജം"
+   }
+  ]
+ }
+}

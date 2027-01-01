@@ -1,0 +1,155 @@
+{
+ "model": "gemini-3.1-flash-tts-preview",
+ "sec": 44.28,
+ "list": [
+  [
+   "say-listen",
+   "Tap each picture and listen!"
+  ],
+  [
+   "say-letters",
+   "Tap each letter and listen!"
+  ],
+  [
+   "say-balloon",
+   "Pop the right balloon!"
+  ],
+  [
+   "say-auto",
+   "Drive through the right gate!"
+  ],
+  [
+   "say-coconut",
+   "Catch the right coconut!"
+  ],
+  [
+   "say-penalty",
+   "Shoot at the right one!"
+  ],
+  [
+   "say-croc",
+   "Feed the crocodile!"
+  ],
+  [
+   "say-boss",
+   "Beat the monster!"
+  ],
+  [
+   "say-trace",
+   "Colour the letter with your finger!"
+  ],
+  [
+   "say-test",
+   "Test time! You need eight out of ten."
+  ],
+  [
+   "say-bosstest",
+   "Big boss test! You need twelve out of fifteen."
+  ],
+  [
+   "say-great",
+   "Great job!"
+  ],
+  [
+   "say-super",
+   "Super!"
+  ],
+  [
+   "say-yes",
+   "Yes!"
+  ],
+  [
+   "say-again",
+   "Oops! Listen again."
+  ],
+  [
+   "say-pass",
+   "You did it! The next level is open!"
+  ],
+  [
+   "say-fail",
+   "So close! Let us practise and try again."
+  ],
+  [
+   "say-welcome",
+   "Welcome back! Tap the yellow circle to play."
+  ]
+ ],
+ "check": {
+  "model": "gemini-3.5-flash",
+  "heard": [
+   {
+    "start": 0,
+    "heard": "Tap each picture and listen."
+   },
+   {
+    "start": 2.1,
+    "heard": "Tap each letter and listen."
+   },
+   {
+    "start": 4.1,
+    "heard": "Pop the right balloon."
+   },
+   {
+    "start": 6,
+    "heard": "Drive through the right gate."
+   },
+   {
+    "start": 8,
+    "heard": "Catch the right coconut."
+   },
+   {
+    "start": 9.9,
+    "heard": "Shoot at the right one."
+   },
+   {
+    "start": 11.8,
+    "heard": "Feed the crocodile."
+   },
+   {
+    "start": 13.7,
+    "heard": "Beat the monster."
+   },
+   {
+    "start": 15.3,
+    "heard": "Color the letter with your finger."
+   },
+   {
+    "start": 17.7,
+    "heard": "Test time. You need 8 out of 10."
+   },
+   {
+    "start": 21.2,
+    "heard": "Big boss test. You need 12 out of 15."
+   },
+   {
+    "start": 24.7,
+    "heard": "Great job!"
+   },
+   {
+    "start": 26.3,
+    "heard": "Super!"
+   },
+   {
+    "start": 27.5,
+    "heard": "Yes!"
+   },
+   {
+    "start": 28.9,
+    "heard": "Oops! Listen again."
+   },
+   {
+    "start": 31,
+    "heard": "You did it! The next level is open."
+   },
+   {
+    "start": 34.2,
+    "heard": "So close. Let us practice and try again."
+   },
+   {
+    "start": 37.8,
+    "heard": "Welcome back. Tap the yellow circle to play."
+   }
+  ]
+ }
+}

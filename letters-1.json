@@ -1,0 +1,123 @@
+{
+ "model": "gemini-3.1-flash-tts-preview",
+ "sec": 28.36,
+ "list": [
+  [
+   "m-a",
+   "അ"
+  ],
+  [
+   "m-aa",
+   "ആ"
+  ],
+  [
+   "m-i",
+   "ഇ"
+  ],
+  [
+   "m-ii",
+   "ഈ"
+  ],
+  [
+   "m-u",
+   "ഉ"
+  ],
+  [
+   "m-uu",
+   "ഊ"
+  ],
+  [
+   "m-ru",
+   "ഋ"
+  ],
+  [
+   "m-e",
+   "എ"
+  ],
+  [
+   "m-ee",
+   "ഏ"
+  ],
+  [
+   "m-ai",
+   "ഐ"
+  ],
+  [
+   "m-o",
+   "ഒ"
+  ],
+  [
+   "m-oo",
+   "ഓ"
+  ],
+  [
+   "m-au",
+   "ഔ"
+  ],
+  [
+   "m-am",
+   "അം"
+  ]
+ ],
+ "check": {
+  "model": "gemini-3.5-flash",
+  "heard": [
+   {
+    "start": 0,
+    "heard": "അ"
+   },
+   {
+    "start": 2,
+    "heard": "ആ"
+   },
+   {
+    "start": 4,
+    "heard": "ഇ"
+   },
+   {
+    "start": 6,
+    "heard": "ഈ"
+   },
+   {
+    "start": 8,
+    "heard": "ഉ"
+   },
+   {
+    "start": 10,
+    "heard": "ഊ"
+   },
+   {
+    "start": 12,
+    "heard": "ഋ"
+   },
+   {
+    "start": 14,
+    "heard": "എ"
+   },
+   {
+    "start": 16,
+    "heard": "ഏ"
+   },
+   {
+    "start": 18,
+    "heard": "ഐ"
+   },
+   {
+    "start": 20,
+    "heard": "ഒ"
+   },
+   {
+    "start": 22,
+    "heard": "ഓ"
+   },
+   {
+    "start": 24,
+    "heard": "ഔ"
+   },
+   {
+    "start": 26,
+    "heard": "അം"
+   }
+  ]
+ }
+}
