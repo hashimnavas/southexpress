@@ -16,6 +16,7 @@ import { FOUND, HINTED } from '../static/hunt-things.js';
 import { checkNotice, daysFor, findNotice, isOpen, lastDay, open as openNotice } from './notices.mjs';
 import { KEEP_CHAI, checkChai } from './chai.mjs';
 import { KINDS as NOTICES } from '../static/notice-kinds.js';
+import { GRADE1, grade1 } from './grade1.mjs';
 
 export const SCHEMA = [
   // sub: a fingerprint of the Google account number; empty for a guest. base: points from days before `day`.
@@ -77,6 +78,7 @@ export const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS chais_shown ON chais (status, at)`,
   `CREATE INDEX IF NOT EXISTS chais_paid ON chais (utr)`,
   `CREATE TABLE IF NOT EXISTS salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL) WITHOUT ROWID`,
+  ...GRADE1,
 ];
 const PROBE = `SELECT ${SCHEMA.map((s) => s.match(/^CREATE TABLE IF NOT EXISTS (\w+)/)?.[1]).filter(Boolean).map((t) => `EXISTS (SELECT 1 FROM ${t})`).join(' + ')} AS n`;
 // Daily limits, so that a robot can't use up the free database (100,000 written rows a day) for everybody.
@@ -460,6 +462,8 @@ export async function play(request, env, { clientId, facts = {}, districts = [],
     ]);
     return reply({ member: !!p.sub, nick: p.nick, points, place, games: Object.fromEntries(plays.filter((x) => !x.game.startsWith('c:')).map((x) => [x.game, x.points])), district: p.district, challenges: dares.results, guesses: guesses.results, voices: voices.results.map((x) => x.report), reports: reports.results, ...(p.editor ? { waiting: waiting.results[0].n } : {}) });
   }
+  // The private learning game.
+  if (what === 'grade1') return grade1({ request, db, post, body, now, reply, today, take, address, editor: async () => !!(await who())?.editor });
   // Visitor numbers, today's too. Only an editor sees them (/visitors/).
   if (what === 'visitors' && !post) {
     if (!(await who())?.editor) return reply({ error: 'unknown' }, 404);

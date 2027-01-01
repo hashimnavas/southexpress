@@ -4,6 +4,7 @@ export function redirects({ categories, pages, posts }) {
   const plain = [
     ...pages.map(([from, to]) => `/${encodeURI(from)}/ /${to}/ 301`),
     ...posts.map((x) => `/${encodeURI(x)}/ / 301`),
+    ...['/GRADE1', '/Grade1'].flatMap((p) => [`${p} /grade1/ 302`, `${p}/ /grade1/ 302`]),
     '/live/ / 302', '/feed/ /feed.xml 301', '/wp-sitemap.xml /sitemap.xml 301',
   ];
   const starred = [...Object.entries(categories).map(([from, to]) => `/category/${encodeURI(from)}/* /${to}/ 301`), '/page/* / 301'];

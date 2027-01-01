@@ -12,6 +12,7 @@ export const TABLES = {
   visits: ['day', 'n'],
   insta_visits: ['day', 'n'],
   bookings: ['id', 'day', 'spot', 'name', 'url', 'phone', 'utr', 'amount', 'start', 'stop', 'status', 'at'],
+  grade1: ['k', 'v'],
   // Without the pictures.
   notices: ['id', 'day', 'page', 'kind', 'info', 'phone', 'sender', 'utr', 'amount', 'weeks', 'start', 'stop', 'status', 'votes', 'at', 'w', 'h'],
   chais: ['id', 'day', 'name', 'utr', 'cups', 'amount', 'status', 'at'],

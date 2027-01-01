@@ -7,6 +7,7 @@ import { memoryDb } from './lib/memory-db.mjs';
 import { card } from '../play/card.mjs';
 import { noticeLink } from '../play/notice-link.mjs';
 import { play } from '../play/server.mjs';
+import { gate } from '../play/grade1.mjs';
 const dir = join(ROOT, process.argv[2] || 'dist'), port = process.env.PORT || 8080;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
 const CSP = existsSync(join(dir, '_headers')) && readFileSync(join(dir, '_headers'), 'utf8').match(/Content-Security-Policy: (.*)/)?.[1];
@@ -21,6 +22,11 @@ createServer(async (q, r) => {
   }
   if (url.pathname.startsWith('/c/')) { const a = await card(DB, url); r.writeHead(a.status, Object.fromEntries(a.headers)); return r.end(await a.text()); }
   if (url.pathname.startsWith('/n/')) { const a = await noticeLink(DB, url); r.writeHead(a.status, Object.fromEntries(a.headers)); return r.end(await a.text()); }
+  if (/^\/grade1(\/|$)/i.test(url.pathname)) {
+    if (url.pathname.startsWith('/G')) { r.writeHead(302, { location: '/grade1/' }); return r.end(); }
+    const a = await gate(new Request(url, { headers: q.headers }), DB, async (u) => { let f = join(dir, normalize(u.pathname)); if (f.endsWith('/')) f += 'index.html'; return existsSync(f) ? new Response(readFileSync(f), { headers: { 'content-type': TYPES[extname(f)] || 'application/octet-stream' } }) : new Response('', { status: 404 }); });
+    r.writeHead(a.status, Object.fromEntries(a.headers)); return r.end(Buffer.from(await a.arrayBuffer()));
+  }
   let f = join(dir, normalize(decodeURIComponent(url.pathname)));
   if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
   const ok = f.startsWith(dir) && existsSync(f);

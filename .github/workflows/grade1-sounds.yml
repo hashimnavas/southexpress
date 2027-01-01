@@ -36,6 +36,6 @@ jobs:
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
           git fetch -q --depth 1 origin grade1-raw && git reset -q --hard FETCH_HEAD || echo "First recordings"
           for g in $AGAIN; do rm -f "$g.wav" "$g.json"; done
-          cd "$GITHUB_WORKSPACE" && node tools/grade1/record.mjs /tmp/raw "$MOST" "$MODELS"
+          cd "$GITHUB_WORKSPACE" && { timeout 20m node tools/grade1/record.mjs /tmp/raw "$MOST" "$MODELS" || echo "Stopped early; what is done is kept"; }
           cd /tmp/raw && git config user.name "South Express bot" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Sounds" && git push -q origin grade1-raw

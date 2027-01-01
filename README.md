@@ -104,6 +104,14 @@ Both are made beforehand, so they cost nothing and need no AI on the day (`scrip
 - District against district: signed-in players pick a district; the table adds up this week's points of each district's ten best players.
 - A new column goes into `SCHEMA` (last), `LATER` and `play/backup.mjs`.
 
+## Grade 1 game
+`/grade1/` (also `/GRADE1`) is a private learning game for one child: Malayalam and Arabic, 20 levels so far of a planned 100. It is not linked from the site and kept out of search. Never write the child's name or school in this repository, in commits or on the page.
+- The lock: `functions/grade1/` lets every file through `gate` in `play/grade1.mjs`, which shows only the lock until a 6-digit code was typed on that tablet. A signed-in editor makes the code on the lock page under "For parents"; a new code closes the game on all tablets. Wrong codes a day are limited (`WRONG`). The code in this repository is public all the same; the progress is not.
+- Progress is kept on the tablet and in the table `grade1`; `merge` in `static/grade1/rules.js` joins two tablets. The name stays on the tablet. `sw.js` keeps the whole game for use without internet; the build fills in its list of files.
+- `items.js` has the words, `rules.js` the levels, questions and passing (8 of 10, bosses 12 of 15), `games.js` the five games, `ink.js` the check of the handwriting, `app.js` the screens. A test can't be left: that counts as not passed.
+- Sounds: add the words to `items.js`, push, run `.github/workflows/grade1-sounds.yml` by hand. It records what is missing with the free Gemini voices on the branch `grade1-raw`. Then `python3 tools/grade1/cut.py <that branch's files> static/grade1/s`. The radio shares the daily limit. Somebody has to listen to new sounds: the parents' page plays them all.
+- Pictures: `tools/grade1/pics.mjs`, from Microsoft's Fluent Emoji (MIT) and some of our own.
+
 ## Dialect, place and hidden object
 Three small games a day, new at midnight in India (`huntBox`, `todayBox` in `scripts/lib/boxes.mjs`, `static/today.css`). They need no sign-in to play; points go to the same table as the other games, and the server checks them.
 - Dialect (`static/dialect.js`, words in `static/dialect-words.js`): three local words a day, the reader touches a district on the map. 10 points for a right district, 5 for its neighbour. 75 words last 25 days, then they return. **A new word needs a source in `FROM`**, and all the districts that the source names; add words in groups of three, at the end.
@@ -181,7 +189,7 @@ Once a week the first visitor's request copies the tables into a second D1 datab
 - Birdsong: kvgarlic, freesound.org/s/156826 (CC0), from the Blanket app.
 - News photos: Wikimedia Commons, free licences only. Each one keeps its photographer and licence beside it and is labelled as a file photo. Real events are never pictured with generated images.
 - District map in the dialect game: DataMeet, Maps of India (CC BY 2.5 IN), simplified. Its credit stands under the map.
-- Fonts: Anek and Noto Serif Malayalam (OFL).
+- Fonts: Anek and Noto Serif Malayalam; in the Grade 1 game Baloo Chettan 2, Noto Sans Malayalam and Noto Naskh Arabic (all OFL).
 
 ## Broken Malayalam letters
 A vowel sign with no letter to sit on ("50-" and a sign) shows as a dotted circle on iPhones. `static/letters.js` mends this, and doubled or swapped signs, in every page the build saves, in AI stories, in what readers and the editor type, and in what the browser draws. In code, write "first", "second" with `nth()`; a test stops lone signs.

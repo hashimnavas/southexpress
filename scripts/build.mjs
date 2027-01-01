@@ -364,6 +364,12 @@ if (preview) {
   rmSync(join(OUT, 'logo.png'), { force: true });
   for (const f of ['manifest.webmanifest', '404.html', 'fonts/OFL-Anek.txt', 'fonts/OFL-NotoSerif.txt', 'share.png']) rmSync(join(OUT, f), { force: true });
 }
+// The Grade 1 game works without internet: its service worker keeps the list of all its files, and a new version when one of them changes.
+{
+  const at = join(OUT, 'grade1'), list = readdirSync(at, { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && f.name !== 'sw.js').map((f) => join(f.parentPath, f.name).slice(at.length + 1).replaceAll('\\', '/')).filter((f) => !f.startsWith('lock')).sort();
+  const sum = createHash('sha1'); for (const f of list) sum.update(f).update(readFileSync(join(at, f)));
+  writeFileSync(join(at, 'sw.js'), readFileSync(join(at, 'sw.js'), 'utf8').replace("'__VERSION__'", `'${sum.digest('hex').slice(0, 12)}'`).replace('[/* files */]', JSON.stringify(list.map((f) => (f === 'index.html' ? './' : f)))));
+}
 const files = count(OUT);
 if (files > 19500) throw new Error(`${files} files; Cloudflare's free plan allows 20,000. Lower maxFiles in config.json.`);
 console.log(`Built ${posts.length} stories, ${files} files in ${preview ? 'preview' : 'dist'}/`);
