@@ -1,19 +1,18 @@
 // Records the sounds of the Grade 1 game with the free Gemini voices, many words in one recording. Runs in GitHub (.github/workflows/grade1-sounds.yml).
-// node tools/grade1/record.mjs <folder> [most recordings] [voice models]: skips the groups that are already in the folder.
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+// node tools/grade1/record.mjs <folder> [most recordings] [voice models]: skips the sounds that are already in the folder.
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { asWav, seconds, VOICES } from '../../scripts/lib/radio.mjs';
 import { ITEMS, SAY } from '../../static/grade1/items.js';
 const [dir, most = '4', models = ''] = process.argv.slice(2), key = process.env.GEMINI_API_KEY, API = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const all = Object.values(ITEMS), cut = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
-const LATE = ['write', 'hearwrite']; // recorded after the others
 const end = (s) => (/[.!?؟]$/.test(s) ? s : `${s}.`);
-export const groups = () => [
-  ...cut(all.filter((x) => x.kind === 'letter'), 14).map((g, i) => [`letters-${i + 1}`, g.map((x) => [x.id, x.t])]),
-  ...cut(all.filter((x) => x.l === 'ml' && x.kind === 'word'), 18).map((g, i) => [`ml-${i + 1}`, g.map((x) => [x.id, x.t])]),
-  ...cut(all.filter((x) => x.l === 'ar'), 18).map((g, i) => [`ar-${i + 1}`, g.map((x) => [x.id, x.t])]),
-  ...[['say', (k) => !LATE.includes(k)], ['say-2', (k) => LATE.includes(k)]].map(([g, ok]) => [g, Object.entries(SAY).filter(([k]) => ok(k)).map(([id, t]) => [`say-${id}`, t])]),
-];
+// Everything that is in none of the recordings of the folder yet, up to 18 sounds a time, each kind by itself.
+export function groups(dir) {
+  const files = dir && existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')) : [], done = new Set(files.flatMap((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')).list.map(([id]) => id)));
+  const kinds = { mlletters: all.filter((x) => x.kind === 'letter' && x.l === 'ml'), ml: all.filter((x) => x.kind === 'word' && x.l === 'ml'), arletters: all.filter((x) => x.kind === 'letter' && x.l === 'ar'), ar: all.filter((x) => x.kind === 'word' && x.l === 'ar'), say: Object.entries(SAY).map(([k, t]) => ({ id: `say-${k}`, t })) }, free = (k) => { let i = 1; while (files.includes(`${k}-${i}.json`)) i++; return i; };
+  return Object.entries(kinds).flatMap(([k, list]) => cut(list.filter((x) => !done.has(x.id)), 18).map((g, i) => [`${k}-${free(k) + i}`, g.map((x) => [x.id, x.voice || x.t])]));
+}
 async function speak(text, model) {
   const old = model.includes('3.1');
   const r = await fetch(`${API}${model}:generateContent`, {
@@ -40,7 +39,7 @@ async function hear(wav) {
 if (dir) {
   mkdirSync(dir, { recursive: true });
   let left = Number(most); const voices = models ? models.split(',') : [...VOICES].reverse();
-  for (const [name, list] of groups()) {
+  for (const [name, list] of groups(dir)) {
     const file = join(dir, `${name}.wav`);
     if (existsSync(file) || !left) continue;
     for (const model of voices) try {
