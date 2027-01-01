@@ -1,0 +1,27 @@
+{
+ "model": "gemini-3.1-flash-tts-preview",
+ "sec": 12.52,
+ "list": [
+  [
+   "say-write",
+   "Now write it yourself!"
+  ],
+  [
+   "say-hearwrite",
+   "Write what you hear!"
+  ]
+ ],
+ "check": {
+  "model": "gemini-3.5-flash",
+  "heard": [
+   {
+    "start": 0,
+    "heard": "Now write it yourself."
+   },
+   {
+    "start": 8,
+    "heard": "Write what you hear."
+   }
+  ]
+ }
+}
