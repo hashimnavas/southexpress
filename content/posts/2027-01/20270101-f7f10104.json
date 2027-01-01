@@ -1,0 +1,38 @@
+{
+ "id": "f7f101045e",
+ "slug": "20270101-f7f10104",
+ "ai": true,
+ "brief": true,
+ "title": "കൊച്ചിയിൽ മൂന്നുനില കെട്ടിടത്തിൽ തീപിടിത്തം: ഫയർഫോഴ്സ് ഉദ്യോഗസ്ഥന് പരിക്ക്",
+ "summary": "കൊച്ചിയിലെ മൂന്നുനില കെട്ടിടത്തിലുണ്ടായ വൻ തീപിടിത്തത്തിൽ ഒരു ഫയർഫോഴ്സ് ഉദ്യോഗസ്ഥന് പരിക്കേറ്റു. അപകടത്തിൽ വാഹനങ്ങൾ കത്തിനശിച്ചു.",
+ "body": [
+  "കൊച്ചിയിലെ മൂന്നുനില കെട്ടിടത്തിലുണ്ടായ വൻ തീപിടിത്തത്തിൽ ഒരു ഫയർഫോഴ്സ് ഉദ്യോഗസ്ഥന് പരിക്കേറ്റു. അപകടത്തിൽ വാഹനങ്ങൾ കത്തിനശിച്ചു."
+ ],
+ "section": "districts",
+ "district": "ernakulam",
+ "importance": 4,
+ "date": "2027-01-01T05:11:38.718Z",
+ "links": [
+  {
+   "name": "thehindu.com",
+   "url": "https://www.thehindu.com/news/national/kerala/major-fire-breaks-out-at-three-storey-building-in-kochi-firefighter-injured/article71878990.ece",
+   "title": "Major fire breaks out at three-storey building in Kochi; firefighter injured"
+  },
+  {
+   "name": "mathrubhumi.com",
+   "url": "https://www.mathrubhumi.com/news/kerala/kochi-vyttila-thammanam-building-fire-news-v0zykf4d",
+   "title": "കൊച്ചിയിൽ മൂന്നുനില കെട്ടിടത്തിൽ വൻ തീപ്പിടിത്തം; വാഹനങ്ങൾ കത്തിനശിച്ചു; ഫയർഫോഴ്സ് ഉദ്യോഗസ്ഥന് പരിക്ക്"
+  }
+ ],
+ "topic": "Fire",
+ "photo": {
+  "src": "/photos/d850c3bda974.jpg",
+  "w": 1280,
+  "h": 960,
+  "title": "Marine Drive Kochi 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Marine_Drive_Kochi_02.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "Ganesh Mohan T"
+ }
+}

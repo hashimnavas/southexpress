@@ -3,15 +3,30 @@
  "slug": "20261231-c3c498d9",
  "ai": true,
  "brief": true,
- "title": "ഇറാനിൽ വൻ തീപിടിത്തം: ഹോർമുസ് കടലിടുക്കിൽ ടാങ്കറുകൾ തകർന്നു",
- "summary": "ഹോർമുസ് കടലിടുക്കിൽ നാവിക മൈനുകളിൽ കൂട്ടിയിടിച്ചതിനെ തുടർന്ന് 7 എണ്ണപ്പാത്രങ്ങളിൽ (ടാങ്കറുകളിൽ) വൻ തീപിടിത്തമുണ്ടായി. ഒമാൻ തീരത്ത് ദക്ഷിണ കൊറിയൻ നാവിക സംഘം എത്തിയതിൽ ഇറാൻ മുന്നറിയിപ്പ് നൽകിയിട്ടുണ്ട്.",
+ "title": "ഹോർമുസ് കടലിടുക്കിൽ ആക്രമണം: രണ്ട് ഇന്ത്യൻ നാവികരെ കാണാതായി",
+ "summary": "ഹോർമുസ് കടലിടുക്കിന് സമീപം എണ്ണ ടാങ്കറിന് നേരെയുണ്ടായ ആക്രമണത്തിന് പിന്നാലെ രണ്ട് ഇന്ത്യൻ നാവികരെ കാണാതായി.",
  "body": [
-  "ഹോർമുസ് കടലിടുക്കിൽ നാവിക മൈനുകളിൽ കൂട്ടിയിടിച്ചതിനെ തുടർന്ന് 7 എണ്ണപ്പാത്രങ്ങളിൽ (ടാങ്കറുകളിൽ) വൻ തീപിടിത്തമുണ്ടായി. ഒമാൻ തീരത്ത് ദക്ഷിണ കൊറിയൻ നാവിക സംഘം എത്തിയതിൽ ഇറാൻ മുന്നറിയിപ്പ് നൽകിയിട്ടുണ്ട്."
+  "ഹോർമുസ് കടലിടുക്കിന് സമീപം എണ്ണ ടാങ്കറിന് നേരെയുണ്ടായ ആക്രമണത്തിന് പിന്നാലെ രണ്ട് ഇന്ത്യൻ നാവികരെ കാണാതായി."
  ],
  "section": "gulf",
  "importance": 4,
- "date": "2026-12-31T07:28:23.166Z",
+ "date": "2027-01-01T05:11:38.718Z",
  "links": [
+  {
+   "name": "hindustantimes.com",
+   "url": "https://www.hindustantimes.com/india-news/two-indian-seafarers-missing-after-liberia-flagged-tanker-hit-near-strait-of-hormuz-101798769540338.html",
+   "title": "Two Indian seafarers missing after oil tanker hit near Strait of Hormuz"
+  },
+  {
+   "name": "tribuneindia.com",
+   "url": "https://www.tribuneindia.com/news/india/2-indian-seafarers-missing-after-oil-tanker-attacked-in-strait-of-hormuz/",
+   "title": "2 Indian seafarers missing after oil tanker attacked in Strait of Hormuz"
+  },
+  {
+   "name": "moneycontrol.com",
+   "url": "https://www.moneycontrol.com/world/two-indian-seafarers-missing-after-oil-tanker-attacked-in-strait-of-hormuz-article-14114784.html",
+   "title": "Two Indian seafarers missing after oil tanker attacked in Strait of Hormuz"
+  },
   {
    "name": "suprabhaatham.com",
    "url": "https://www.suprabhaatham.com/details/480531/south-korean-naval-contingent-off-oman-coast-iran-issues-warning",
@@ -23,5 +38,14 @@
    "title": "Iran: Fire breaks out in 7 tankers after colliding with naval mines in the Strait of Hormuz"
   }
  ],
- "topic": "Ships"
+ "topic": "Ships",
+ "first": "2026-12-31T07:28:23.166Z",
+ "earlier": [
+  {
+   "at": "2026-12-31T07:28:23.166Z",
+   "text": [
+    "ഹോർമുസ് കടലിടുക്കിൽ നാവിക മൈനുകളിൽ കൂട്ടിയിടിച്ചതിനെ തുടർന്ന് 7 എണ്ണപ്പാത്രങ്ങളിൽ (ടാങ്കറുകളിൽ) വൻ തീപിടിത്തമുണ്ടായി. ഒമാൻ തീരത്ത് ദക്ഷിണ കൊറിയൻ നാവിക സംഘം എത്തിയതിൽ ഇറാൻ മുന്നറിയിപ്പ് നൽകിയിട്ടുണ്ട്."
+   ]
+  }
+ ]
 }
