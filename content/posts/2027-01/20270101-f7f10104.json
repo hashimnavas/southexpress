@@ -3,16 +3,26 @@
  "slug": "20270101-f7f10104",
  "ai": true,
  "brief": true,
- "title": "കൊച്ചിയിൽ മൂന്നുനില കെട്ടിടത്തിൽ തീപിടിത്തം: ഫയർഫോഴ്സ് ഉദ്യോഗസ്ഥന് പരിക്ക്",
- "summary": "കൊച്ചിയിലെ മൂന്നുനില കെട്ടിടത്തിലുണ്ടായ വൻ തീപിടിത്തത്തിൽ ഒരു ഫയർഫോഴ്സ് ഉദ്യോഗസ്ഥന് പരിക്കേറ്റു. അപകടത്തിൽ വാഹനങ്ങൾ കത്തിനശിച്ചു.",
+ "title": "കൊച്ചി തമ്മനത്ത് കടയിൽ തീപിടിത്തം; ഫയർമാന് പരിക്ക്",
+ "summary": "കൊച്ചി തമ്മനത്തെ വ്യാപാരസ്ഥാപനത്തിൽ വൻ തീപിടിത്തമുണ്ടായി. രക്ഷാപ്രവർത്തനത്തിനിടെ ഫയർഫോഴ്സ് ഉദ്യോഗസ്ഥന് പരിക്കേറ്റു.",
  "body": [
-  "കൊച്ചിയിലെ മൂന്നുനില കെട്ടിടത്തിലുണ്ടായ വൻ തീപിടിത്തത്തിൽ ഒരു ഫയർഫോഴ്സ് ഉദ്യോഗസ്ഥന് പരിക്കേറ്റു. അപകടത്തിൽ വാഹനങ്ങൾ കത്തിനശിച്ചു."
+  "കൊച്ചി തമ്മനത്തെ വ്യാപാരസ്ഥാപനത്തിൽ വൻ തീപിടിത്തമുണ്ടായി. രക്ഷാപ്രവർത്തനത്തിനിടെ ഫയർഫോഴ്സ് ഉദ്യോഗസ്ഥന് പരിക്കേറ്റു."
  ],
  "section": "districts",
  "district": "ernakulam",
  "importance": 4,
- "date": "2027-01-01T05:11:38.718Z",
+ "date": "2027-01-01T08:42:01.011Z",
  "links": [
+  {
+   "name": "manoramanews.com",
+   "url": "https://www.manoramanews.com/kerala/latest/2027/01/01/thammanam-fire-oubreak-commercial-shope.html",
+   "title": "തമ്മനത്ത് വ്യാപാരസ്ഥാപനത്തില്‍ വന്‍ തീപിടിത്തം; ഫയര്‍മാന് പരുക്ക്"
+  },
+  {
+   "name": "sirajlive.com",
+   "url": "https://www.sirajlive.com/massive-fire-at-hardware-shop-in-thammanam-kochi-fireman-injured-in-explosion.html",
+   "title": "തമ്മനത്ത് കടയില്‍ വന്‍ തീപ്പിടുത്തം; ഫയര്‍മാന് പരുക്ക്"
+  },
   {
    "name": "thehindu.com",
    "url": "https://www.thehindu.com/news/national/kerala/major-fire-breaks-out-at-three-storey-building-in-kochi-firefighter-injured/article71878990.ece",
@@ -34,5 +44,14 @@
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "credit": "Ganesh Mohan T"
- }
+ },
+ "first": "2027-01-01T05:11:38.718Z",
+ "earlier": [
+  {
+   "at": "2027-01-01T05:11:38.718Z",
+   "text": [
+    "കൊച്ചിയിലെ മൂന്നുനില കെട്ടിടത്തിലുണ്ടായ വൻ തീപിടിത്തത്തിൽ ഒരു ഫയർഫോഴ്സ് ഉദ്യോഗസ്ഥന് പരിക്കേറ്റു. അപകടത്തിൽ വാഹനങ്ങൾ കത്തിനശിച്ചു."
+   ]
+  }
+ ]
 }

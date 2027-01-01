@@ -3,15 +3,41 @@
  "slug": "20261231-5dcfd71b",
  "ai": true,
  "brief": true,
- "title": "ഇറാനെതിരെ ട്രംപ് സൈനിക നീക്കം പരിശോധിക്കുന്നു; എണ്ണവില ഉയർന്നു",
- "summary": "ഇറാനെതിരെ വീണ്ടും വ്യോമാക്രമണം നടത്തുന്നതിനെക്കുറിച്ച് അമേരിക്കൻ പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് സുരക്ഷാ ചർച്ചകൾ നടത്തി. ആഗോള വിപണിയിൽ അസംസ്കൃത എണ്ണവില 4 ശതമാനം വരെ വർധിച്ചു.",
+ "title": "ഇറാനെതിരെ ഉടൻ ആക്രമണമുണ്ടാകില്ലെന്ന് ഡോണൾഡ് ട്രംപ്",
+ "summary": "ഇറാനെതിരെയുള്ള സൈനിക നീക്കം ഉടനടിയുണ്ടാകില്ലെന്ന് യുഎസ് പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് വ്യക്തമാക്കി. ഇറാന്റെ ഭാഗത്തുനിന്ന് അപമര്യാദയായ പെരുമാറ്റമുണ്ടാകുന്നുവെന്ന് ട്രംപ് കുറ്റപ്പെടുത്തി. അതേസമയം ഭീഷണി വേണ്ടെന്നും ഏത് സാഹചര്യത്തെയും നേരിടാൻ തയ്യാറാണെന്നും ഇറാനും പ്രതികരിച്ചു.",
  "body": [
-  "ഇറാനെതിരെ വീണ്ടും വ്യോമാക്രമണം നടത്തുന്നതിനെക്കുറിച്ച് അമേരിക്കൻ പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് സുരക്ഷാ ചർച്ചകൾ നടത്തി. ആഗോള വിപണിയിൽ അസംസ്കൃത എണ്ണവില 4 ശതമാനം വരെ വർധിച്ചു."
+  "ഇറാനെതിരെയുള്ള സൈനിക നീക്കം ഉടനടിയുണ്ടാകില്ലെന്ന് യുഎസ് പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് വ്യക്തമാക്കി. ഇറാന്റെ ഭാഗത്തുനിന്ന് അപമര്യാദയായ പെരുമാറ്റമുണ്ടാകുന്നുവെന്ന് ട്രംപ് കുറ്റപ്പെടുത്തി. അതേസമയം ഭീഷണി വേണ്ടെന്നും ഏത് സാഹചര്യത്തെയും നേരിടാൻ തയ്യാറാണെന്നും ഇറാനും പ്രതികരിച്ചു.",
+  "മേഖലാതല ചർച്ചകൾക്ക് ഇറാൻ ശ്രമം നടത്തുന്നുണ്ട്."
  ],
  "section": "world",
  "importance": 4,
- "date": "2026-12-31T07:28:23.166Z",
+ "date": "2027-01-01T08:42:01.011Z",
  "links": [
+  {
+   "name": "mathrubhumi.com",
+   "url": "https://www.mathrubhumi.com/news/world/is-us-plans-new-attack-on-iran-hye69l7m",
+   "title": "ഇറാൻ അപമര്യാദയായി പെരുമാറുന്നെന്ന് ട്രംപ്; ഭീഷണി വേണ്ട, യുദ്ധത്തിന് തയ്യാറെന്ന് അരാഗ്ചി; വീണ്ടും സംഘർഷത്തിലേക്ക്?"
+  },
+  {
+   "name": "gulfnews.com",
+   "url": "https://gulfnews.com/world/mena/middle-east-war-trump-says-iran-misbehaving-as-tehran-turns-locked-and-loaded-threat-on-us-tanker-explosion-off-oman-1.500802199",
+   "title": "Middle East war: Trump says Iran 'misbehaving' as Tehran turns 'locked and loaded' threat on US; tanker explosion off Oman"
+  },
+  {
+   "name": "arabnews.com",
+   "url": "https://www.arabnews.com/middle-east/donald-trump-says-iran-strikes-not-imminent-as-tehran-seeks-regional-talks-3018466",
+   "title": "Donald Trump says Iran strikes not imminent as Tehran seeks regional talks"
+  },
+  {
+   "name": "bbc.co.uk",
+   "url": "https://www.bbc.co.uk/news/articles/ckeqqr4qwpv7o",
+   "title": "'Nothing imminent' planned against Iran, Trump says after reports he was weighing strikes"
+  },
+  {
+   "name": "bbc.com",
+   "url": "https://www.bbc.com/news/articles/ckeqqr4qwpv7o",
+   "title": "'Nothing imminent' planned against Iran, Trump says after reports he was weighing strikes"
+  },
   {
    "name": "arabnews.com",
    "url": "https://www.arabnews.com/business/oil-prices-up-nearly-4-following-report-that-us-is-weighing-new-iran-strikes-3018372",
@@ -28,5 +54,14 @@
    "title": "Trump holds security talks on fresh Iran strikes"
   }
  ],
- "topic": "Oil"
+ "topic": "Oil",
+ "first": "2026-12-31T07:28:23.166Z",
+ "earlier": [
+  {
+   "at": "2026-12-31T07:28:23.166Z",
+   "text": [
+    "ഇറാനെതിരെ വീണ്ടും വ്യോമാക്രമണം നടത്തുന്നതിനെക്കുറിച്ച് അമേരിക്കൻ പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് സുരക്ഷാ ചർച്ചകൾ നടത്തി. ആഗോള വിപണിയിൽ അസംസ്കൃത എണ്ണവില 4 ശതമാനം വരെ വർധിച്ചു."
+   ]
+  }
+ ]
 }

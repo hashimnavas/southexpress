@@ -3,15 +3,25 @@
  "slug": "20261231-c3c498d9",
  "ai": true,
  "brief": true,
- "title": "ഹോർമുസ് കടലിടുക്കിൽ കപ്പൽ ആക്രമണം: രണ്ടുപേരെ കാണാനില്ലെന്ന് റിപ്പോർട്ട്",
- "summary": "ഹോർമുസ് കടലിടുക്കിൽ കപ്പലിനുനേരെ ആക്രമണം നടന്നു. സംഭവത്തിൽ 13 ഇന്ത്യക്കാർ ആക്രമിക്കപ്പെടുകയും രണ്ടുപേരെ കാണാതാവുകയും ചെയ്തതായി റിപ്പോർട്ടുകളുണ്ട്.",
+ "title": "ഹോർമുസ് കടലിടുക്കിൽ കപ്പൽ ആക്രമണം: മൂന്നുപേരെ കാണാതായി",
+ "summary": "ഹോർമുസ് കടലിടുക്കിൽ ചരക്കുകപ്പലിനുനേരെ ആക്രമണം നടന്നു. രണ്ടു ഇന്ത്യക്കാരടക്കം മൂന്നുപേരെ കാണാതായതായി റിപ്പോർട്ടുണ്ട്.",
  "body": [
-  "ഹോർമുസ് കടലിടുക്കിൽ കപ്പലിനുനേരെ ആക്രമണം നടന്നു. സംഭവത്തിൽ 13 ഇന്ത്യക്കാർ ആക്രമിക്കപ്പെടുകയും രണ്ടുപേരെ കാണാതാവുകയും ചെയ്തതായി റിപ്പോർട്ടുകളുണ്ട്."
+  "ഹോർമുസ് കടലിടുക്കിൽ ചരക്കുകപ്പലിനുനേരെ ആക്രമണം നടന്നു. രണ്ടു ഇന്ത്യക്കാരടക്കം മൂന്നുപേരെ കാണാതായതായി റിപ്പോർട്ടുണ്ട്."
  ],
  "section": "gulf",
  "importance": 4,
- "date": "2027-01-01T06:57:07.308Z",
+ "date": "2027-01-01T08:42:01.011Z",
  "links": [
+  {
+   "name": "mathrubhumi.com",
+   "url": "https://www.mathrubhumi.com/news/india/two-indian-seafarers-missing-mt-al-faya-attack-ptimlyzju8zb9",
+   "title": "ഹോർമുസിൽ ചരക്കു കപ്പലിനുനേരെ ആക്രമണം; രണ്ട് ഇന്ത്യക്കാരടക്കം മൂന്നുപേരെ കാണാതായി"
+  },
+  {
+   "name": "gulfnews.com",
+   "url": "https://gulfnews.com/world/mena/middle-east-war-trump-says-iran-misbehaving-as-tehran-turns-locked-and-loaded-threat-on-us-tanker-explosion-off-oman-1.500802199",
+   "title": "Middle East war: Trump says Iran 'misbehaving' as Tehran turns 'locked and loaded' threat on US; tanker explosion off Oman"
+  },
   {
    "name": "manoramanews.com",
    "url": "https://www.manoramanews.com/gulf-and-global/world/2027/01/01/hormuz-ship-attack-13-indians-on-board-two-missing-after-liberian-flagged-vessel-hit.html",
@@ -41,16 +51,17 @@
    "name": "suprabhaatham.com",
    "url": "https://www.suprabhaatham.com/details/480531/south-korean-naval-contingent-off-oman-coast-iran-issues-warning",
    "title": "ഒമാൻ തീരത്ത് ദക്ഷിണ കൊറിയൻ നാവിക സംഘം; മുന്നറിയിപ്പുമായി ഇറാൻ"
-  },
-  {
-   "name": "arabnews.com",
-   "url": "https://www.arabnews.com/middle-east/iran-says-seven-tankers-caught-fire-after-hitting-naval-mines-in-hormuz-3018371",
-   "title": "Iran: Fire breaks out in 7 tankers after colliding with naval mines in the Strait of Hormuz"
   }
  ],
  "topic": "Ships",
  "first": "2026-12-31T07:28:23.166Z",
  "earlier": [
+  {
+   "at": "2027-01-01T06:57:07.308Z",
+   "text": [
+    "ഹോർമുസ് കടലിടുക്കിൽ കപ്പലിനുനേരെ ആക്രമണം നടന്നു. സംഭവത്തിൽ 13 ഇന്ത്യക്കാർ ആക്രമിക്കപ്പെടുകയും രണ്ടുപേരെ കാണാതാവുകയും ചെയ്തതായി റിപ്പോർട്ടുകളുണ്ട്."
+   ]
+  },
   {
    "at": "2027-01-01T05:11:38.718Z",
    "text": [

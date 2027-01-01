@@ -3,15 +3,25 @@
  "slug": "20261231-12dad3fe",
  "ai": true,
  "brief": true,
- "title": "ഐസിഐസിഐ ബാങ്കിന്റെ സേവനങ്ങൾ തടസ്സപ്പെട്ടു",
- "summary": "സാങ്കേതിക തകരാറിനെ തുടർന്ന് ഐസിഐസിഐ ബാങ്കിന്റെ ഓൺ‌ലൈൻ, മൊബൈൽ ബാങ്കിങ് സേവനങ്ങൾ തടസ്സപ്പെട്ടു. ഇത് സൈബർ ആക്രമണമല്ലെന്ന് ബാങ്ക് വക്താവ് വ്യക്തമാക്കി.",
+ "title": "ഐസിഐസിഐ ബാങ്കിന്റെ ഡിജിറ്റൽ സേവനങ്ങൾ പുനഃസ്ഥാപിച്ചു",
+ "summary": "ഡിസംബർ 31-ന് മണിക്കൂറുകളോളം തടസ്സപ്പെട്ട ഡിജിറ്റൽ ബാങ്കിങ് സേവനങ്ങളും ഐമൊബൈൽ ആപ്പും ഐസിഐസിഐ ബാങ്ക് പൂർണ്ണമായി പുനഃസ്ഥാപിച്ചു.",
  "body": [
-  "സാങ്കേതിക തകരാറിനെ തുടർന്ന് ഐസിഐസിഐ ബാങ്കിന്റെ ഓൺ‌ലൈൻ, മൊബൈൽ ബാങ്കിങ് സേവനങ്ങൾ തടസ്സപ്പെട്ടു. ഇത് സൈബർ ആക്രമണമല്ലെന്ന് ബാങ്ക് വക്താവ് വ്യക്തമാക്കി."
+  "ഡിസംബർ 31-ന് മണിക്കൂറുകളോളം തടസ്സപ്പെട്ട ഡിജിറ്റൽ ബാങ്കിങ് സേവനങ്ങളും ഐമൊബൈൽ ആപ്പും ഐസിഐസിഐ ബാങ്ക് പൂർണ്ണമായി പുനഃസ്ഥാപിച്ചു."
  ],
  "section": "india",
  "importance": 4,
- "date": "2026-12-31T15:10:24.200Z",
+ "date": "2027-01-01T08:42:01.011Z",
  "links": [
+  {
+   "name": "prokerala.com",
+   "url": "https://www.prokerala.com/news/articles/a1856030.html",
+   "title": "ICICI Bank restores digital banking services after hours-long New Year's Eve outage"
+  },
+  {
+   "name": "livemint.com",
+   "url": "https://www.livemint.com/technology/tech-news/icici-bank-outage-resolved-imobile-app-and-digital-banking-services-fully-restored-after-december-31-disruption-11798787043744.html",
+   "title": "ICICI Bank outage resolved: iMobile app and digital banking services fully restored after December 31 disruption"
+  },
   {
    "name": "prokerala.com",
    "url": "https://www.prokerala.com/news/articles/a1855874.html",
@@ -41,21 +51,17 @@
    "name": "livemint.com",
    "url": "https://www.livemint.com/industry/banking/icici-bank-outage-today-customers-report-imobile-app-issues-what-happened-on-december-31-11798712523652.html",
    "title": "ICICI Bank outage today: Customers report iMobile app issues- What happened on December 31?"
-  },
-  {
-   "name": "hindustantimes.com",
-   "url": "https://www.hindustantimes.com/india-news/icici-bank-customers-report-app-outage-login-issues-on-new-years-eve-101798716144877.html",
-   "title": "ICICI Bank customers report app outage, login issues on New Year's Eve"
-  },
-  {
-   "name": "deccanchronicle.com",
-   "url": "https://www.deccanchronicle.com/business/companies/icici-bank-hit-by-outage-as-internet-banking-mobile-app-go-down-2018896",
-   "title": "ICICI Bank Hit by Outage as Internet Banking, Mobile App Go Down"
   }
  ],
  "topic": "Computers",
  "first": "2026-12-31T13:25:00.369Z",
  "earlier": [
+  {
+   "at": "2026-12-31T15:10:24.200Z",
+   "text": [
+    "സാങ്കേതിക തകരാറിനെ തുടർന്ന് ഐസിഐസിഐ ബാങ്കിന്റെ ഓൺ‌ലൈൻ, മൊബൈൽ ബാങ്കിങ് സേവനങ്ങൾ തടസ്സപ്പെട്ടു. ഇത് സൈബർ ആക്രമണമല്ലെന്ന് ബാങ്ക് വക്താവ് വ്യക്തമാക്കി."
+   ]
+  },
   {
    "at": "2026-12-31T13:25:00.369Z",
    "text": [
