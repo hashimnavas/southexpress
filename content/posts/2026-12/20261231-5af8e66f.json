@@ -3,16 +3,41 @@
  "slug": "20261231-5af8e66f",
  "ai": true,
  "brief": true,
- "title": "കശ്മീരിൽ ഗുരെസ് താഴ്‌വരയിലെ ഗ്രാമം മഞ്ഞിനടിയിലായി; 31 മരണം",
- "summary": "ജമ്മു കശ്മീരിലെ ഗുരെസ് മേഖലയിലുണ്ടായ വൻ ഹിമപാതത്തിൽ ഒരു ഗ്രാമം മഞ്ഞിനടിയിലായി 31 പേർ മരിച്ചു. 25-ഓളം പേരെ കാണാതായിട്ടുണ്ട്. പ്രദേശത്ത് രക്ഷാപ്രവർത്തനം ശക്തമാക്കി.",
+ "title": "കശ്മീരിൽ ഹിമപാതം: മരണസംഖ്യ 60 കടന്നു",
+ "summary": "ജമ്മു കശ്മീരിലെ ഗുരെസ് താഴ്‌വരയിലുണ്ടായ ഹിമപാതത്തിൽ മരിച്ചവരുടെ എണ്ണം 60 കടന്നു. ഗ്രാമം മഞ്ഞിനടിയിലായ ദുരന്തത്തിൽ കനത്ത നാശനഷ്ടമാണ് റിപ്പോർട്ട് ചെയ്തിരിക്കുന്നത്.",
  "body": [
-  "ജമ്മു കശ്മീരിലെ ഗുരെസ് മേഖലയിലുണ്ടായ വൻ ഹിമപാതത്തിൽ ഒരു ഗ്രാമം മഞ്ഞിനടിയിലായി 31 പേർ മരിച്ചു. 25-ഓളം പേരെ കാണാതായിട്ടുണ്ട്. പ്രദേശത്ത് രക്ഷാപ്രവർത്തനം ശക്തമാക്കി.",
-  "ഹിമപാത ദുരന്തത്തിന്റെ പശ്ചാത്തലത്തിൽ കശ്മീരിലെ എല്ലാ പുതുവത്സരാഘോഷങ്ങളും റദ്ദാക്കി. അമിത് ഷാ ഒമർ അബ്ദുല്ലയുമായി കൂടിക്കാഴ്ച നടത്തി. ദുരന്തത്തിൽ 18 പേർക്ക് പരിക്കേറ്റു."
+  "ജമ്മു കശ്മീരിലെ ഗുരെസ് താഴ്‌വരയിലുണ്ടായ ഹിമപാതത്തിൽ മരിച്ചവരുടെ എണ്ണം 60 കടന്നു. ഗ്രാമം മഞ്ഞിനടിയിലായ ദുരന്തത്തിൽ കനത്ത നാശനഷ്ടമാണ് റിപ്പോർട്ട് ചെയ്തിരിക്കുന്നത്.",
+  "ഹിമപാതത്തെ തുടർന്ന് ജമ്മു കശ്മീരിലെ 12 ജില്ലകളിൽ ജാഗ്രതാ നിർദേശം നൽകിയിട്ടുണ്ട്."
  ],
  "section": "india",
  "importance": 5,
- "date": "2026-12-31T20:25:54.748Z",
+ "date": "2027-01-01T03:26:40.098Z",
  "links": [
+  {
+   "name": "gdnonline.com",
+   "url": "https://www.gdnonline.com/Details/1417373",
+   "title": "World News: Avalanche kills 65 in Kashmir"
+  },
+  {
+   "name": "bbc.com",
+   "url": "https://www.bbc.com/news/articles/cw0778394981o",
+   "title": "Kashmir avalanche: At least 60 dead after avalanche buries Gurez village"
+  },
+  {
+   "name": "bbc.co.uk",
+   "url": "https://www.bbc.co.uk/news/articles/cw0778394981o",
+   "title": "Kashmir avalanche: At least 60 dead after avalanche buries Gurez village"
+  },
+  {
+   "name": "dw.com",
+   "url": "https://www.dw.com/en/india-news-scores-dead-after-avalanche-buries-kashmir-village/live-80323748",
+   "title": "India: Scores dead in Kashmir after avalanche"
+  },
+  {
+   "name": "thehindu.com",
+   "url": "https://www.thehindu.com/news/national/jammu-and-kashmir/jammu-kashmir-bandipora-gurez-avalanche-death-toll-rescue-operations-weather-today-live-updates-january-1-2027/article71878842.ece",
+   "title": "J&K avalanche LIVE updates: Avalanche warning sounded for 12 districts of Jammu and Kashmir"
+  },
   {
    "name": "manoramanews.com",
    "url": "https://www.manoramanews.com/india/states/2026/12/31/kashmir-gurez-valley-avalanche-gund-gul-sheikh-village-65-dead.html",
@@ -27,31 +52,6 @@
    "name": "omanobserver.om",
    "url": "https://www.omanobserver.om/article/1201909/world/asia/avalanche-buries-kashmir-village-28-dead-and-60-missing",
    "title": "Avalanche buries Kashmir village, 28 dead and 60 missing"
-  },
-  {
-   "name": "tribuneindia.com",
-   "url": "https://www.tribuneindia.com/news/j-k/all-new-year-celebrations-cancelled-in-kashmir-over-gurez-tragedy/",
-   "title": "All New Year celebrations cancelled in Kashmir over Gurez tragedy"
-  },
-  {
-   "name": "livemint.com",
-   "url": "https://www.livemint.com/news/india/jk-avalanche-tragedy-31-killed-over-25-trapped-in-gurez-village-army-iaf-step-up-rescue-operations-11798739170150.html",
-   "title": "J&K avalanche tragedy: 31 killed, over 25 trapped in Gurez; Army, IAF step up rescue operations"
-  },
-  {
-   "name": "hindustantimes.com",
-   "url": "https://www.hindustantimes.com/india-news/31-dead-25-missing-in-remote-kashmir-village-as-reports-of-gurez-valley-avalanche-emerge-after-3-days-101798738240275.html",
-   "title": "31 dead, 25 missing in remote Kashmir village as reports of avalanche emerge after 3 days"
-  },
-  {
-   "name": "mathrubhumi.com",
-   "url": "https://www.mathrubhumi.com/news/india/omar-abdullah-amit-shah-gurez-avalanche-central-aid-ghe8vf2k",
-   "title": "ഗുരെസ് ഹിമപാതം: കണ്ടെത്തിയത് 31 മൃതദേഹങ്ങൾ, അടിയന്തിര കേന്ദ്രസഹായം തേടി ഒമർ അബ്ദുള്ള, അമിത് ഷായുമായി കൂടിക്കാഴ്ച നടത്തി"
-  },
-  {
-   "name": "suprabhaatham.com",
-   "url": "https://www.suprabhaatham.com/details/480601/gurez-avalanche-death-toll-rises-to-65-local-resident-walks-kilometres-to-report",
-   "title": "ഗതാഗതം തടസപ്പെട്ടു, ഗുരെസിലെ ഹിമപാത അപകട വിവരമറിയിക്കാന്‍ കിലോമീറ്ററുകള്‍ നടന്നെത്തി പ്രദേശവാസി; മരണസംഖ്യ 65 ആയി"
   }
  ],
  "photo": {
@@ -66,6 +66,13 @@
  },
  "first": "2026-12-31T09:54:00.514Z",
  "earlier": [
+  {
+   "at": "2026-12-31T20:25:54.748Z",
+   "text": [
+    "ജമ്മു കശ്മീരിലെ ഗുരെസ് മേഖലയിലുണ്ടായ വൻ ഹിമപാതത്തിൽ ഒരു ഗ്രാമം മഞ്ഞിനടിയിലായി 31 പേർ മരിച്ചു. 25-ഓളം പേരെ കാണാതായിട്ടുണ്ട്. പ്രദേശത്ത് രക്ഷാപ്രവർത്തനം ശക്തമാക്കി.",
+    "ഹിമപാത ദുരന്തത്തിന്റെ പശ്ചാത്തലത്തിൽ കശ്മീരിലെ എല്ലാ പുതുവത്സരാഘോഷങ്ങളും റദ്ദാക്കി. അമിത് ഷാ ഒമർ അബ്ദുല്ലയുമായി കൂടിക്കാഴ്ച നടത്തി. ദുരന്തത്തിൽ 18 പേർക്ക് പരിക്കേറ്റു."
+   ]
+  },
   {
    "at": "2026-12-31T15:10:24.200Z",
    "text": [
