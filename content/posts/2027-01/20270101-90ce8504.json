@@ -1,0 +1,38 @@
+{
+ "id": "90ce8504db",
+ "slug": "20270101-90ce8504",
+ "ai": true,
+ "brief": true,
+ "title": "ബാങ്ക് ഓഫ് മഹാരാഷ്ട്രയിൽ സാങ്കേതിക തകരാർ; അക്കൗണ്ടുകളിൽ പൂജ്യം ബാലൻസ്",
+ "summary": "ബാങ്ക് ഓഫ് മഹാരാഷ്ട്രയിൽ ശമ്പളം ക്രെഡിറ്റ് ആയതിന് പിന്നാലെ അക്കൗണ്ടുകളിൽ പൂജ്യം ബാലൻസ് കാണിക്കുന്നതായി ഉപഭോക്താക്കൾ പരാതിപ്പെട്ടു. സംഭവത്തിൽ ബാങ്ക് വിശദീകരണം നൽകിയിട്ടുണ്ട്.",
+ "body": [
+  "ബാങ്ക് ഓഫ് മഹാരാഷ്ട്രയിൽ ശമ്പളം ക്രെഡിറ്റ് ആയതിന് പിന്നാലെ അക്കൗണ്ടുകളിൽ പൂജ്യം ബാലൻസ് കാണിക്കുന്നതായി ഉപഭോക്താക്കൾ പരാതിപ്പെട്ടു. സംഭവത്തിൽ ബാങ്ക് വിശദീകരണം നൽകിയിട്ടുണ്ട്.",
+  "മന്ത്രാലയ ജീവനക്കാരുടെ അക്കൗണ്ടുകളിലും ഇത്തരത്തിൽ ബാലൻസ് കുറവായി കാണിച്ചു. അതേസമയം, ബാങ്കുമായി ബന്ധപ്പെട്ട തട്ടിപ്പ് കേസിൽ ചൈനീസ് ബന്ധമുണ്ടെന്ന് പോലീസ് കണ്ടെത്തി."
+ ],
+ "section": "india",
+ "importance": 3,
+ "date": "2027-01-01T12:12:31.477Z",
+ "links": [
+  {
+   "name": "indiatimes.com",
+   "url": "https://timesofindia.indiatimes.com/technology/tech-news/some-bank-of-marashtra-customers-complain-of-zero-balance-in-their-accounts-after-salary-credit-bank-issues-clarification/articleshow/137222606.cms",
+   "title": "Some Bank of Marashtra customers complain of 'Zero balance' in their accounts after salary credit; Bank issues clarification"
+  },
+  {
+   "name": "thehindu.com",
+   "url": "https://www.thehindu.com/news/national/maharashtra/bank-of-maharashtra-fraud-cops-find-chinese-link-woman-accused-converted-crypto-into-cash/article71879852.ece",
+   "title": "Bank of Maharashtra fraud: Cops find Chinese link; woman accused 'converted' crypto into cash"
+  },
+  {
+   "name": "hindustantimes.com",
+   "url": "https://www.hindustantimes.com/india-news/bank-of-maharashtra-fraud-cops-find-chinese-link-woman-accused-converted-crypto-into-cash-101798798235573.html",
+   "title": "Bank of Maharashtra fraud: Cops find Chinese link; woman accused 'converted' crypto into cash"
+  },
+  {
+   "name": "livemint.com",
+   "url": "https://www.livemint.com/industry/banking/bank-of-maharashtra-glitch-mantralaya-employees-find-zero-balance-despite-salary-credits-report-11798792017955.html",
+   "title": "Bank of Maharashtra glitch? Mantralaya employees find zero balance despite salary credits: Report"
+  }
+ ],
+ "topic": "Money"
+}

@@ -3,15 +3,25 @@
  "slug": "20270101-f295843d",
  "ai": true,
  "brief": true,
- "title": "പ്രധാനമന്ത്രി നരേന്ദ്ര മോദിക്ക് ബംഗ്ലാദേശ് പ്രധാനമന്ത്രിയുടെ പുതുവത്സര സമ്മാനം",
- "summary": "ഇന്ത്യൻ പ്രധാനമന്ത്രി നരേന്ദ്ര മോദിക്ക് ബംഗ്ലാദേശ് പ്രധാനമന്ത്രി താരിഖ് റഹ്മാൻ പുതുവത്സര സമ്മാനങ്ങൾ അയച്ചു.",
+ "title": "ബംഗ്ലാദേശ് പ്രധാനമന്ത്രി നരേന്ദ്ര മോദിക്ക് പുതുവത്സരാശംസകൾ നേർന്നു",
+ "summary": "ബംഗ്ലാദേശ് പ്രധാനമന്ത്രി താരിഖ് റഹ്മാൻ ഇന്ത്യൻ പ്രധാനമന്ത്രി നരേന്ദ്ര മോദിക്ക് പുതുവത്സരാശംസകൾ നേർന്നു. ഇരുരാജ്യങ്ങളും തമ്മിലുള്ള ബന്ധം പുനഃക്രമീകരിക്കണമെന്ന് അദ്ദേഹം ആവശ്യപ്പെട്ടു.",
  "body": [
-  "ഇന്ത്യൻ പ്രധാനമന്ത്രി നരേന്ദ്ര മോദിക്ക് ബംഗ്ലാദേശ് പ്രധാനമന്ത്രി താരിഖ് റഹ്മാൻ പുതുവത്സര സമ്മാനങ്ങൾ അയച്ചു."
+  "ബംഗ്ലാദേശ് പ്രധാനമന്ത്രി താരിഖ് റഹ്മാൻ ഇന്ത്യൻ പ്രധാനമന്ത്രി നരേന്ദ്ര മോദിക്ക് പുതുവത്സരാശംസകൾ നേർന്നു. ഇരുരാജ്യങ്ങളും തമ്മിലുള്ള ബന്ധം പുനഃക്രമീകരിക്കണമെന്ന് അദ്ദേഹം ആവശ്യപ്പെട്ടു."
  ],
  "section": "india",
  "importance": 3,
- "date": "2027-01-01T05:11:38.718Z",
+ "date": "2027-01-01T12:12:31.477Z",
  "links": [
+  {
+   "name": "newindianexpress.com",
+   "url": "https://www.newindianexpress.com/india/2027/Jan/01/tarique-rahman-seeks-reset-in-india-bangladesh-ties-wishes-modi-on-new-year",
+   "title": "Tarique Rahman seeks reset in India-Bangladesh ties, wishes Modi on New Year"
+  },
+  {
+   "name": "hindustantimes.com",
+   "url": "https://www.hindustantimes.com/india-news/bangladesh-pm-tarique-rahman-calls-for-reset-in-ties-with-india-in-new-year-wish-to-pm-narendra-modi-101798798755699.html",
+   "title": "Bangladesh PM Tarique Rahman calls for 'reset' in ties with India in New Year wish to PM Modi"
+  },
   {
    "name": "tribuneindia.com",
    "url": "https://www.tribuneindia.com/news/india/amid-strained-ties-bangladesh-pm-tarique-rahman-sends-new-year-gifts-to-pm-narendra-modi/",
@@ -33,5 +43,14 @@
   "license": "CC BY 2.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
   "credit": "ASaber91"
- }
+ },
+ "first": "2027-01-01T05:11:38.718Z",
+ "earlier": [
+  {
+   "at": "2027-01-01T05:11:38.718Z",
+   "text": [
+    "ഇന്ത്യൻ പ്രധാനമന്ത്രി നരേന്ദ്ര മോദിക്ക് ബംഗ്ലാദേശ് പ്രധാനമന്ത്രി താരിഖ് റഹ്മാൻ പുതുവത്സര സമ്മാനങ്ങൾ അയച്ചു."
+   ]
+  }
+ ]
 }
