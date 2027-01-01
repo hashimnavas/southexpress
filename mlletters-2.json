@@ -1,7 +1,31 @@
 {
  "model": "gemini-3.1-flash-tts-preview",
- "sec": 1,
+ "sec": 28.96,
  "list": [
+  [
+   "tha",
+   "ത"
+  ],
+  [
+   "thu",
+   "തു"
+  ],
+  [
+   "thuu",
+   "തൂ"
+  ],
+  [
+   "thru",
+   "തൃ"
+  ],
+  [
+   "ka",
+   "ക"
+  ],
+  [
+   "ku",
+   "കു"
+  ],
   [
    "kuu",
    "കൂ"
@@ -16,7 +40,35 @@
   "heard": [
    {
     "start": 0,
-    "heard": "Hmm"
+    "heard": "ത"
+   },
+   {
+    "start": 3,
+    "heard": "തു"
+   },
+   {
+    "start": 7,
+    "heard": "തൂ"
+   },
+   {
+    "start": 11,
+    "heard": "തൃ"
+   },
+   {
+    "start": 15,
+    "heard": "ക"
+   },
+   {
+    "start": 19,
+    "heard": "കു"
+   },
+   {
+    "start": 23,
+    "heard": "കൂ"
+   },
+   {
+    "start": 27,
+    "heard": "കൃ"
    }
   ]
  }
