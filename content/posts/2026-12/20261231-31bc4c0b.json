@@ -3,15 +3,35 @@
  "slug": "20261231-31bc4c0b",
  "ai": true,
  "brief": true,
- "title": "ഇറാനെതിരെ വീണ്ടും ആക്രമണത്തിന് മുതിർന്ന് ട്രംപ്",
- "summary": "ഇറാനെതിരെ പുതിയ സൈനിക നീക്കങ്ങൾ നടത്തുന്നത് അമേരിക്കൻ പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് പരിശോധിക്കുന്നു. ഇതിനെത്തുടർന്ന് ആഗോള വിപണിയിൽ എണ്ണവിലയും ചെമ്പ് വിലയും വർധിച്ചു.",
+ "title": "ഇറാനെതിരെ സംയുക്ത ആക്രമണം നടത്തിയതായി ട്രംപ്; സ്ഫോടനങ്ങൾ",
+ "summary": "ഇറാനെതിരെ അമേരിക്കയും ഇസ്രയേലും ചേർന്ന് വ്യോമാക്രമണം നടത്തിയതായി യുഎസ് പ്രസിഡന്റ് ഡോണൾഡ് ട്രംപ് അറിയിച്ചു. ടെഹ്റാനിലും മഷ്ഹദിലും സ്ഫോടന ശബ്ദങ്ങൾ കേട്ടതായി റിപ്പോർട്ടുണ്ട്.",
  "body": [
-  "ഇറാനെതിരെ പുതിയ സൈനിക നീക്കങ്ങൾ നടത്തുന്നത് അമേരിക്കൻ പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് പരിശോധിക്കുന്നു. ഇതിനെത്തുടർന്ന് ആഗോള വിപണിയിൽ എണ്ണവിലയും ചെമ്പ് വിലയും വർധിച്ചു."
+  "ഇറാനെതിരെ അമേരിക്കയും ഇസ്രയേലും ചേർന്ന് വ്യോമാക്രമണം നടത്തിയതായി യുഎസ് പ്രസിഡന്റ് ഡോണൾഡ് ട്രംപ് അറിയിച്ചു. ടെഹ്റാനിലും മഷ്ഹദിലും സ്ഫോടന ശബ്ദങ്ങൾ കേട്ടതായി റിപ്പോർട്ടുണ്ട്."
  ],
  "section": "world",
  "importance": 5,
- "date": "2027-01-01T01:41:18.691Z",
+ "date": "2027-01-02T00:28:21.932Z",
  "links": [
+  {
+   "name": "arabnews.com",
+   "url": "https://www.arabnews.com/middle-east/president-trump-says-us-and-israel-have-launched-joint-campaign-against-iran-3018525",
+   "title": "President Trump says US and Israel have launched joint campaign against Iran"
+  },
+  {
+   "name": "dw.com",
+   "url": "https://www.dw.com/en/us-israel-launch-new-strikes-on-iran/live-80333504",
+   "title": "US and Israel launch new strikes on Iran, Trump says"
+  },
+  {
+   "name": "cbsnews.com",
+   "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/",
+   "title": "U.S. launches renewed airstrikes on Iran, President Trump confirms as explosions heard in Tehran, Mashhad"
+  },
+  {
+   "name": "theguardian.com",
+   "url": "https://www.theguardian.com/world/live/2027/jan/01/explosions-iran-tehran-cities-us-israel-military-operations",
+   "title": "Middle East crisis live: Trump says US conducted major strikes on Iran"
+  },
   {
    "name": "gdnonline.com",
    "url": "https://www.gdnonline.com/Details/1417376/US-explores-fresh-Iran-strikes",
@@ -35,6 +55,12 @@
  ],
  "first": "2026-12-31T06:23:36.683Z",
  "earlier": [
+  {
+   "at": "2027-01-01T01:41:18.691Z",
+   "text": [
+    "ഇറാനെതിരെ പുതിയ സൈനിക നീക്കങ്ങൾ നടത്തുന്നത് അമേരിക്കൻ പ്രസിഡന്റ് ഡൊണാൾഡ് ട്രംപ് പരിശോധിക്കുന്നു. ഇതിനെത്തുടർന്ന് ആഗോള വിപണിയിൽ എണ്ണവിലയും ചെമ്പ് വിലയും വർധിച്ചു."
+   ]
+  },
   {
    "at": "2026-12-31T06:23:36.683Z",
    "text": [

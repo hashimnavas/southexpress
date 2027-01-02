@@ -1,0 +1,37 @@
+{
+ "id": "1c6122295b",
+ "slug": "20270102-1c612229",
+ "ai": true,
+ "brief": true,
+ "title": "ലെബനനിൽനിന്ന് യുഎൻ സമാധാന സേനയുടെ പിന്മാറ്റം തുടങ്ങി",
+ "summary": "കാലാവധി പൂർത്തിയായതിനെ തുടർന്ന് ലെബനനിൽനിന്ന് യുഎൻ സമാധാന സേന (യുണിഫിൽ) പിന്മാറ്റം ആരംഭിച്ചു.",
+ "body": [
+  "കാലാവധി പൂർത്തിയായതിനെ തുടർന്ന് ലെബനനിൽനിന്ന് യുഎൻ സമാധാന സേന (യുണിഫിൽ) പിന്മാറ്റം ആരംഭിച്ചു."
+ ],
+ "section": "world",
+ "importance": 4,
+ "date": "2027-01-02T00:28:21.932Z",
+ "links": [
+  {
+   "name": "aljazeera.com",
+   "url": "https://www.aljazeera.com/news/2027/1/1/un-peacekeepers-begin-phased-withdrawal-from-lebanon-after-mandate-ends",
+   "title": "UN peacekeepers begin withdrawal from Lebanon after mandate ends"
+  },
+  {
+   "name": "dw.com",
+   "url": "https://www.dw.com/en/un-peacekeepers-begin-withdrawal-from-lebanon-amid-security-tensions/a-80332302",
+   "title": "UNIFIL begins withdrawal from Lebanon"
+  }
+ ],
+ "topic": "UN",
+ "photo": {
+  "src": "/photos/36b5f7b80977.jpg",
+  "w": 1280,
+  "h": 960,
+  "title": "Beirut skyline.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Beirut_skyline.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "Laura C Ellis"
+ }
+}
