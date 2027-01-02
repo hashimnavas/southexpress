@@ -3,16 +3,26 @@
  "slug": "20270101-f7f10104",
  "ai": true,
  "brief": true,
- "title": "കൊച്ചി തമ്മനത്ത് കടയിൽ തീപിടിത്തം; ഫയർമാന് പരിക്ക്",
- "summary": "കൊച്ചി തമ്മനത്തെ വ്യാപാരസ്ഥാപനത്തിൽ വൻ തീപിടിത്തമുണ്ടായി. രക്ഷാപ്രവർത്തനത്തിനിടെ ഫയർഫോഴ്സ് ഉദ്യോഗസ്ഥന് പരിക്കേറ്റു.",
+ "title": "തമ്മനത്തെ തീപ്പിടിത്തം: കാരണം യുവാക്കൾ തമ്മിലുള്ള സംഘർഷം",
+ "summary": "കൊച്ചി തമ്മനത്തെ കടയിലുണ്ടായ വൻ തീപ്പിടിത്തത്തിന് കാരണം യുവാക്കൾ തമ്മിലുള്ള സംഘർഷമാണെന്ന് പോലീസ് കണ്ടെത്തി. പെൺസുഹൃത്തിനെ ചൊല്ലിയുള്ള തർക്കത്തെത്തുടർന്ന് യുവാക്കളുടെ സംഘം തീവെക്കുകയായിരുന്നു.",
  "body": [
-  "കൊച്ചി തമ്മനത്തെ വ്യാപാരസ്ഥാപനത്തിൽ വൻ തീപിടിത്തമുണ്ടായി. രക്ഷാപ്രവർത്തനത്തിനിടെ ഫയർഫോഴ്സ് ഉദ്യോഗസ്ഥന് പരിക്കേറ്റു."
+  "കൊച്ചി തമ്മനത്തെ കടയിലുണ്ടായ വൻ തീപ്പിടിത്തത്തിന് കാരണം യുവാക്കൾ തമ്മിലുള്ള സംഘർഷമാണെന്ന് പോലീസ് കണ്ടെത്തി. പെൺസുഹൃത്തിനെ ചൊല്ലിയുള്ള തർക്കത്തെത്തുടർന്ന് യുവാക്കളുടെ സംഘം തീവെക്കുകയായിരുന്നു."
  ],
  "section": "districts",
  "district": "ernakulam",
  "importance": 4,
- "date": "2027-01-01T08:42:01.011Z",
+ "date": "2027-01-02T10:59:18.842Z",
  "links": [
+  {
+   "name": "thehindu.com",
+   "url": "https://www.thehindu.com/news/national/kerala/keralam-fire-dept-kochi-corporation-to-initiate-corrective-steps-as-thammanam-blaze-exposes-safety-gaps/article71883060.ece",
+   "title": "Keralam Fire dept, Kochi Corporation to initiate corrective steps as Thammanam blaze exposes safety gaps"
+  },
+  {
+   "name": "mathrubhumi.com",
+   "url": "https://www.mathrubhumi.com/crime/news/kochi-thammanam-fire-arson-investigation-dlkulzw7",
+   "title": "പെൺസുഹൃത്തിനെ ചൊല്ലി യുവാക്കളുടെ സംഘർഷം, പിന്നാലെ തീവെപ്പ്‌; തമ്മനത്തെ വൻതീപ്പിടിത്തത്തിന്റെ കാരണം കണ്ടെത്തി"
+  },
   {
    "name": "manoramanews.com",
    "url": "https://www.manoramanews.com/kerala/latest/2027/01/01/thammanam-fire-oubreak-commercial-shope.html",
@@ -47,6 +57,12 @@
  },
  "first": "2027-01-01T05:11:38.718Z",
  "earlier": [
+  {
+   "at": "2027-01-01T08:42:01.011Z",
+   "text": [
+    "കൊച്ചി തമ്മനത്തെ വ്യാപാരസ്ഥാപനത്തിൽ വൻ തീപിടിത്തമുണ്ടായി. രക്ഷാപ്രവർത്തനത്തിനിടെ ഫയർഫോഴ്സ് ഉദ്യോഗസ്ഥന് പരിക്കേറ്റു."
+   ]
+  },
   {
    "at": "2027-01-01T05:11:38.718Z",
    "text": [
