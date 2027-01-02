@@ -1,0 +1,38 @@
+{
+ "id": "c262b4a49c",
+ "slug": "20270102-c262b4a4",
+ "ai": true,
+ "brief": true,
+ "title": "വയനാട്ടിൽ കെഎസ്ആർടിസി ബസ് വെയിറ്റിങ് ഷെഡിലേക്ക് കയറി കണ്ടക്ടർ മരിച്ചു",
+ "summary": "വയനാട്ടിൽ കെഎസ്ആർടിസി ബസ് വെയിറ്റിങ് ഷെഡിലേക്ക് പാഞ്ഞുകയറി ഉണ്ടായ അപകടത്തിൽ ബസ് കണ്ടക്ടർ മരിച്ചു. അപകടത്തിൽ പത്തോളം പേർക്ക് പരിക്കേറ്റു.",
+ "body": [
+  "വയനാട്ടിൽ കെഎസ്ആർടിസി ബസ് വെയിറ്റിങ് ഷെഡിലേക്ക് പാഞ്ഞുകയറി ഉണ്ടായ അപകടത്തിൽ ബസ് കണ്ടക്ടർ മരിച്ചു. അപകടത്തിൽ പത്തോളം പേർക്ക് പരിക്കേറ്റു."
+ ],
+ "section": "districts",
+ "district": "wayanad",
+ "importance": 3,
+ "date": "2027-01-02T12:44:21.019Z",
+ "links": [
+  {
+   "name": "mathrubhumi.com",
+   "url": "https://www.mathrubhumi.com/news/kerala/ksrtc-bus-accident-conductor-death-injuries-nkpm9taw",
+   "title": "കെഎസ്ആർടിസി ബസ് വെയിറ്റിങ് ഷെഡിലേക്ക് പാഞ്ഞുകയറി; കണ്ടക്ടർ മരിച്ചു, പത്തോളം പേർക്ക് പരിക്ക്"
+  },
+  {
+   "name": "deccanchronicle.com",
+   "url": "https://www.deccanchronicle.com/southern-states/kerala/ksrtc-conductor-killed-10-injured-as-bus-hits-shelter-in-wayanad-2019406",
+   "title": "KSRTC Conductor Killed, 10 Injured As Bus Hits Shelter in Wayanad"
+  }
+ ],
+ "topic": "KSRTC",
+ "photo": {
+  "src": "/photos/c4588886d6a9.jpg",
+  "w": 1280,
+  "h": 698,
+  "title": "Wayanad - Kabini River at Kuravadweep.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Wayanad_-_Kabini_River_at_Kuravadweep.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "Ingo Mehling"
+ }
+}
